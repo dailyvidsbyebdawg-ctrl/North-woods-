@@ -9,6 +9,13 @@ export const NOISE=`
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1,0)),f.x),mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),f.x),f.y);}
 `;
+// The same soft noise read from a small table instead of worked out from scratch: one lookup in place of four hashes. .rg are two independent noises
+const NT=(()=>{const n=256,d=new Uint8Array(n*n*4);let s=9176;for(let i=0;i<d.length;i++){s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x9e3779b9|0;let t=Math.imul(s^s>>>12,0x297a2d39);d[i]=(t^t>>>15)>>>9&255}const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
+export const TNOISE=NOISE+`
+uniform sampler2D nzT;
+vec2 vt2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(nzT,(i+f+.5)/256.,0.).rg;}
+float vt(vec2 p){return vt2(p).r;}
+`;
 C.fog_pars_vertex=`#ifdef USE_FOG
 varying vec3 vWP;
 #endif`;
@@ -38,7 +45,7 @@ C.fog_fragment=`#ifdef USE_FOG
  gl_FragColor.rgb=airlight(gl_FragColor.rgb,vWP);
 #endif`;
 // Everything uses its own lighting curve in the final pass.
-export const patch=(m,key,fn)=>{m.customProgramCacheKey=()=>key;m.onBeforeCompile=(s,r)=>{if(!s.uniforms.uE)s.uniforms.uE={value:E};fn(s,r)};return m};
+export const patch=(m,key,fn)=>{m.customProgramCacheKey=()=>key;m.onBeforeCompile=(s,r)=>{if(!s.uniforms.uE)s.uniforms.uE={value:E};s.uniforms.nzT={value:NT};fn(s,r)};return m};
 export const VPARS=`
 #ifndef HAS_UE
 #define HAS_UE
@@ -46,12 +53,14 @@ uniform vec4 uE[12];
 #endif
 `;
 // Dappled canopy light outside the shadow map. f = canopy cover 0..1
-export const DAPPLE=NOISE+`
+export const DAPPLE=TNOISE+`
 float dapple(vec3 p,float f){
- vec2 q=p.xz-uE[0].xz/max(uE[0].y,.12)*(p.y*.0+9.); 
- float n=vn(q*.42)*.55+vn(q*1.13+7.)*.45; float lit=smoothstep(.40,.66,n+(.62-f)*.55);
- float d=distance(p,uE[6].xyz); float k=smoothstep(uE[6].w*.78,uE[6].w*.96,d);
+ float d=distance(p,uE[6].xyz); float k=smoothstep(uE[6].w*.78,uE[6].w*.96,d); if(k<=0.||f<=.004)return 1.;
+ vec2 q=p.xz-uE[0].xz/max(uE[0].y,.12)*9.;
+ float n=vt(q*.42)*.55+vt(q*1.13+7.)*.45; float lit=smoothstep(.40,.66,n+(.62-f)*.55);
  return mix(1.,mix(1.,lit,min(1.,f*1.25)),k);
 }
 `;
-export const shadeSun=(s,expr)=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>',C.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap\[ i \][^;]*;/,m=>m+`\n directLight.color*=${expr};`))};
+// Leaves let light through using the sun shadow that was already looked up, instead of looking it up twice
+C.lights_pars_begin='float gSun=1.;\n'+C.lights_pars_begin;C.lights_fragment_begin=C.lights_fragment_begin.replace(/directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap\[ i \][^;]*);/,'gSun=$1; directLight.color*=gSun;');
+export const shadeSun=(s,expr)=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>',C.lights_fragment_begin.replace(/directLight\.color\*=gSun;/,m=>m+`\n directLight.color*=${expr};`))};

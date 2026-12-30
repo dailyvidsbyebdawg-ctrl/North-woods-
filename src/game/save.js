@@ -8,7 +8,8 @@ export const TAGS=Object.fromEntries(Object.entries(SPECIES).map(([k,s])=>[k,s.t
 const fresh=()=>({v:1,pace:'balanced',money:240,day:1,time:8.3,weather:'clear',rifles:{mosin:{optic:'iron',zero:100,load:'ppu150',el:0,wi:0}},cur:'mosin',ammo:{ppu150:20},optics:['iron'],map:'maine',tags:Object.fromEntries(Object.entries(SPECIES).map(([k,s])=>[k,s.have])),log:[],herd:null,jobs:[],seen:{},gear:{sticks:0,range:0,calls:{}},set:{vol:.9,sens:1,q:'auto',cam:1,help:1},stats:{shots:0,hits:0,kills:0,lost:0}});
 export let S=fresh();
 export function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j?.v===1){S=Object.assign(fresh(),j);S.set=Object.assign(fresh().set,j.set);S.tags=Object.assign(fresh().tags,j.tags);S.gear=Object.assign(fresh().gear,j.gear);S.stats=Object.assign(fresh().stats,j.stats);return true}}catch{}return false}
-let tm;export function save(now){clearTimeout(tm);const f=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};now?f():tm=setTimeout(f,400)}
+// Animals out on the map carry their whole 3D body, so only their records are written
+let tm;export function save(now){clearTimeout(tm);const f=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.herd?{...S,herd:S.herd.map(({id,sp,rec,seed,day,g,o})=>({id,sp,rec,seed,day,g,o}))}:S))}catch(e){console.warn('save',e)}};now?f():tm=setTimeout(f,400)}
 export function reset(){const k=S.set;S=fresh();S.set=k;save(1)}
 export const has=()=>{try{return!!localStorage.getItem(KEY)}catch{return false}};
 let uid=Date.now()%1e6;

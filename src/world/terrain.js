@@ -85,12 +85,12 @@ export class Terrain{
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 #include <packing>
 precision highp sampler2DArray; uniform sampler2DArray gA,gN; uniform sampler2D cov; varying vec3 vN3;`)
-   .replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+DAPPLE+'\nvec3 gNrm; float gCan;')
+   .replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+DAPPLE+`\nvec3 gNrm; float gCan; const float HM[6]=float[6](${SAV?'.48,.29,.33,.77,.67,.48':'.57,.43,.28,.70,.21,.47'});`)
    .replace('#include <map_fragment>',`
- vec2 P=vWP.xz; vec4 cv=texture2D(cov,(P+(vec2(vn(P*1.1),vn(P*1.1+19.))-.5)*2.6+1024.)/2048.); vec3 n0=normalize(vN3);
+ vec2 P=vWP.xz; vec4 cv=texture2D(cov,(P+(vt2(P*1.1)-.5)*2.6+1024.)/2048.); vec3 n0=normalize(vN3);
  float dist=distance(vWP,uE[4].xyz);
  float far=smoothstep(900.,1100.,max(abs(P.x),abs(P.y)));
- float nA=vn(P*.055),nB=vn(P*.31+3.7),nC=vn(P*1.7);
+ vec2 nq=vt2(P*.31+3.7); float nA=vt(P*.055),nB=nq.x,nC=vt(P*1.7);
  float con=cv.g,grass=cv.b,road=cv.a; float slope=smoothstep(.80,.66,n0.y+(nB-.5)*.14);
  float shore=1.-smoothstep(17.7,18.9,vWP.y+(nB-.5)*.8);
  float w[6]; 
@@ -99,19 +99,18 @@ precision highp sampler2DArray; uniform sampler2DArray gA,gN; uniform sampler2D 
  ${SAV?`w[0]=(1.-grass)*(.55+.5*(nB-.5))+cv.r*.75; w[1]=(1.-grass)*1.15+.30*smoothstep(.45,.75,nA); w[2]=smoothstep(.75,1.,con)*(1.-smoothstep(.10,.35,grass))*2.6+shore*1.5; w[3]=grass*(1.05+.5*(nB-.5)); w[4]=road*2.4; w[5]=slope*3.6*(1.-road);`:''}
  int a=0,b=1; float wa=-1.,wb=-1.; for(int i=0;i<6;i++){ if(w[i]>wa){b=a;wb=wa;a=i;wa=w[i];}else if(w[i]>wb){b=i;wb=w[i];} }
  vec2 u1=P*.52, u2=mat2(.8,-.6,.6,.8)*P*.41+.37; vec2 dx1=dFdx(u1),dy1=dFdy(u1),dx2=dFdx(u2),dy2=dFdy(u2); dx1*=uE[10].w;dy1*=uE[10].w;dx2*=uE[10].w;dy2*=uE[10].w;
- float m2=smoothstep(.40,.60,vn(P*.33+11.)*.8+nC*.2);
- vec3 ca=mix(textureGrad(gA,vec3(u1,a),dx1,dy1).rgb,textureGrad(gA,vec3(u2,a),dx2,dy2).rgb,m2);
- vec3 cb=mix(textureGrad(gA,vec3(u1,b),dx1,dy1).rgb,textureGrad(gA,vec3(u2,b),dx2,dy2).rgb,m2);
- float ha=dot(ca,vec3(.4)),hb=dot(cb,vec3(.4)); float bl=clamp((wb+hb*.55-wa-ha*.55)*3.+.5,0.,1.)*step(.02,wb);
- vec3 na=textureGrad(gN,vec3(u1,a),dx1,dy1).xyz, nb=textureGrad(gN,vec3(u1,b),dx1,dy1).xyz; vec3 nn=mix(na,nb,bl); nn.xy=nn.xy*2.-1.;
- vec3 g=mix(ca,cb,bl); 
+ float m2=smoothstep(.40,.60,nq.y*.8+nC*.2); float nk=(1.-smoothstep(30.,140.,dist))*(1.-far)*1.15;
+ // each picture is read only where it shows: one of the two sizes where they are not blending, and the second kind of ground only near a border
+ #define GT(l) (m2<=.004?textureGrad(gA,vec3(u1,l),dx1,dy1).rgb:m2>=.996?textureGrad(gA,vec3(u2,l),dx2,dy2).rgb:mix(textureGrad(gA,vec3(u1,l),dx1,dy1).rgb,textureGrad(gA,vec3(u2,l),dx2,dy2).rgb,m2))
+ vec3 g=GT(a); float ha=dot(g,vec3(.4)),bl=0.; if(wb>.02&&wb-wa+.55*(HM[b]-ha)>-.1667){ vec3 cb=GT(b); bl=clamp((wb+dot(cb,vec3(.4))*.55-wa-ha*.55)*3.+.5,0.,1.); g=mix(g,cb,bl); }
+ vec3 nn=vec3(0.); if(nk>.004){ nn=textureGrad(gN,vec3(u1,a),dx1,dy1).xyz; if(bl>.004)nn=mix(nn,textureGrad(gN,vec3(u1,b),dx1,dy1).xyz,bl); nn.xy=nn.xy*2.-1.; }
  g*=.72+.42*nA+.16*(nB-.5); g=mix(g,g*vec3(1.05,.97,.84),nB*.6);
  float wet=max(uE[3].w,shore*.8); g*=1.-.45*wet;
  // beyond the map: autumn canopy seen from above
- float c1=vn(P*.05),c2=vn(P*.17+5.),c3=vn(P*.013+2.); ${SAV?'vec3 canopy=mix(vec3(.21,.155,.075),vec3(.085,.085,.045),smoothstep(.52,.66,c1*.55+c2*.5))*(.75+.5*c3);':'vec3 canopy=mix(mix(vec3(.030,.044,.024),vec3(.15,.078,.022),smoothstep(.42,.62,c1*.6+c3*.55)),vec3(.19,.12,.03),smoothstep(.6,.8,c2)*.6)*(.55+.9*c2);'}
- g=mix(g,canopy,far); 
+ if(far>0.){ float c1=vt(P*.05+.5),c2=vt(P*.17+5.),c3=vt(P*.013+2.); ${SAV?'vec3 canopy=mix(vec3(.21,.155,.075),vec3(.085,.085,.045),smoothstep(.52,.66,c1*.55+c2*.5))*(.75+.5*c3);':'vec3 canopy=mix(mix(vec3(.030,.044,.024),vec3(.15,.078,.022),smoothstep(.42,.62,c1*.6+c3*.55)),vec3(.19,.12,.03),smoothstep(.6,.8,c2)*.6)*(.55+.9*c2);'}
+ g=mix(g,canopy,far); }
  diffuseColor.rgb=g; gCan=cv.r*(1.-far); 
- float nk=(1.-smoothstep(30.,140.,dist))*(1.-far)*1.15; gNrm=normalize(n0+vec3(nn.x*nk,0.,-nn.y*nk));
+ gNrm=normalize(n0+vec3(nn.x*nk,0.,-nn.y*nk));
  diffuseColor.rgb*=1.-.38*gCan;`)
    .replace('#include <normal_fragment_begin>','vec3 normal=normalize((viewMatrix*vec4(gNrm,0.)).xyz); vec3 nonPerturbedNormal=normal;');
    shadeSun(s,'dapple(vWP,gCan)');

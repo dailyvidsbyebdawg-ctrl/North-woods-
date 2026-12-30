@@ -1,12 +1,14 @@
 // Performance recorder: one row per frame plus a list of what the game was doing, saved as a small zip.
 const N=36000,C=['t','raw','late','cpu','sim','env','ground','grass','trees','misc','scene','gun','post','hud','gpu','draws','trisK','textures','uploadKB','shaders','glWait','images','animals','loading','x','z','yaw','flags'],W=C.length,ix=Object.fromEntries(C.map((c,i)=>[c,i]));
 let D=null,n=0,on=false,t0=0,mark=0,row=null,gl=null,R=null,Q=[],pt=0,lastTick=0,load=0;const ev=[],cur={tex:0,kb:0,prog:0,wait:0,img:0};const now=()=>performance.now(),sec=()=>((now()-t0)/1000).toFixed(2);
-export const VERSION='2026-12-30d';
+export const VERSION='2026-12-30e';
 const kept=[];export function event(s,keep){if(keep)kept.push(s);if(!on)return;ev.push([sec(),s]);if(ev.length>6000)ev.splice(0,1000)}
 // Count what goes to the graphics chip and how long the driver makes us wait. Installed once, costs nothing until recording
 export function hook(renderer){R=renderer;gl=R.getContext();const w=(k,f)=>{const o=gl[k];if(o)gl[k]=function(...a){if(!on)return o.apply(gl,a);const t=now(),r=o.apply(gl,a),d=now()-t;cur.wait+=d;f&&f(a,d);return r}};
  w('texStorage2D',a=>{cur.tex++});w('texStorage3D',a=>{cur.tex++});w('texSubImage2D',a=>{const p=a[a.length-1],q=a.length>7?a[4]*a[5]*4:(p?.width||0)*(p?.height||0)*4;cur.kb+=q/1024});w('generateMipmap');w('bufferData',a=>{cur.kb+=(typeof a[1]==='number'?a[1]:a[1]?.byteLength||0)/1024});w('bufferSubData',a=>{cur.kb+=(a[4]?a[4]*(a[2]?.BYTES_PER_ELEMENT||1):a[2]?.byteLength||0)/1024});w('readPixels',(a,d)=>event('readPixels '+d.toFixed(1)+' ms'));
  w('linkProgram',()=>{cur.prog++});w('getProgramParameter',(a,d)=>{if(d>4)event('waited '+d.toFixed(0)+' ms for a shader')});w('compileShader');w('getShaderParameter');
+ // Work that runs between frames is invisible to the frame rows, so anything slow is named here
+ const st=window.setTimeout;window.setTimeout=(f,ms,...a)=>st.call(window,typeof f==='function'?()=>{const t=now();try{f(...a)}finally{const d=now()-t;if(on&&d>6)event(`between frames: ${d.toFixed(0)} ms in ${String(f).replace(/\s+/g,' ').slice(0,70)}`)}}:f,ms);
  const cb=window.createImageBitmap;if(cb)window.createImageBitmap=function(...a){if(!on)return cb.apply(window,a);cur.img++;const t=now();const p=cb.apply(window,a);p.then(b=>event(`image ready ${b.width}x${b.height} ${(now()-t).toFixed(0)} ms`),()=>{});return p};
  const f=window.fetch;window.fetch=function(...a){if(!on)return f.apply(window,a);const u=String(a[0]?.url||a[0]).split('/').pop().slice(0,40),t=now();const p=f.apply(window,a);p.then(()=>event(`file ${u} ${(now()-t).toFixed(0)} ms`),()=>{});return p}}
 export function watch(Beast){const m=Beast.make;Beast.make=async o=>{const t=now();load++;event('animal load start '+(o.species||''));try{const b=await m.call(Beast,o);event(`animal load done ${b.species} ${(now()-t).toFixed(0)} ms`);return b}finally{load--}};
