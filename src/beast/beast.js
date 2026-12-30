@@ -8,6 +8,7 @@ import {shoot,Vitals,pattern} from '../sim/terminal.js';
 import {clamp,lerp,damp,smooth,gauss} from '../core/util.js';
 import {sp} from '../sim/species.js';
 const COL={rib:0xe6dcc0,bone:0xded3b4,legbone:0xdacfae,scapula:0xeae1c6,spine:0xe0d4b0,skull:0xe4dabf,cord:0xfff3a0,brain:0xe3a79b,heart:0xa8121a,lung:0xe07c86,liver:0x5c1512,gut:0x9a9058,artery:0xd01818,aorta:0xc41414,vein:0x34408f,kidney:0x7a2a1c,airway:0xc7d2dd};
+import {upload} from '../core/warm.js';
 export const lib=new Wildlife({baseURL:BASE+'animals/'});const AN={};
 export async function loadAnatomy(sp){return AN[sp]??=(async()=>{const [j,b]=await Promise.all([fetch(BASE+`animals/anat_${sp}.json`).then(r=>r.json()),fetch(BASE+`animals/anat_${sp}.bin`).then(r=>r.arrayBuffer())]);const n=j.verts,pos=new Float32Array(b,0,n*3),w=new Uint8Array(b,n*12,n*4),ji=new Uint8Array(b,n*16,n*4),I=new Uint16Array(b,n*20,j.idx);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('skinWeight',new THREE.BufferAttribute(w,4,true));g.setAttribute('skinIndex',new THREE.BufferAttribute(ji,4));const lung=[],rest=[];for(const p of j.parts){const a=p.t==='lung'?lung:rest;for(let i=p.i0;i<p.i0+p.ic;i++)a.push(I[i])}g.setIndex([...rest,...lung]);g.addGroup(0,rest.length,0);g.addGroup(rest.length,lung.length,1);g.computeVertexNormals();
@@ -17,7 +18,7 @@ function pose(P,W,J,wn,skel,n){const o=new Float32Array(n*3),B=[];skel.bones.for
 export class Beast{
  static async make(opt){const b=new Beast;await b.init(opt);return b}
  async init(opt){this.id=opt.id||(Math.random()*1e6|0);this.kit=await lib.spawn({...opt,lod:opt.lod||'distance'});const T=this.traits=this.kit.traits;this.species=T.record.species;this.sp=sp(this.species);this.alt=0;this.lb=T.weightLb;this.grp=new THREE.Group();this.tilt=new THREE.Group();this.grp.add(this.tilt);this.tilt.add(this.kit.object);this.an=await loadAnatomy(this.species);this.rig=rigFor(this.species,T.scale);this.rig.bind(this.kit.body);this.x=0;this.z=0;this.y=0;this.h=0;this.v=0;this.want={v:0};this.vit=new Vitals(this.species,this.lb);this.alive=true;this.hits=[];this.pr=profiles[this.species];this.hgt=this.pr.shoulder*T.scale[1];this.halfW=this.pr.width/2*T.scale[2];this.len=this.pr.length*T.scale[0];this.slope=0;this.lodWant=this.kit.lod;this.drift=0}
- async lod(l){if(l===this.lodWant)return;this.lodWant=l;await this.kit.setLOD(l);if(this.kit.lod===l&&this.kit.body){this.rig.bind(this.kit.body);if(this.anat){this.anat=null;if(this.xr)this.xray(this.xr)}if(this.hold)this.restore(this.hold);else this.step(0)}}
+ async lod(l){if(l===this.lodWant)return;this.lodWant=l;await upload(await lib.preload(this.species,l));if(this.lodWant!==l||!this.kit)return;await this.kit.setLOD(l);if(this.kit.lod===l&&this.kit.body){this.rig.bind(this.kit.body);if(this.anat){this.anat=null;if(this.xr)this.xray(this.xr)}if(this.hold)this.restore(this.hold);else this.step(0)}}
  fwd(o=V){return o.set(-Math.cos(this.h),0,Math.sin(this.h))}
  face(dx,dz){this.h=Math.atan2(dz,-dx)}
  place(x,z){this.x=x;this.z=z;this.y=heightAt(x,z)}

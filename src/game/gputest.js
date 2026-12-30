@@ -1,0 +1,14 @@
+// Measures what each part of the picture costs on this phone's own graphics chip: draw, wait until the chip is done, switch one thing off, repeat.
+// Every test is bracketed by full pictures, so a chip that slows down half way does not spoil the comparison.
+import * as PF from './perf.js';
+export const T={on:false,shadow:0,skip:{}};
+const wait=gl=>new Promise(r=>{const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();const c=new MessageChannel,t=performance.now();c.port1.onmessage=()=>{if(gl.getSyncParameter(s,gl.SYNC_STATUS)===gl.SIGNALED||performance.now()-t>1500){gl.deleteSync(s);c.port1.close();r()}else c.port2.postMessage(0)};c.port2.postMessage(0)});
+export async function run(o,progress){const gl=o.R.getContext(),V=[
+ ['Shadows',()=>T.shadow=-1,()=>T.shadow=1],['Grass and brush',()=>o.under.group.visible=false,()=>o.under.group.visible=true],['Trees',()=>o.forest.group.visible=false,()=>o.forest.group.visible=true],['Ground',()=>o.ter.group.visible=false,()=>o.ter.group.visible=true],['Sky',()=>o.sky.mesh.visible=false,()=>o.sky.mesh.visible=true],['Animals',()=>o.beasts().forEach(b=>b.grp.scale.setScalar(1e-5)),()=>o.beasts().forEach(b=>b.grp.scale.setScalar(1))],['Rifle',()=>T.gun=1,()=>T.gun=0],
+ ['Upscaler',()=>T.skip.res=1,()=>T.skip.res=0],['Glow',()=>T.skip.bloom=1,()=>T.skip.bloom=0],['Final color and sharpening',()=>T.skip.fin=1,()=>T.skip.fin=0],['A quarter of the pixels',()=>T.half=1,()=>T.half=0]];
+ T.on=true;T.shadow=1;const res=V.map(()=>[]),base=[];const shot=async()=>{const t=performance.now();o.draw();const c=performance.now();await wait(gl);return[performance.now()-t,c-t]};const med=a=>a.sort((x,y)=>x-y)[a.length>>1];
+ const meas=async n=>{const a=[];for(let i=0;i<n+2;i++){const [t]=await shot();if(i>1)a.push(t)}return med(a)};
+ try{for(const [,a,b]of V){a();await shot();b()}await meas(3);const N=4;for(let r=0;r<N;r++){let prev=await meas(5);for(let i=0;i<V.length;i++){V[i][1]();const v=await meas(5);V[i][2]();const next=await meas(5);res[i].push([v,(prev+next)/2]);base.push(next);prev=next;progress((r*V.length+i+1)/(N*V.length));await new Promise(f=>setTimeout(f,0))}}
+ }finally{V.forEach(v=>v[2]());T.on=false;T.shadow=0;T.half=0;T.skip={}}
+ const full=med(base.slice()),out=V.map(([n],i)=>[n,med(res[i].map(([v,b])=>(b-v)/b))*full]).sort((a,b)=>b[1]-a[1]);T.last={full,out,spread:[Math.min(...base),Math.max(...base)]};PF.event('graphics test: whole picture '+full.toFixed(1)+' ms (range '+T.last.spread.map(v=>v.toFixed(1)).join(' to ')+'); '+out.map(([n,v])=>n+' '+v.toFixed(1)).join('; '),1);return T.last}
+export const report=()=>T.last?`<p class="dim">Whole picture: <b>${T.last.full.toFixed(1)} ms</b></p>`+T.last.out.map(([n,v])=>`<div class="gs"><span>${n==='A quarter of the pixels'?'Saved by drawing a quarter of the pixels':n}</span><b>${Math.max(0,v).toFixed(1)} ms</b></div>`).join(''):'';

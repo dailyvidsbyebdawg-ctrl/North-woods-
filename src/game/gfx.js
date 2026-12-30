@@ -1,6 +1,7 @@
 // Graphics settings and the performance readout.
 import {S} from './save.js';
 import * as PF from './perf.js';
+import {report as gpuReport} from './gputest.js';
 // dpr = pixels per point on screen, scale = part of that drawn each frame, top = most the automatic mode may use
 const PRE={auto:{dpr:2.25,scale:.72,top:.9,trees:1,grass:1,shadow:2,sharp:.165},low:{dpr:1.5,scale:.62,top:.62,trees:.7,grass:.75,shadow:1,sharp:.165},mid:{dpr:2,scale:.72,top:.72,trees:1,grass:1,shadow:2,sharp:.165},high:{dpr:2.75,scale:.86,top:.86,trees:1.2,grass:1.12,shadow:3,sharp:.165}};
 const mix=(a,b,t)=>a+(b-a)*t,r2=x=>Math.round(x*100)/100;
@@ -17,7 +18,7 @@ export function setG(k,v){manual();if(k==='all')Object.assign(S.set.g,overall(v)
 const SL=[['all','Overall quality',0,100,5,v=>v+'%'],['dpr','Screen resolution',1,3,.25,v=>v.toFixed(2)+'×'],['scale','Render scale',.4,1,.02,v=>Math.round(v*100)+'%'],['trees','Full tree distance',.5,1.8,.05,v=>Math.round(v*48)+' m'],['grass','Grass and brush distance',.5,1.5,.05,v=>Math.round(v*72)+' m'],['shadow','Shadow detail',1,4,1,v=>['Low','Medium','High','Very high'][v-1]],['sharp','Sharpening',0,.24,.01,v=>Math.round(v/.24*100)+'%']];
 export const label=(k,v)=>SL.find(s=>s[0]===k)[5](v);
 export function html(){const q=S.set.q,g=S.set.g,seg=(a,cur,k)=>`<div class="seg">${a.map(([v,n])=>`<button aria-pressed="${String(cur)===String(v)}" data-${k}="${v}">${n}</button>`).join('')}</div>`;
- return`<h2>Graphics</h2>${seg([['auto','Auto'],['low','Battery'],['mid','Balanced'],['high','Best'],['man','Manual']],q,'gq')}${q==='man'?SL.map(([k,n,a,b,st,f])=>`<label class="gs"><span>${n}</span><b>${f(g[k])}</b><input type="range" data-g="${k}" min="${a}" max="${b}" step="${st}" value="${g[k]}"></label>`).join(''):''}<h2>Frame limit</h2>${seg([[0,'Off'],[30,'30 fps']],S.set.cap||0,'gcap')}<h2>Performance readout</h2>${seg([[1,'On'],[0,'Off']],S.set.dbg?1:0,'gdbg')}${S.set.dbg?`<button class="ghost" data-act="perflog" style="margin-top:12px">Save performance log</button><p class="dim">${PF.length()?`Recorded ${(PF.length()/1).toLocaleString()} frames. `:''}It records while you hunt, up to the last 10 minutes. Play until it lags, pause, then save it here.</p>`:''}`}
+ return`<h2>Graphics</h2>${seg([['auto','Auto'],['low','Battery'],['mid','Balanced'],['high','Best'],['man','Manual']],q,'gq')}${q==='man'?SL.map(([k,n,a,b,st,f])=>`<label class="gs"><span>${n}</span><b>${f(g[k])}</b><input type="range" data-g="${k}" min="${a}" max="${b}" step="${st}" value="${g[k]}"></label>`).join(''):''}<h2>Frame limit</h2>${seg([[0,'Off'],[30,'30 fps']],S.set.cap||0,'gcap')}<h2>Performance readout</h2>${seg([[1,'On'],[0,'Off']],S.set.dbg?1:0,'gdbg')}${S.set.dbg?`<button class="ghost" data-act="gputest" style="margin-top:12px">Test the graphics chip (about 20 seconds)</button>${gpuReport()}<button class="ghost" data-act="perflog" style="margin-top:12px">Save performance log</button><p class="dim">${PF.length()?`Recorded ${(PF.length()/1).toLocaleString()} frames. `:''}It records while you hunt, up to the last 10 minutes. Play until it lags, pause, then save it here.</p>`:''}`}
 
 // ---- how much graphics memory the game itself has asked for
 let bytes=0;const size=new WeakMap;

@@ -82,7 +82,7 @@ export function foliageMaterials(tex){
   const m=leaf?new THREE.MeshLambertMaterial({map:tex.foliage,side:THREE.DoubleSide,alphaTest:.33}):new THREE.MeshLambertMaterial({color:0xffffff});
   patch(m,'fol'+leaf+extra+SAV,s=>{Object.assign(s.uniforms,{bA:{value:tex.bark},bN:{value:tex.barkN}});
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+LEAFPARS).replace('#include <begin_vertex>','#include <begin_vertex>\nvAD=aD;'+(extra==='under'?GROW:'')+WIND+`
- { vec3 ip=instanceMatrix[3].xyz; vDsT=distance(ip.xz,uE[4].xz)/max(uE[4].w,1.); float k=fract(sin(dot(ip.xz,vec2(12.98,78.23)))*43758.5); vTint=vec3(.86+.28*k,.88+.22*fract(k*7.),.86+.2*fract(k*13.)); }`);
+ { vec3 ip=instanceMatrix[3].xyz; vDsT=distance(ip.xz,uE[4].xz)/max(uE[4].w,1.); float k=fract(sin(dot(ip.xz,vec2(12.98,78.23)))*43758.5); vTint=vec3(.86+.28*k,.88+.22*fract(k*7.),.86+.2*fract(k*13.)); ${extra==='near'?'if(vDsT>.42)transformed*=0.;':extra==='mid'?'if(vDsT<.36||vDsT>1.)transformed*=0.;':''} }`);
    if(!leaf)s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvUvB=uv;').replace('#include <common>','#include <common>\nvarying vec2 vUvB;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n#include <packing>\nvarying vec3 vAD; varying float vDsT; varying vec3 vTint;'+(leaf?'':'varying vec2 vUvB; precision highp sampler2DArray; uniform sampler2DArray bA,bN; vec3 bn;'))
    .replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+NOISE)
