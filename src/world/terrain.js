@@ -111,7 +111,9 @@ precision highp sampler2DArray; uniform sampler2DArray gA,gN; uniform sampler2D 
  g=mix(g,canopy,far); }
  diffuseColor.rgb=g; gCan=cv.r*(1.-far); 
  gNrm=normalize(n0+vec3(nn.x*nk,0.,-nn.y*nk));
- diffuseColor.rgb*=1.-.38*gCan;`)
+ diffuseColor.rgb*=1.-.38*gCan;
+${SAV?'':` // sunlight that finds its way through the leaves, drawn out along the sun's direction like the real gaps are, on top of the far tree shadows
+ if(gCan>.05&&distance(vWP,uE[6].xyz)>uE[6].w*.6){vec2 sh=normalize(uE[0].xz),q=vec2(dot(P,vec2(-sh.y,sh.x)),dot(P,sh)*uE[0].y); gFleck=smoothstep(.62,.84,vt(q*.62)*.5+vt(q*1.9+7.)*.5)*.65*smoothstep(.05,.3,gCan);}`}`)
    .replace('#include <normal_fragment_begin>','vec3 normal=normalize((viewMatrix*vec4(gNrm,0.)).xyz); vec3 nonPerturbedNormal=normal;');
    shadeSun(s,'dapple(vWP,gCan)');
   });
