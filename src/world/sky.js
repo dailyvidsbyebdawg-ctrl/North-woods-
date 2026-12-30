@@ -32,8 +32,10 @@ export class Sky{
   setE(0,this.dir.x,this.dir.y,this.dir.z,(E[3]+dt)%4000);setE(1,sc[0]*I*cl*.055,sc[1]*I*cl*.055,sc[2]*I*cl*.055,14);setE(2,...fc,W.fog*(SAV?1.35:1));setE(3,mist,WL+4,.085,W.wet||0);setE(4,cam.x,cam.y,cam.z);setE(7,sc[0]*I*cl/Math.PI,sc[1]*I*cl/Math.PI,sc[2]*I*cl/Math.PI,0);setE(8,...av,0);E[39]=zoom;
   // auto exposure: eyes adapt, but dusk still feels like dusk
   const bright=lerp(La,Lb,f)*1.0+I*cl*Math.max(.12,Math.sin(el))*.16;this.exposure=.78/Math.pow(bright+.03,.72);
-  // shadow box, snapped to texels
-  const R=focus?clamp(24+focus.d*.15,28,64):44,c=focus?focus:{x:cam.x-0,y:cam.y-1.6,z:cam.z},sh=this.sun.shadow.camera;if(sh.right!==R){sh.left=-R;sh.right=R;sh.top=R;sh.bottom=-R;sh.updateProjectionMatrix()}
-  const tx=2*R/2048*4,sx=Math.round(c.x/tx)*tx,sy=Math.round(c.y/tx)*tx,sz=Math.round(c.z/tx)*tx;const sd=this.dir.clone();if(sd.y<.16){sd.y=.16;sd.normalize()}this.sun.position.set(sx+sd.x*130,sy+sd.y*130,sz+sd.z*130);this.sun.target.position.set(sx,sy,sz);this.sd=sd;this.shade=this.sun.shadow.intensity=smooth(.15,1.1,this.sunI);setE(6,sx,sy,sz,R);
+  // Shadow box: how wide, and where. The width goes in steps so a sweep of the scope does not change it every frame
+  let R=44;if(focus){const w=clamp(24+focus.d*.15,28,64),S=[28,35,44,54,64];R=this.R&&w<this.R*1.16&&w>this.R*.78&&S.includes(this.R)?this.R:S.reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a)}const Rw=this.R!==R;this.R=R;
+  // Through a scope the box stays put until the crosshair has wandered a good part of its width, so breathing and sway never move it
+  let c={x:cam.x,y:cam.y-1.6,z:cam.z};if(focus){const h=this.hc;if(!h||Rw||Math.hypot(focus.x-h.x,focus.z-h.z)>R*.4||Math.abs(focus.y-h.y)>R*.3)this.hc={x:focus.x,y:focus.y,z:focus.z};c=this.hc}else this.hc=null;const sh=this.sun.shadow.camera;if(sh.right!==R){sh.left=-R;sh.right=R;sh.top=R;sh.bottom=-R;sh.updateProjectionMatrix()}
+  let sd=this.dir.clone();if(sd.y<.16){sd.y=.16;sd.normalize()}this.sd=sd;this.shade=this.sun.shadow.intensity=smooth(.15,1.1,this.sunI);let p=new THREE.Vector3(c.x,c.y,c.z);if(this.trees)[p,sd]=this.trees.place(p,sd,R,this.sun.shadow.mapSize.x);this.sun.position.copy(p).addScaledVector(sd,130);this.sun.target.position.copy(p);setE(6,p.x,p.y,p.z,R);
  }
 }
