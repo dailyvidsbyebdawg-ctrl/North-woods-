@@ -1,3 +1,4 @@
+import { growPair } from "./permanent.mjs";
 import { Vector3 as V, BufferGeometry, Float32BufferAttribute, Color } from "three";
 import { random, profiles, clamp } from "./traits.mjs";
 const mix = (a, b, t) => a + (b - a) * t;
@@ -16,6 +17,7 @@ function sample(path, t) {
 export function makeAntlers(traits, lod = "high") {
   const { record, scale, rack: r } = traits;
   if (!r || !(r.left + r.right)) return null;
+  if (profiles[record.species].adult) return growPair(traits, lod);
   const p = profiles[record.species],
     moose = p.rack === "palm",
     low = lod !== "high";
@@ -314,7 +316,10 @@ export function shadeBone(material) {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader =
       "varying vec3 boneP;\n" +
-      shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nboneP=position;");
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nboneP=position;",
+      );
     shader.fragmentShader =
       `varying vec3 boneP;
    float tooth(vec3 p){

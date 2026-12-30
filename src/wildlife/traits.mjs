@@ -1,5 +1,72 @@
 // One JSON record per persistent animal. Pure functions, no renderer dependencies.
+const small = (file, population, biome, shoulder, length, width, overall, mature, endAge) => ({
+  file,
+  population,
+  biome,
+  shoulder,
+  length,
+  width,
+  overall,
+  mature,
+  endAge,
+  adult: 1,
+  bone: "Head",
+});
 export const profiles = {
+  snowshoe: small("SnowshoeHare", "snowshoe", "Maine", 0.218, 0.495, 0.148, 0.345, 2, 6),
+  fox: small("RedFox", "fox", "Maine", 0.412, 0.826, 0.15, 0.535, 3, 8),
+  turkey: small("WildTurkey", "turkey", "Maine", 0.631, 1.11, 0.39, 0.745, 3, 8),
+  scrub: small("ScrubHare", "scrub", "Savanna", 0.253, 0.575, 0.168, 0.433, 2, 6),
+  guinea: small("HelmetedGuineafowl", "guinea", "Savanna", 0.326, 0.517, 0.199, 0.364, 3, 8),
+  duiker: {
+    ...small("CommonDuiker", "duiker", "Savanna", 0.5, 0.868, 0.225, 0.644, 4, 10),
+    rack: "spike",
+    socket: [-0.2976, 0.5432, 0.0315],
+    units: 1,
+  },
+
+  buffalo: {
+    file: "CapeBuffalo",
+    shoulder: 1.55,
+    length: 2.41,
+    width: 0.815,
+    population: "buffalo",
+    mature: 9,
+    adult: 5,
+    endAge: 20,
+    bone: "Head",
+    rack: "boss",
+    socket: [-0.833, 1.413, 0.004],
+    units: 1,
+  },
+  kudu: {
+    file: "GreaterKudu",
+    shoulder: 1.42,
+    length: 2.065,
+    width: 0.54,
+    population: "kudu",
+    mature: 6,
+    adult: 4,
+    endAge: 15,
+    bone: "Head",
+    rack: "spiral",
+    socket: [-0.781, 1.572, 0.055],
+    units: 1,
+  },
+  elephant: {
+    file: "AfricanElephant",
+    shoulder: 3.25,
+    length: 4.4,
+    width: 1.66,
+    population: "elephant",
+    mature: 42,
+    adult: 19,
+    endAge: 62,
+    bone: "Head",
+    rack: "tusk",
+    socket: [-1.727, 2.146, 0.323],
+    units: 1,
+  },
   bear: { file: "BlackBear", shoulder: 1.04, length: 1.63, width: 0.58, population: "bear", mature: 6 },
   deer: {
     file: "WhitetailBuck",
@@ -58,6 +125,61 @@ export function random(seed, stream) {
 // Tier frequencies and live-weight curves are gameplay choices. See README.
 export const odds = [0.08, 0.15, 0.22, 0.21, 0.15, 0.1, 0.06, 0.024, 0.005, 0.001];
 export const populations = {
+  snowshoe: {
+    reference: 3.4,
+    centers: [2.72, 2.91, 3.09, 3.27, 3.44, 3.59, 3.77, 3.95, 4.14, 4.32],
+    bounds: [2.6, 4.5],
+    coats: { chestnut: 50, bark: 32, honey: 18 },
+  },
+  fox: {
+    reference: 11,
+    centers: [7.5, 8.35, 9.25, 10.15, 11, 11.8, 12.6, 13.35, 14, 14.65],
+    bounds: [7, 15],
+    coats: { red: 68, russet: 17, flame: 12, silver: 3 },
+  },
+  turkey: {
+    reference: 18,
+    centers: [11.85, 13.25, 14.86, 16.45, 18, 19.45, 20.75, 22, 23.2, 24.4],
+    bounds: [11, 25],
+    coats: { bronze: 65, umber: 21, iridescent: 12, smoky: 2 },
+  },
+  scrub: {
+    reference: 5.95,
+    centers: [3.7, 4.35, 5, 5.71, 6.3, 6.95, 7.66, 8.29, 8.95, 9.56],
+    bounds: [3.31, 9.92],
+    coats: { agouti: 50, ochre: 23, stone: 27 },
+  },
+  guinea: {
+    reference: 2.65,
+    centers: [1.68, 1.89, 2.12, 2.34, 2.56, 2.77, 2.96, 3.14, 3.3, 3.46],
+    bounds: [1.55, 3.52],
+    coats: { pearl: 64, slate: 21, sepia: 15 },
+  },
+  duiker: {
+    reference: 39.68,
+    centers: [33.7, 35.1, 36.5, 37.9, 39.3, 40.6, 41.9, 43.25, 44.6, 45.82],
+    bounds: [33.1, 46.3],
+    coats: { fawn: 49, sand: 24, smoke: 17, umber: 10 },
+  },
+
+  buffalo: {
+    reference: 1660,
+    centers: [1460, 1520, 1580, 1640, 1690, 1740, 1790, 1840, 1900, 1950],
+    bounds: [1433, 1984],
+    coats: { charcoal: 49, espresso: 24, ash: 17, umber: 10 },
+  },
+  kudu: {
+    reference: 518,
+    centers: [410, 446, 478, 510, 538, 564, 592, 621, 651, 677],
+    bounds: [384, 694],
+    coats: { fawn: 46, smoke: 22, sand: 22, russet: 10 },
+  },
+  elephant: {
+    reference: 13200,
+    centers: [9000, 10600, 11900, 13100, 14100, 14900, 15800, 16600, 17500, 19000],
+    bounds: [7700, 21000],
+    coats: { slate: 43, granite: 24, ochre: 16, clay: 12, wet: 5 },
+  },
   bear: {
     reference: 250,
     centers: [138, 177, 212, 247, 288, 334, 396, 471, 548, 626],
@@ -90,7 +212,7 @@ function roll(entries, u) {
   return Object.keys(entries).at(-1);
 }
 export function describe(input = {}) {
-  const species = input.species ?? "deer";
+  const species = input.species ?? "snowshoe";
   if (!Object.hasOwn(profiles, species)) throw Error("Unknown species " + species);
   if (input.version != null && input.version !== 1) throw Error("Unsupported animal record version");
   const p = profiles[species],
@@ -108,25 +230,45 @@ export function describe(input = {}) {
     number(input.difficulty, 1 + Number(roll(odds, random(seed, species + "/tier")())), 1, 10),
   );
   const level = (difficulty - 1) / 9;
-  const age = number(input.age, Math.round(1.9 + level * (p.mature + 3) + 1.45 * bell()), 1, 30);
+  const age = number(
+    input.age,
+    p.adult
+      ? Math.round(
+          p.adult +
+            level * (p.mature + (p.biome ? 1 : p.rack === "tusk" ? 7 : 4) - p.adult) +
+            p.adult * 0.36 * bell(),
+        )
+      : Math.round(1.9 + level * (p.mature + 3) + 1.45 * bell()),
+    p.adult ?? 1,
+    p.endAge ?? 30,
+  );
   const condition = number(input.condition, 0.43 + 0.36 * level + 0.21 * bell(), 0, 1);
   const size = number(input.size, 1, 0.65, 1.4);
   const maturity = clamp((age - 1) / (p.mature - 1), 0, 1);
   const centers = pop.centers,
     center = centers[difficulty - 1];
-  const step = ((centers[difficulty] ?? pop.bounds[1]) - (centers[difficulty - 2] ?? pop.bounds[0])) / 2;
+  const step =
+    ((centers[difficulty] ?? pop.bounds[1]) - (centers[difficulty - 2] ?? pop.bounds[0])) / 2;
+  const precision = p.biome ? 100 : 10;
   const weightLb =
     Math.round(
       clamp((center + step * (0.72 * bell() + 0.51 * (condition - 0.55))) * size ** 3, ...pop.bounds) *
-        10,
-    ) / 10;
+        precision,
+    ) / precision;
   const ratio = weightLb / pop.reference;
   // Heavy bears put on more girth than height. Preserve the volume ratio exactly.
   const long = ratio ** 0.315 * (1 + 0.036 * bell()),
     high =
       ratio ** (p.population === "bear" ? 0.165 : 0.2) *
       (1 + 0.032 * bell() - 0.072 * (condition - 0.55));
-  const scale = [long, high, ratio / (long * high)];
+  const stature = p.adult
+    ? clamp(
+        high,
+        p.rack === "boss" ? 0.935 : p.rack === "spiral" ? 0.902 : 0.89,
+        p.rack === "boss" ? 1.064 : p.rack === "spiral" ? 1.07 : 1.138,
+      )
+    : high;
+  const scale = [long, stature, ratio / (long * stature)];
   const fur = random(seed, species + "/fur"),
     coat = input.coat ?? roll(pop.coats, fur());
   if (!Object.hasOwn(pop.coats, coat)) throw Error("Unknown coat " + coat);
@@ -142,7 +284,34 @@ export function describe(input = {}) {
     cfg = { mode: p.rack ? (src.mode ?? "dynamic") : "none" };
   if (!["none", "dynamic", "stock"].includes(cfg.mode)) throw Error("Invalid rack mode");
   let rack = null;
-  if (cfg.mode === "dynamic") {
+  if (cfg.mode === "dynamic" && p.adult) {
+    const g = random(seed, species + "/permanent");
+    const get = (key, base, min, max) => {
+      const value = number(src[key], base, min, max);
+      if (src[key] != null) cfg[key] = value;
+      return value;
+    };
+    const quality = get("quality", g(), 0, 1);
+    const score = 0.47 * level + 0.29 * quality + 0.24 * maturity;
+    const asymmetry = get("asymmetry", 0.02 + 0.12 * g(), 0, 0.28);
+    const wear = () => {
+      const u = g();
+      return u < 0.006 ? 0 : u < 0.057 ? 0.31 + 0.5 * g() : 0.94 + 0.06 * g();
+    };
+    rack = {
+      quality,
+      score,
+      asymmetry,
+      left: get("left", wear(), 0, 1),
+      right: get("right", wear(), 0, 1),
+      growth: get("growth", 1, 0, 1),
+      spread: get("spread", 1, 0.55, 1.5) * (0.83 + 0.34 * g()),
+      thickness: get("thickness", 1, 0.65, 1.4) * (0.74 + 0.43 * score) * (0.91 + 0.18 * g()),
+      length: get("length", 1, 0.6, 1.4) * (0.35 + 1.21 * score) * (0.89 + 0.22 * g()),
+      curve: get("curve", 1, 0.55, 1.5) * (0.75 + 0.5 * g()),
+      tone: g(),
+    };
+  } else if (cfg.mode === "dynamic") {
     const g = random(seed, species + "/genetics"),
       y = random(seed, species + "/year/" + year);
     const quality = number(src.quality, 0.2 + 0.68 * g() + 0.12 * g(), 0, 1);
@@ -206,6 +375,12 @@ export function describe(input = {}) {
     };
   }
   const record = { version: 1, species, seed, year, age, size, condition, difficulty, coat, rack: cfg };
+  if (species === "snowshoe") record.winter = number(input.winter, 0, 0, 1);
+  if (species === "turkey") {
+    const b = random(seed, "turkey/beard");
+    appearance.beardScale = number(input.beard, 0.33 + 0.45 * level + 0.34 * b(), 0.1, 1.12);
+    if (input.beard != null) record.beard = appearance.beardScale;
+  }
   return {
     record,
     scale,
@@ -214,6 +389,7 @@ export function describe(input = {}) {
     appearance,
     dimensions: {
       length: p.length * scale[0],
+      ...(p.biome ? { overall: p.overall * scale[1] } : {}),
       shoulder: p.shoulder * scale[1],
       width: p.width * scale[2],
     },

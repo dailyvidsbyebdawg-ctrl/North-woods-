@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {clamp,lerp,smooth,rng,hash2,noise2,fbm,TAU} from '../core/util.js';
 import {patch,DAPPLE,shadeSun,VPARS,NOISE,E} from '../core/env.js';
-import {heightAt,coverAt,HALF,CABIN,rawH} from './terrain.js';
+import {SAV,heightAt,coverAt,HALF,CABIN,rawH,LAKE,RIVER,LIMIT} from './terrain.js';
 const V=THREE.Vector3;
 // atlas rects [u0,v0,u1,v1] with stem at bottom centre (v0)
 const px=(x0,y0,x1,y1)=>[x0/2048,1-y1/2048,x1/2048,1-y0/2048],pv=(x0,y0,x1,y1)=>px(x0*1.4629,y0*1.4629,x1*1.4629,y1*1.4629);
@@ -43,6 +43,25 @@ export const TYPES=[
  {n:'Sugar maple',f:(q)=>hardwood(33,{h:17,crown:.38,r:5,bark:2,trunk:.27,rect:[AT.mapley,AT.mapley,AT.maple],cards:215,size:1.7,q}),r:.28,s:[.7,1.15]},
  {n:'Beech',f:(q)=>hardwood(41,{h:9.5,crown:.2,r:3.4,bark:1,trunk:.12,rect:[AT.beech],cards:160,size:1.35,low:.6,q}),r:.13,s:[.45,1.3]},
  {n:'Bare hardwood',f:(q)=>hardwood(57,{h:16,crown:.42,r:4,bark:2,trunk:.2,rect:[AT.bare,AT.bare,AT.sparse,AT.oak],cards:85,size:2,q}),r:.21,s:[.7,1.2]}];
+// ---------- savanna trees
+const c4=(i,j)=>px(2+512*i,2+512*j,510+512*i,510+512*j);
+const SA={acaA:c4(0,0),acaB:c4(1,0),acaT:c4(2,0),fev:c4(3,0),bwA:c4(0,1),bwB:c4(1,1),mar:c4(2,1),mop:c4(3,1),thA:c4(0,2),thB:c4(1,2),dry:c4(2,2),sic:c4(3,2)};
+// Flat-topped thorn tree: limbs fan out from the upper trunk and hold a thin, wide table of leaves
+function umbrella(seed,{h,r,bark,trunk,rect,cards=150,size=1.7,split=.42,layers=2,dome=.13,gap=.17,q=1}){const R=rng(seed),b=new B,seg=q>.6?9:5,tw=(R()-.5)*.8,tz=(R()-.5)*.8,top=new V(tw,h*split,tz),pts=[],rad=[];for(let i=0;i<=5;i++){const t=i/5;pts.push(new V(tw*t*t+.12*Math.sin(t*5+seed),h*split*t-(i?0:.5),tz*t*t+.10*Math.sin(t*4)));rad.push(trunk*(1-.32*t)*(i?1:1.35))}b.tube(pts,rad,bark,seg,2);const st=pts.at(-1);
+ const roof=(x,z,l)=>{const d=Math.hypot(x,z)/r;return h*(1-dome*d*d-l*gap)};const n=q>.6?6:4;for(let k=0;k<n;k++){const a=k/n*TAU+R()*.6,L=r*(.55+.4*R()),e=new V(Math.cos(a)*L,0,Math.sin(a)*L);e.y=roof(e.x,e.z,k%layers)-.25;const m1=st.clone().lerp(e,.40).add(new V(0,(e.y-st.y)*.16,0)),m2=st.clone().lerp(e,.74).add(new V(0,(e.y-st.y)*.14,0));b.tube([st,m1,m2,e],[trunk*.52,trunk*.34,trunk*.2,.012],bark,q>.6?5:3,1,.15);if(q>.6)for(const s of[-1,1,-1]){const f=m2.clone().lerp(m1,R()*.5),g=e.clone().applyAxisAngle(new V(0,1,0),s*(.35+.3*R())).multiplyScalar(.75+.3*R());g.y=roof(g.x,g.z,R()*layers|0)-.15;b.tube([f,f.clone().lerp(g,.55).add(new V(0,.15,0)),g],[trunk*.17,.02,.006],bark,3,1,.25)}}
+ const M=Math.round(cards*(q>.6?1:.55)),S=size*(q>.6?1:1.3),nc=new V(0,h*.25,0);for(let k=0;k<M;k++){const a=R()*TAU,rr=r*Math.sqrt(R())*(.92+.16*Math.sin(a*3+seed)),x=Math.cos(a)*rr,z=Math.sin(a)*rr,l=R()*layers|0,p=new V(x,roof(x,z,l)-.3*R(),z),y=a+(R()-.5)*2,d=new V(Math.cos(y),.10+.42*R(),Math.sin(y)).normalize(),s=S*(.7+.55*R());b.card(p.addScaledVector(d,-s*.4),d,s,s*.95,rect[R()*rect.length|0],nc,lerp(.66,1,(1-l/layers)*.6+.4*rr/r),.5+.3*R(),R()*.9-.45+(R()<.5?0:3.14),.12,0)}return b.done()}
+function baobab(seed,q){const R=rng(seed),b=new B,h=13,pts=[],rad=[];for(let i=0;i<=7;i++){const t=i/7;pts.push(new V(.2*Math.sin(t*4),h*.56*t-(i?0:.6),.15*Math.cos(t*3)));rad.push([1.95,1.62,1.55,1.56,1.52,1.38,1.12,.62][i])}b.tube(pts,rad,2,q>.6?16:8,5);const st=new V(0,h*.50,0);for(let k=0;k<9;k++){const a=k/9*TAU+R()*.5,up=.5+R()*.9,L=2.6+R()*2.2,d=new V(Math.cos(a),up,Math.sin(a)).normalize(),o=st.clone().add(new V(Math.cos(a)*.75,(R()-.3)*.9,Math.sin(a)*.75));let p=o,v=d,w=.40;const pp=[p.clone()],rr=[w];for(let i=0;i<4;i++){v=v.clone().add(new V((R()-.5)*.5,.12,(R()-.5)*.5)).normalize();p=p.clone().addScaledVector(v,L/4*(1-i*.08));w*=.62;pp.push(p);rr.push(Math.max(.03,w));if(i>0)for(let c=0;c<(q>.6?3:2);c++){const y=R()*TAU,u=v.clone().add(new V(Math.cos(y),.25,Math.sin(y)).multiplyScalar(.95)).normalize(),l=1.1+R()*1.1;if(q>.6)b.tube([p,p.clone().addScaledVector(u,l*.6),p.clone().addScaledVector(u,l)],[w*.6,w*.3,.012],2,4,1,.1);const s=1.5*(.7+.5*R());b.card(p.clone().addScaledVector(u,l*.55),u,s,s*.9,R()<.75?SA.thB:SA.mar,new V(0,h*.55,0),.95,.3,R()*3,.2,0)}}b.tube(pp,rr,2,q>.6?7:4,2,.05)}return b.done()}
+const ST=[
+ {n:'Umbrella thorn',f:q=>umbrella(3,{h:7.2,r:5.2,bark:1,trunk:.24,rect:[SA.acaT,SA.acaA,SA.acaT],cards:185,size:1.75,q}),r:.24,s:[.6,1.25]},
+ {n:'Fever tree',f:q=>umbrella(9,{h:11.5,r:4.6,bark:0,trunk:.27,rect:[SA.fev,SA.fev,SA.acaB],cards:185,size:1.8,split:.36,layers:4,dome:.22,q}),r:.27,s:[.65,1.15]},
+ {n:'Knob thorn',f:q=>umbrella(15,{h:9.2,r:2.9,split:.34,layers:5,gap:.115,dome:.30,bark:1,trunk:.20,rect:[SA.acaB,SA.acaA,SA.acaB,SA.thA],cards:190,size:1.45,q}),r:.2,s:[.6,1.15]},
+ {n:'Bushwillow',f:q=>umbrella(27,{h:5.4,r:3.0,split:.15,layers:5,gap:.125,dome:.34,bark:4,trunk:.15,rect:[SA.bwA,SA.bwB,SA.bwA,SA.mop],cards:200,size:1.35,q}),r:.22,s:[.6,1.2]},
+ {n:'Marula',f:q=>umbrella(38,{h:10.5,r:5.2,split:.32,layers:5,gap:.10,dome:.36,bark:4,trunk:.33,rect:[SA.mar,SA.mar,SA.bwB],cards:270,size:1.75,q}),r:.32,s:[.7,1.1]},
+ {n:'Sickle bush',f:q=>umbrella(44,{h:3.2,r:2.2,split:.05,layers:5,gap:.15,dome:.40,bark:1,trunk:.075,rect:[SA.sic,SA.dry,SA.sic,SA.sic],cards:135,size:1.15,q}),r:.30,s:[.55,1.25]},
+ {n:'Dead leadwood',f:q=>hardwood(63,{h:9.5,crown:.40,r:3.6,bark:3,trunk:.24,rect:[SA.thB,SA.thB,SA.thA],cards:42,size:1.6,q}),r:.26,s:[.6,1.2]},
+ {n:'Baobab',f:q=>baobab(71,q),r:1.66,s:[.75,1.25]}];
+const AT0={...AT};
+export function setBiome(){if(!SAV)return;TYPES.splice(0,8,...ST);Object.assign(AT,{grass:c4(0,3),grass2:c4(1,3),grass3:c4(2,3),litter:c4(3,3),sic:SA.sic,dry:SA.dry,thA:SA.thA,bwA:SA.bwA,mop:SA.mop})}
 const LEAFPARS=VPARS+`attribute vec3 aD; varying vec3 vAD; varying float vDsT; varying vec3 vTint;`;
 const WIND=`
  { vec3 ip=vec3(0.); float sc=1.;
@@ -57,14 +76,14 @@ export function foliageMaterials(tex){
  const mk=(leaf,extra='',depth=false)=>{
   const m=leaf?new THREE.MeshLambertMaterial({map:tex.foliage,side:THREE.DoubleSide,alphaTest:.33}):new THREE.MeshLambertMaterial({color:0xffffff});
   if(leaf)m.alphaToCoverage=true;
-  patch(m,'fol'+leaf+extra,s=>{Object.assign(s.uniforms,{bA:{value:tex.bark},bN:{value:tex.barkN}});
+  patch(m,'fol'+leaf+extra+SAV,s=>{Object.assign(s.uniforms,{bA:{value:tex.bark},bN:{value:tex.barkN}});
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+LEAFPARS).replace('#include <begin_vertex>','#include <begin_vertex>\nvAD=aD;'+WIND+`
  { vec3 ip=instanceMatrix[3].xyz; vDsT=distance(ip.xz,uE[4].xz)/max(uE[4].w,1.); float k=fract(sin(dot(ip.xz,vec2(12.98,78.23)))*43758.5); vTint=vec3(.86+.28*k,.88+.22*fract(k*7.),.86+.2*fract(k*13.)); }`);
    if(!leaf)s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvUvB=uv;').replace('#include <common>','#include <common>\nvarying vec2 vUvB;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n#include <packing>\nvarying vec3 vAD; varying float vDsT; varying vec3 vTint;'+(leaf?'':'varying vec2 vUvB; precision highp sampler2DArray; uniform sampler2DArray bA,bN; vec3 bn;'))
    .replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+NOISE)
    .replace('#include <map_fragment>',(extra==='near'?'if(vDsT>.93+.07*h12(gl_FragCoord.xy+.5))discard;\n':'')+(leaf?`
- vec4 tx=texture2D(map,vMapUv,-.6); float lod=length(fwidth(vMapUv))*2048.; tx.a*=1.+clamp(lod-1.,0.,4.)*.13; tx.a=clamp((tx.a-.42)/max(fwidth(tx.a),.08)+.5,0.,1.); if(tx.a<.3)discard; float vd=1./gl_FragCoord.w; if(vd<1.5&&fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))>smoothstep(.45,1.5,vd))discard; vec3 fc=tx.rgb*vTint*vAD.x; `+(extra==='under'?'if(vMapUv.y<.25&&vMapUv.x<.5){float g=dot(fc,vec3(.3,.6,.1)); fc=mix(vec3(g)*vec3(1.36,1.07,.60),fc,.42)*1.02;}':'')+` diffuseColor=vec4(fc,tx.a);`:`
+ vec4 tx=texture2D(map,vMapUv,-.6); float lod=length(fwidth(vMapUv))*2048.; tx.a*=1.+clamp(lod-1.,0.,4.)*.13; tx.a=clamp((tx.a-.42)/max(fwidth(tx.a),.08)+.5,0.,1.); if(tx.a<.3)discard; float vd=1./gl_FragCoord.w; if(vd<1.5&&fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))>smoothstep(.45,1.5,vd))discard; vec3 fc=tx.rgb*vTint*vAD.x; `+(extra==='under'?'if(vMapUv.y<.25&&vMapUv.x<.5){float g=dot(fc,vec3(.3,.6,.1)); fc=mix(vec3(g)*vec3(1.36,1.07,.60),fc,'+(SAV?'.80)*1.12':'.42)*1.02')+';}':'')+` diffuseColor=vec4(fc,tx.a);`:`
  vec3 bu=vec3(vUvB,floor(vAD.z+.5)); diffuseColor.rgb=texture(bA,bu).rgb*mix(.62,1.,vAD.x); bn=texture(bN,bu).xyz*2.-1.;`));
    if(leaf){s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;')
      .replace('#include <alphatest_fragment>','').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -82,15 +101,15 @@ export function foliageMaterials(tex){
 function groups(g){const d=g.attributes.aD.array,ix=g.index.array,a=[],b=[];for(let i=0;i<ix.length;i+=3)(d[ix[i]*3+2]>=0?a:b).push(ix[i],ix[i+1],ix[i+2]);g.setIndex([...a,...b]);g.clearGroups();g.addGroup(0,a.length,0);g.addGroup(a.length,b.length,1);g.userData.tris=[a.length/3,b.length/3];return g}
 const CS=64,VIEWS=4;
 export class Forest{
- constructor(tex,renderer,quality=1){this.group=new THREE.Group();this.tex=tex;this.q=quality;this.mats=foliageMaterials(tex);
+ constructor(tex,renderer,quality=1){setBiome();this.group=new THREE.Group();this.tex=tex;this.q=quality;this.mats=foliageMaterials(tex);
   this.geos=TYPES.map(t=>[groups(t.f(1)),groups(t.f(.5))]);
   this.max=[170,420];this.inst=TYPES.map((t,i)=>this.geos[i].map((g,l)=>{const m=new THREE.InstancedMesh(g,[this.mats.bark,this.mats.leaf],this.max[l]);m.frustumCulled=false;m.castShadow=l===1;m.receiveShadow=true;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.group.add(m);
    if(l===1){ // shadow casting uses the lighter mesh for every near tree
     const s=new THREE.InstancedMesh(g,[this.mats.bark,this.mats.leaf],520);s.frustumCulled=false;s.castShadow=true;s.count=0;s.customDepthMaterial=this.mats.dep;s.layers.set(1);m.castShadow=false;m.userData.shadow=s;this.group.add(s)}
    return m}));
   this.scatter();this.bake(renderer);this.impostors()}
- scatter(){const P=[];this.cells=new Map();const step=4.15,R=(i,j,s)=>hash2(i,j,s);const n=Math.floor(2*HALF/step);let id=0;const list=[];
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i+.12+.76*R(i,j,1))*step-HALF,z=(j+.12+.76*R(i,j,2))*step-HALF;const den=coverAt(x,z,0);if(R(i,j,3)>den*.97)continue;const con=coverAt(x,z,1),k=R(i,j,4),a=R(i,j,5),stand=fbm(x/70,z/70,2,88);let t;
+ scatter(){const P=[];this.cells=new Map();const step=SAV?5.6:4.15,R=(i,j,s)=>hash2(i,j,s);const n=Math.floor(2*HALF/step);let id=0;const list=[];
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i+.12+.76*R(i,j,1))*step-HALF,z=(j+.12+.76*R(i,j,2))*step-HALF;const den=coverAt(x,z,0);if(SAV){if(R(i,j,3)>den*(.30+.55*coverAt(x,z,1)))continue;const sc=coverAt(x,z,1),wet=Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r*2.6||RIVER.some((p,q)=>q%14===0&&Math.hypot(p[0]-x,p[1]-z)<34),k=R(i,j,4),a=R(i,j,5),stand=fbm(x/120,z/120,2,88);if(Math.hypot(x-CABIN.x,z-CABIN.z)<30)continue;let t;if(k<sc*.80)t=a<.52?5:a<.90?3:2;else if(wet)t=a<.52?1:a<.74?3:a<.88?4:0;else{const m=a*.5+stand*.62;t=m<.44?0:m<.58?2:m<.72?4:m<.80?3:0;if(R(i,j,8)<.07)t=6;if(R(i,j,9)<.010)t=7}const T=TYPES[t],s=lerp(T.s[0],T.s[1],Math.pow(R(i,j,6),.85));list.push(x,heightAt(x,z)-(t===7?.2:0),z,s,R(i,j,7)*TAU,t);continue}if(R(i,j,3)>den*.97)continue;const con=coverAt(x,z,1),k=R(i,j,4),a=R(i,j,5),stand=fbm(x/70,z/70,2,88);let t;
    if(k<con*.93+.05)t=a<.50?0:a<.83?1:2;else{const m=a*.55+stand*.62;t=m<.36?3:m<.52?4:m<.66?6:m<.80?5:7;if(R(i,j,8)<.09)t=7;if(R(i,j,9)<.12)t=3}
    const T=TYPES[t],s=lerp(T.s[0],T.s[1],Math.pow(R(i,j,6),.8))*(den<.5?.75:1);if(Math.hypot(x-CABIN.x,z-CABIN.z)<34)continue;list.push(x,heightAt(x,z),z,s,R(i,j,7)*TAU,t)}
   this.t=new Float32Array(list);this.n=list.length/6;const cc=2*HALF/CS;this.cc=cc;const cnt=new Uint32Array(cc*cc+1);const ci=k=>clamp((this.t[k*6]+HALF)/CS|0,0,cc-1)+cc*clamp((this.t[k*6+2]+HALF)/CS|0,0,cc-1);for(let k=0;k<this.n;k++)cnt[ci(k)+1]++;for(let k=0;k<cc*cc;k++)cnt[k+1]+=cnt[k];const fill=cnt.slice(),S=new Float32Array(this.t.length);for(let k=0;k<this.n;k++){const o=fill[ci(k)]++;S.set(this.t.subarray(k*6,k*6+6),o*6)}this.t=S;this.start=cnt}
@@ -111,11 +130,11 @@ export class Forest{
  float k=fract(sin(dot(iP.xz,vec2(12.98,78.23)))*43758.5); vTint=vec3(.86+.28*k,.88+.22*fract(k*7.),.86+.2*fract(k*13.));`);
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D iA,iN; varying vec2 vU; varying float vDs; varying vec3 vR,vF,vTint;').replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+NOISE)
    .replace('#include <map_fragment>',`if(vDs<.93+.07*h12(gl_FragCoord.xy+.5))discard; vec4 t=texture2D(iA,vU,-.5); float lod=max(length(dFdx(vU))*2048.,length(dFdy(vU))*2048.); float A=t.a*(1.+clamp(lod-1.,0.,8.)*.16); A=clamp((A-.40)/max(fwidth(A),.10)+.5,0.,1.); if(A<.12)discard; vec3 al=t.rgb/max(t.a,.3); diffuseColor=vec4(al*al*vTint,A);`)
-   .replace('#include <normal_fragment_begin>',`vec3 nn=texture2D(iN,vU).xyz*2.-1.; vec3 nw=normalize(vR*nn.x+vec3(0.,1.,0.)*nn.y+vF*max(nn.z,.05)); vec3 normal=normalize((viewMatrix*vec4(nw,0.)).xyz); vec3 nonPerturbedNormal=normal;`)
+   .replace('#include <normal_fragment_begin>',`vec4 nt=texture2D(iN,vU); vec3 nn=(nt.xyz-vec3(.023,.023,.011)*(1.-nt.a))/max(nt.a,.25)*2.-1.; vec3 nw=normalize(vR*nn.x+vec3(0.,1.,0.)*nn.y+vF*max(nn.z,.05)); vec3 normal=normalize((viewMatrix*vec4(nw,0.)).xyz); vec3 nonPerturbedNormal=normal;`)
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  { vec3 Vw=normalize(vWP-uE[4].xyz); float b=pow(max(dot(Vw,uE[0].xyz),0.),3.); float ny=clamp(vU.y*4.-floor(vU.y*4.),0.,1.); float self=mix(.30,1.,smoothstep(.15,.85,ny)); reflectedLight.directDiffuse*=self; reflectedLight.indirectDiffuse*=mix(.45,1.,ny); reflectedLight.directDiffuse+=pow(diffuseColor.rgb,vec3(.82))*uE[7].rgb*(.10+.6*b)*.3*self; }`)});
   m.side=THREE.DoubleSide;m.alphaToCoverage=true;this.impMat=m;this.imp=[];const cc=this.cc,t=this.t;for(let j=0;j<cc;j+=2)for(let i=0;i<cc;i+=2){const ids=[];for(const [u,w]of[[0,0],[1,0],[0,1],[1,1]])for(let k=this.start[(j+w)*cc+i+u];k<this.start[(j+w)*cc+i+u+1];k++)ids.push(k);const N=ids.length;if(!N)continue;const g=new THREE.InstancedBufferGeometry();g.index=base.index;g.setAttribute('position',base.attributes.position);g.setAttribute('normal',base.attributes.normal);const P=new Float32Array(N*4),R=new Float32Array(N*2);let lo=1e9,hi=-1e9;
-    ids.sort((p,q)=>hash2(p,3)-hash2(q,3)).forEach((o,k)=>{const s=o*6;P.set([t[s],t[s+1],t[s+2],t[s+3]],k*4);R.set([t[s+4],t[s+5]],k*2);lo=Math.min(lo,t[s+1]);hi=Math.max(hi,t[s+1]+26)});g.setAttribute('iP',new THREE.InstancedBufferAttribute(P,4));g.setAttribute('iR',new THREE.InstancedBufferAttribute(R,2));g.instanceCount=N;const me=new THREE.Mesh(g,m);const x=(i+1)*CS-HALF,z=(j+1)*CS-HALF;g.boundingSphere=new THREE.Sphere(new V(x,(lo+hi)/2,z),Math.hypot(95,(hi-lo)/2));me.matrixAutoUpdate=false;me.receiveShadow=false;this.group.add(me);this.imp.push({me,x,z,n:N})}}
+    ids.sort((p,q)=>hash2(p,3)-hash2(q,3)).forEach((o,k)=>{const s=o*6;P.set([t[s],t[s+1],t[s+2],t[s+3]],k*4);R.set([t[s+4],t[s+5]],k*2);lo=Math.min(lo,t[s+1]);hi=Math.max(hi,t[s+1]+(SAV?17:26))});g.setAttribute('iP',new THREE.InstancedBufferAttribute(P,4));g.setAttribute('iR',new THREE.InstancedBufferAttribute(R,2));g.instanceCount=N;const me=new THREE.Mesh(g,m);const x=(i+1)*CS-HALF,z=(j+1)*CS-HALF;g.boundingSphere=new THREE.Sphere(new V(x,(lo+hi)/2,z),Math.hypot(95,(hi-lo)/2));me.matrixAutoUpdate=false;me.receiveShadow=false;this.group.add(me);this.imp.push({me,x,z,n:N})}}
  // zoom widens near-detail range inside the narrow scope cone
  update(cam,dir,zoom,fovH,force){const nr=(this.q>1?52:this.q>.7?44:34)*clamp(zoom,1,6),hiR=nr*.42;E[19]=nr;const cx=cam.x,cz=cam.z,dl=Math.hypot(dir.x,dir.z)||1,fx=dir.x/dl,fz=dir.z/dl;
   const key=[cx/1.5|0,cz/1.5|0,Math.atan2(fz,fx)*zoom*4|0,zoom*4|0].join();
@@ -128,5 +147,5 @@ export class Forest{
  rayTrunk(o,d,len){let best=null;const steps=Math.ceil(len/40);const seen=new Set;for(let s=0;s<steps&&!best;s++){const m=(s+.5)*len/steps;this.each(o.x+d.x*m,o.z+d.z*m,len/steps/2+3,(k)=>{if(seen.has(k))return;seen.add(k);const t=this.t,r=TYPES[t[k+5]].r*t[k+3],ex=t[k]-o.x,ez=t[k+2]-o.z,dh=Math.hypot(d.x,d.z)||1e-6,al=(ex*d.x+ez*d.z)/dh/dh;if(al<0||al>len)return;const px=ex-d.x*al,pz=ez-d.z*al,q=px*px+pz*pz;const y=o.y+d.y*al-t[k+1],hh=TYPES[t[k+5]].h??=this.dim[t[k+5]][1];if(y<-.3||y>hh*t[k+3])return;const rr=r*(1-.8*y/(hh*t[k+3]))+.01;if(q<rr*rr){const hit=al-Math.sqrt(rr*rr-q)/dh;if(hit>0&&(!best||hit<best.t))best={t:hit,k,r:rr,type:t[k+5],chord:2*Math.sqrt(rr*rr-q)}}})}return best}
  collide(p,r=.32){this.each(p.x,p.z,2.2,(k)=>{const t=this.t,R=TYPES[t[k+5]].r*t[k+3]*1.15+r,dx=p.x-t[k],dz=p.z-t[k+2],d=Math.hypot(dx,dz);if(d<R&&d>1e-4){p.x=t[k]+dx/d*R;p.z=t[k+2]+dz/d*R}})}
  // 0 clear .. 1 fully blocked between two points (used by animal eyes and by the player's shot lane)
- cover(a,b){const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(L<2)return 0;let v=0;const n=Math.min(24,Math.ceil(L/9));for(let i=0;i<n;i++){const t=(i+.5)/n;v+=coverAt(a.x+dx*t,a.z+dz*t,0)*(.55+.75*coverAt(a.x+dx*t,a.z+dz*t,1))*L/n}return 1-Math.exp(-v/95)}
+ cover(a,b){const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(L<2)return 0;let v=0;const n=Math.min(24,Math.ceil(L/9));for(let i=0;i<n;i++){const t=(i+.5)/n;v+=coverAt(a.x+dx*t,a.z+dz*t,0)*(.55+.75*coverAt(a.x+dx*t,a.z+dz*t,1))*L/n}return 1-Math.exp(-v/(SAV?70:95))}
 }

@@ -1,6 +1,8 @@
 // Real cartridges and factory loads. Velocities and G1/G7 coefficients are the makers' published 24 in. (or listed) test-barrel figures.
 // k = bullet construction, see terminal.js. mv fps, bc lb/in2, len = bullet length in inches (for stability), sd = velocity spread fps.
 export const CART={
+ '22LR':{n:'.22 Long Rifle',d:.223,case:[15.6,5.72,5.72,15.5],oal:25.4,rim:7.06,barrel:24,fpi:2,st:1},
+ '12':{n:'12 gauge',d:.729,case:[69.8,20.3,20.2,69],oal:62,rim:22.5,barrel:28,fpi:5,st:1,hull:1},
  '762x54R':{n:'7.62×54R',d:.311,case:[53.7,12.37,8.53,38.6],oal:77,rim:14.4,barrel:28.7,fpi:18},
  '3030':{n:'.30-30 Winchester',d:.308,case:[51.8,10.7,8.4,36.6],oal:64.8,rim:12.9,barrel:24,fpi:18},
  '223':{n:'.223 Remington',d:.224,case:[44.7,9.6,6.4,36.5],oal:57.4,rim:9.6,barrel:24,fpi:28},
@@ -16,6 +18,11 @@ export const CART={
  '375':{n:'.375 H&H Magnum',d:.375,case:[72.4,13,10.3,61.2],oal:91.4,rim:13.5,barrel:24,fpi:22,belt:1},
  '4570':{n:'.45-70 Government',d:.458,case:[53.5,12.8,12.2,53.4],oal:64.8,rim:15.4,barrel:24,fpi:12}};
 export const LOADS=[
+ {id:'mm36',c:'22LR',n:'CCI Mini-Mag 36 gr Hollow Point',gr:36,mv:1260,bc:.125,len:.46,k:'lrhp',sd:18,p:9,box:50,moa:.4,look:'hp22'},
+ {id:'mm40',c:'22LR',n:'CCI Mini-Mag 40 gr Round Nose',gr:40,mv:1235,bc:.130,len:.47,k:'lrn',sd:16,p:9,box:50,moa:.3,look:'rn22'},
+ {id:'gs5',c:'12',n:'Federal Grand Slam 3 in., 1¾ oz #5',gr:2.57,d:.120,mv:1200,bc:.0165,len:.12,k:'pellet',pel:{n:298,s:17},oz:1.75,sd:12,p:21,box:10,moa:0,look:'shell'},
+ {id:'bk00',c:'12',n:'Federal Power-Shok 00 Buck, 9 pellets',gr:53.8,d:.33,mv:1325,bc:.045,len:.33,k:'pellet',pel:{n:9,s:22},oz:1.1,sd:14,p:14,box:10,moa:0,look:'shell'},
+ {id:'slug1',c:'12',n:'Federal Power-Shok 1 oz Rifled Slug',gr:437.5,d:.700,mv:1610,bc:.071,len:.72,k:'slug',sd:18,p:16,box:10,moa:5,look:'shell'},
  {id:'ppu150',c:'762x54R',n:'PPU 150 gr SP Boat Tail',gr:150,mv:2838,bc:.408,len:1.12,k:'cup',sd:24,p:27,moa:.5,look:'sp'},
  {id:'ppu182',c:'762x54R',n:'PPU 182 gr FMJ Boat Tail',gr:182,mv:2624,bc:.473,len:1.32,k:'fmj',sd:20,p:26,moa:.3,look:'fmj'},
  {id:'ps170',c:'3030',n:'Federal Power-Shok 170 gr SP',gr:170,mv:2200,bc:.254,len:1.0,k:'flat',sd:22,p:31,moa:.5,look:'fn'},
@@ -64,6 +71,8 @@ export const LOADS=[
  {id:'hc430',c:'4570',n:'430 gr +P Hard Cast Flat Nose',gr:430,mv:1925,bc:.265,len:1.16,k:'hard',sd:18,p:84,moa:.4,look:'cast'}];
 // act: bolt | lever | semi. len = length of pull area not used in play. moa = 3-shot capability with ammo it likes. sh = sight height in.
 export const RIFLES=[
+ {id:'cz457',n:'CZ 457 Lux',c:'22LR',act:'bolt',bbl:24.8,tw:16,lb:6.2,cap:5,moa:1.3,p:440,trig:3,cyc:.85,sights:'post',cls:'Small game',year:2019,small:1,note:'Walnut, open sights and a .22 barrel. Quiet, cheap to feed, and right for hares and birds.'},
+ {id:'r870',n:'Remington 870 Express',c:'12',act:'pump',bbl:26,tw:0,lb:7.4,cap:4,moa:1,p:390,trig:5,cyc:.52,sights:'bead',cls:'Small game',year:1987,small:1,note:'Twelve gauge pump. Turkey loads to 40 yards, buckshot and slugs up close.'},
  {id:'mosin',n:'Mosin-Nagant M91/30',c:'762x54R',act:'bolt',bbl:28.7,tw:9.5,lb:8.8,cap:5,moa:2.6,p:0,trig:6.5,cyc:1.55,sights:'post',cls:'Surplus',year:1938,note:'Cheap, long and honest. Stiff bolt, heavy trigger, plenty of power.'},
  {id:'m94',n:'Winchester Model 94 Carbine',c:'3030',act:'lever',bbl:20,tw:12,lb:6.8,cap:6,moa:2.2,p:780,trig:5,cyc:.85,sights:'buck',cls:'Classic deer rifle',year:1955,note:'The Maine deer rifle. Light, fast to the shoulder, best inside 150 yards.'},
  {id:'american',n:'Ruger American',c:'308',act:'bolt',bbl:22,tw:10,lb:6.3,cap:4,moa:1.1,p:560,trig:3.5,cyc:1.15,sights:null,cls:'Classic deer rifle',year:2012,note:'Plain synthetic stock and a barrel that shoots better than it costs.'},
@@ -87,5 +96,6 @@ export const OPTICS=[
  {id:'s16',n:'1–6×24 Illuminated Dot',z:[1,6],obj:24,ret:'dot',click:.5,unit:'MOA',p:520,lb:1.1},
  {id:'s318',n:'3–18×50 FFP Mil Tree',z:[3,18],obj:50,ret:'mil',ffp:1,click:.1,unit:'mil',p:1100,lb:1.6},
  {id:'s525',n:'5–25×56 FFP Mil Tree',z:[5,25],obj:56,ret:'mil',ffp:1,click:.1,unit:'mil',p:1950,lb:2.1}];
+export const dia=l=>l.d??CART[l.c].d;
 export const byId=(a,id)=>a.find(x=>x.id===id);
 export const loadsFor=c=>LOADS.filter(l=>l.c===c);

@@ -118,10 +118,11 @@ class Animal {
     const original = [],
       coats = [],
       skeletons = new Set();
-    let head;
+    let head, beard;
     body.updateMatrixWorld(true);
     body.traverse((o) => {
       if (o.isBone && o.name === p.bone) head = o;
+      if (o.isBone && o.name === "Beard") beard = o;
       if (o.isSkinnedMesh) skeletons.add(o.skeleton);
       if (!o.isMesh) return;
       o.castShadow = true;
@@ -137,19 +138,22 @@ class Animal {
     if (p.rack && !head) throw Error("Missing antler bone " + p.bone);
     const restInverse = head ? new Matrix4().copy(head.matrixWorld).invert() : null;
     this.release();
-    Object.assign(this, { body, lod, head, restInverse, original, coats, skeletons });
+    Object.assign(this, { body, lod, head, beard, restInverse, original, coats, skeletons });
     this.object.add(body);
     this.applyAppearance();
     this.mixer = new AnimationMixer(body);
     const idle = src.animations.find((a) => /idle/i.test(a.name)) ?? src.animations[0];
     if (idle) {
-      this.mixer.clipAction(idle).play();
+      const clip = beard ? idle.clone() : idle;
+      if (beard) clip.tracks = clip.tracks.filter((t) => !/^Beard\.scale$/.test(t.name));
+      this.mixer.clipAction(clip).play();
       this.mixer.setTime(this.elapsed % idle.duration);
     }
     this.object.updateMatrixWorld(true);
   }
   applyAppearance() {
     this.object.scale.fromArray(this.traits.scale);
+    if (this.beard) this.beard.scale.y = this.traits.appearance.beardScale;
     for (const [o, base] of this.coats) {
       if (o.material !== base) o.material.dispose();
       o.material = coatMaterial(base, this.traits, this.wounds);

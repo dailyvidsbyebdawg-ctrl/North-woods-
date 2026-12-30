@@ -1,6 +1,7 @@
 // Terminal ballistics. Marches a deforming bullet through the animal's actual posed anatomy in 2 mm steps.
-import {CART} from './data.js';
+import {CART,dia as calib} from './data.js';
 import {FPS,GR,IN,JFT} from './ballistics.js';
+import {sp} from './species.js';
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,smooth=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 // Bullet constructions. vm fps where expansion starts, vf fps for full expansion, e = expansion ratio, keep = weight kept after a fast hit,
 // dl = depth (m) before it opens, ol = distance (m) it takes to open, brk = how easily it sheds lead at speed.
@@ -17,6 +18,10 @@ export const BUILD={
  match:{n:'Match open-tip',vm:1700,vf:2300,e:2.25,keep:.36,dl:.045,ol:.035,brk:1.7,erratic:1},
  fmj:{n:'Full metal jacket',vm:9999,vf:9999,e:1,keep:1,dl:.13,ol:.12,brk:.2,yaw:1},
  hard:{n:'Hard cast flat nose',vm:9999,vf:9999,e:1.06,keep:.97,dl:0,ol:.05,brk:.05,mep:.74},
+ lrn:{n:'Plated lead round nose',vm:9999,vf:9999,e:1.02,keep:.99,dl:0,ol:.05,brk:.05,mep:1.3,sph:1},
+ lrhp:{n:'Rimfire hollow point',vm:900,vf:1230,e:1.55,keep:.93,dl:.004,ol:.03,brk:.5},
+ pellet:{n:'Lead shot',vm:9999,vf:9999,e:1.04,keep:.99,dl:0,ol:.05,brk:.05,mep:1,sph:1},
+ slug:{n:'Rifled lead slug',vm:750,vf:1300,e:1.32,keep:.95,dl:0,ol:.05,brk:.3},
  solid:{n:'Non-expanding solid',vm:9999,vf:9999,e:1,keep:1,dl:0,ol:.05,brk:0,mep:.66}};
 // rho kg/m3, s strength Pa, el pressure for temporary cavity Pa, tear = share of the temporary cavity that stays torn, bone flag
 export const TIS={
@@ -31,15 +36,15 @@ export function castTris(P,I,i0,ic,o,d,hit,tmax){const ox=o.x,oy=o.y,oz=o.z,dx=d
 const spans=h=>{h.sort((a,b)=>a.t-b.t);const o=[];let depth=0,s=0;for(const x of h){if(x.e){if(depth++===0)s=x.t}else if(depth>0){if(--depth===0)o.push([s,x.t])}else if(!o.length)o.push([0,x.t])}if(depth>0&&h.length)o.push([s,s+.02]);return o};
 // body = {hide:{P,I}, an:{P,I,parts}, lb, species, scale} in world space (metres). Returns null on a clean miss.
 export function shoot(body,o,d,load,v0,opt={}){
- const rnd=opt.rnd||Math.random,C=CART[load.c],B=BUILD[load.k],d0=C.d*IN,m0=load.gr*GR,vm=(load.vm||B.vm)*FPS,vfull=Math.max((load.vm||B.vm)+550,B.vf-(load.vm?(B.vm-load.vm):0))*FPS;
+ const rnd=opt.rnd||Math.random,C=CART[load.c],B=BUILD[load.k],d0=calib(load)*IN,m0=load.gr*GR,vm=(load.vm||B.vm)*FPS,vfull=Math.max((load.vm||B.vm)+550,B.vf-(load.vm?(B.vm-load.vm):0))*FPS;
  const D={x:d.x,y:d.y,z:d.z},P={x:o.x,y:o.y,z:o.z},sizeK=Math.cbrt(body.lb/195);const {hide,an}=body;let cur=null;
- const cast=()=>{const hh=[];castTris(hide.P,hide.I,0,hide.I.length,P,D,(t,e,i,u,v)=>hh.push({t,e,i,u,v}),6);const H=spans(hh.slice()),parts=[];for(const p of an.parts){const h=[];castTris(an.P,an.I,p.i0,p.ic,P,D,(t,e)=>h.push({t,e}),6);if(h.length)parts.push({p,s:spans(h)})}return{H,parts,raw:hh}};
+ const cast=()=>{const hh=[];castTris(hide.P,hide.I,0,hide.I.length,P,D,(t,e,i,u,v)=>hh.push({t,e,i,u,v}),14);const H=spans(hh.slice()),parts=[];for(const p of an.parts){const h=[];castTris(an.P,an.I,p.i0,p.ic,P,D,(t,e)=>h.push({t,e}),14);if(h.length)parts.push({p,s:spans(h)})}return{H,parts,raw:hh}};
  cur=cast();if(!cur.H.length)return null;
  const first=cur.raw.sort((a,b)=>a.t-b.t).find(x=>x.e)||cur.raw[0];const t0=first.t;P.x+=D.x*t0;P.y+=D.y*t0;P.z+=D.z*t0;const entry={x:P.x,y:P.y,z:P.z,tri:first.i,u:first.u,v:first.v};cur=cast();
  let v=v0,m=m0,dia=d0*(B.mep||.34),dmax=d0,open=0,depth=0,soft=0,yaw=0,inPart=null,exit=null,stopAt=null,off=0,tumble=false;const E0=.5*m*v*v,vi=v;
  const path=[],org=new Map,bones=[],events=[],frags=[];let Ethor=0,Epeak=0,maxTC=0,maxPC=0,neck=null;
  const vf=v0/FPS,ek=Math.pow(clamp((v0-vm)/(vfull-vm)),.55),will=v0>vm,erratic=B.erratic?(.55+.9*rnd()):1,emax=1+(B.e-1)*ek*(B.erratic?.6+.5*rnd():1),shed=will?(1-B.keep)*clamp(.25+.75*smooth(1900,3000,vf))*Math.min(1.15,ek+.15):0;
- const hideT=(body.species==='moose'?.0065:body.species==='bear'?.0055:.0035),fatT=(body.species==='bear'?.022*sizeK:body.species==='moose'?.006:.005);
+ const SP=sp(body.species),hideT=SP.hide,fatT=SP.fat*(body.species==='bear'?sizeK:1);
  const crit=body.an.parts.filter(p=>/^(cord|artery|aorta|vein|heart|brain)$/.test(p.t)),near=new Map;
  const rec=(p,vol,len,r,e)=>{const k=p.n;let q=org.get(k);if(!q)org.set(k,q={part:p,vol:0,len:0,r:0,E:0,at:depth,direct:0});q.vol+=vol;q.len+=len;q.r=Math.max(q.r,r);q.E+=e;return q};
  let blast=0,guard=0,ent=0,lastBone=null,lastRe=0;const step0=.002;
@@ -49,7 +54,7 @@ export function shoot(body,o,d,load,v0,opt={}){
   if(!hideIn){const nx=cur.H.find(s=>s[0]>off);if(nx&&nx[0]-off<1.2){const g=nx[0]-off;P.x+=D.x*g;P.y+=D.y*g;P.z+=D.z*g;off=nx[0]+1e-4;ent=0;path.push({x:P.x,y:P.y,z:P.z,v,d:dmax,pc:0,tc:0,t:'air',m,o:open});continue}exit={x:P.x,y:P.y,z:P.z};break}
   let part=null,pr=-1;for(const q of cur.parts)for(const s of q.s)if(off>=s[0]&&off<=s[1]){const k=PRI[q.p.t]||1;if(k>pr){pr=k;part=q.p}}
   if(part&&part.t==='skull'){ // the case is a shell: bone near its walls, brain or sinus inside
-   const s=cur.parts.find(q=>q.p===part).s.find(s=>off>=s[0]&&off<=s[1]),w=(body.species==='moose'?.016:body.species==='bear'?.012:.007)*(rnd()*.2+.9);if(off-s[0]>w&&s[1]-off>w)part=null}
+   const s=cur.parts.find(q=>q.p===part).s.find(s=>off>=s[0]&&off<=s[1]),w=SP.skull*(rnd()*.2+.9);if(off-s[0]>w&&s[1]-off>w)part=null}
   const sk=ent<hideT||left<hideT,ft=!sk&&!part&&(ent<hideT+fatT||left<hideT+fatT)&&fatT>0;const tn=sk?'hide':part?part.t:ft?'fat':'muscle',T=TIS[tn];
   let ds=step0;const wet=T.bone?.6:tn==='lung'?.35:1;
   // deformation
@@ -61,7 +66,7 @@ export function shoot(body,o,d,load,v0,opt={}){
   if(T.bone&&will&&B.brk>.2){m-=m0*.0022*B.brk*(ds/.002)*smooth(1200,2600,v/FPS)*(T.bone===2?1.4:1)}m=Math.max(m,m0*.18);
   dmax=B.yaw?d0*(1+yaw*(1-Math.abs(((depth-B.dl-B.ol)%.36)/.18-.6))*Math.min(2.3,load.len*IN/d0*.55)):d0*(1+(emax-1)*open)*Math.pow(clamp(m/(m0*.62),.45,1),.33);
   const face=B.yaw?dmax*(.36+.64*yaw):open>.05?d0*(B.mep||.34)+(dmax-d0*(B.mep||.34))*Math.min(1,open*1.25):d0*(B.mep||.34),A=Math.PI*face*face/4,Cd=.425;
-  const F=A*(.5*T.rho*Cd*v*v+T.s*(tn==='hide'&&left<hideT&&depth>.05?1.15:1));let dE=F*ds,K=.5*m*v*v;
+  const F=A*(B.sph?1+Math.pow(.0052/d0,2.1)*.20:1)*(.5*T.rho*Cd*v*v+T.s*(B.sph?1:1)*(tn==='hide'&&left<hideT&&depth>.05?1.15:1));let dE=F*ds,K=.5*m*v*v;
   if(dE>=K){dE=K;v=0}else v=Math.sqrt(2*(K-dE)/m);
   // cavities
   const Ep=dE/ds*(1+blast*.55),tc=Math.min(.24,Math.sqrt(Ep/(Math.PI*(TIS[tn].bone?TIS.muscle.el:T.el)))),vk=tn==='liver'||tn==='brain'||tn==='heart'||tn==='lung'?smooth(190,560,v):smooth(420,820,v);
@@ -79,7 +84,7 @@ export function shoot(body,o,d,load,v0,opt={}){
   if((T.bone&&off-lastRe>.012)||off-lastRe>.05){cur=cast();off=0;lastRe=0;if(!cur.H.length||cur.H[0][0]>.004){if(!cur.H.length){exit={x:P.x,y:P.y,z:P.z};break}}else{const b=1e-3;off=b}
    // stay inside: when recast begins inside the body the first crossing is an exit
    if(cur.H.length&&cur.H[0][0]>1e-3){const r=cur.raw.slice().sort((a,b)=>a.t-b.t);if(r.length&&!r[0].e)cur.H.unshift([0,r[0].t])}
-   for(const q of cur.parts){const h=[];castTris(an.P,an.I,q.p.i0,q.p.ic,P,D,(t,e)=>h.push({t,e}),6);h.sort((a,b)=>a.t-b.t);if(h.length&&!h[0].e)q.s=[[0,h[0].t],...q.s.filter(s=>s[0]>h[0].t)]}
+   for(const q of cur.parts){const h=[];castTris(an.P,an.I,q.p.i0,q.p.ic,P,D,(t,e)=>h.push({t,e}),14);h.sort((a,b)=>a.t-b.t);if(h.length&&!h[0].e)q.s=[[0,h[0].t],...q.s.filter(s=>s[0]>h[0].t)]}
    off=0}
  }
  const Eout=exit?.5*m*v*v:0;
@@ -87,15 +92,15 @@ export function shoot(body,o,d,load,v0,opt={}){
  assess(r,body);return r}
 const vol=(r,re,k='n')=>r.organs.filter(o=>re.test(o.part[k]));
 // Turn physical damage into anatomy-level findings
-export function assess(r,body){const kg=body.lb*.4536,f=r.find={},lungs=body.an.parts.filter(p=>p.t==='lung'),sc=body.vol||1;const frac=n=>{const o=r.organs.find(o=>o.part.n===n);return o?clamp(o.vol*1e6/(o.part.ml*sc)):0};
- f.lung=lungs.map(l=>frac(l.n));f.heart=frac('Heart');const hN=r.near.find(n=>n.part.n==='Heart');if(!f.heart&&hN&&hN.gap<.014)f.heart=hN.tc>.035&&hN.gap<.010?.06:.03;f.heartR=r.organs.find(o=>o.part.n==='Heart')?.r||0;f.liver=frac('Liver');f.gut=r.organs.filter(o=>o.part.t==='gut').reduce((a,o)=>a+clamp(o.vol*1e6/(o.part.ml*sc))+.02,0);f.kidney=r.organs.filter(o=>o.part.t==='kidney').length;f.brain=frac('Brain');const bN=r.near.find(n=>n.part.n==='Brain');if(bN&&bN.gap<.028&&r.organs.some(o=>o.part.t==='skull'))f.brain=Math.max(f.brain,.25);
+export function assess(r,body){const SP=sp(body.species),sz=clamp(Math.cbrt(body.lb/195),.2,1.6);const kg=body.lb*.4536,f=r.find={},lungs=body.an.parts.filter(p=>p.t==='lung'),sc=body.vol||1;const frac=n=>{const o=r.organs.find(o=>o.part.n===n);return o?clamp(o.vol*1e6/(o.part.ml*sc)):0};
+ f.lung=lungs.map(l=>frac(l.n));f.heart=frac('Heart');const hN=r.near.find(n=>n.part.n==='Heart');if(!f.heart&&hN&&hN.gap<.014*sz)f.heart=hN.tc>.035*sz&&hN.gap<.010*sz?.06:.03;f.heartR=r.organs.find(o=>o.part.n==='Heart')?.r||0;f.liver=frac('Liver');f.gut=r.organs.filter(o=>o.part.t==='gut').reduce((a,o)=>a+clamp(o.vol*1e6/(o.part.ml*sc))+.02,0);f.kidney=r.organs.filter(o=>o.part.t==='kidney').length;f.brain=frac('Brain');const bN=r.near.find(n=>n.part.n==='Brain');if(bN&&bN.gap<.028*sz&&r.organs.some(o=>o.part.t==='skull'))f.brain=Math.max(f.brain,.25);
  f.airway=!!r.organs.find(o=>o.part.t==='airway');
- f.cord=0;f.cordAt=null;f.shock=0;for(const n of r.near)if(n.part.t==='cord'){const spine=r.organs.some(o=>o.part.t==='spine');if(n.gap<(spine?.016:.001)){f.cord=1;f.cordAt=n.part.n.startsWith('Neck')?'neck':'back'}else if(n.gap<n.tc*.55)f.shock=Math.max(f.shock,clamp(1-n.gap/(n.tc*.55))*(spine?1:.75))}
+ f.cord=0;f.cordAt=null;f.shock=0;for(const n of r.near)if(n.part.t==='cord'){const spine=r.organs.some(o=>o.part.t==='spine');if(n.gap<(spine?.016*sz:.001)){f.cord=1;f.cordAt=n.part.n.startsWith('Neck')?'neck':'back'}else if(n.gap<n.tc*.55)f.shock=Math.max(f.shock,clamp(1-n.gap/(n.tc*.55))*(spine?1:.75))}
  for(const o of r.organs)if(o.part.t==='cord'){f.cord=1;f.cordAt=o.part.n.startsWith('Neck')?'neck':'back'}
  f.cut=[];const cuts=new Set;for(const o of r.organs)if(/artery|aorta|vein/.test(o.part.t))cuts.add(o.part);for(const n of r.near)if(/artery|aorta|vein/.test(n.part.t)&&n.gap<0)cuts.add(n.part);f.cut=[...cuts];
  f.broken=[...new Set(r.bones.filter(b=>b.part.t!=='rib'&&b.E>18).map(b=>b.part.n))];f.ribs=[...new Set(r.bones.filter(b=>b.part.t==='rib').map(b=>b.part.n))];
  f.legs=[];for(const s of['left','right']){if(f.broken.some(b=>new RegExp('^'+s+' (humerus|radius|cannon bone|foot bones|shoulder blade)').test(b)))f.legs.push(['front',s,/shoulder blade/.test(f.broken.join())&&!f.broken.some(b=>new RegExp('^'+s+' (humerus|radius|cannon)').test(b))?.6:1]);if(f.broken.some(b=>new RegExp('^'+s+' (femur|tibia|hind)').test(b)))f.legs.push(['rear',s,1]);}if(f.broken.some(b=>/pelvis/.test(b)))f.legs.push(['rear',f.broken.find(b=>/pelvis/.test(b)).split(' ')[0],.8]);
- f.eThor=r.path.reduce((a,p)=>a+(/lung|heart|aorta|rib/.test(p.t)?p.dE||0:0),0);
+ f.eThor=(r.all||r.path).reduce((a,p)=>a+(/lung|heart|aorta|rib/.test(p.t)?p.dE||0:0),0);
  // blood loss, share of resting cardiac output
  let q=.004+Math.min(.05,r.organs.filter(o=>o.part.t==='muscle').reduce((a,o)=>a+o.vol,0)*1e6/3500/(kg/88));const src=[];const add=(n,v)=>{q+=v;src.push([n,v])};
  if(f.heart)add('heart',clamp(.35+f.heart*2.2+f.heartR*18,0,1.35));
@@ -103,14 +108,17 @@ export function assess(r,body){const kg=body.lb*.4536,f=r.find={},lungs=body.an.
  f.lung.forEach((l,i)=>{if(l)add(lungs[i].n.toLowerCase(),clamp(.15+l*3.2,0,.62))});if(f.liver)add('liver',clamp(.07+f.liver*1.5,0,.42));if(f.kidney)add('kidney',.13*f.kidney);if(f.gut)add('gut',.018);
  f.bleed=q;f.src=src.sort((a,b)=>b[1]-a[1]);f.o2=1;f.lung.forEach(l=>{if(l)f.o2-=.5*(.46+.54*clamp(l*6))});if(f.airway)f.o2=Math.min(f.o2,.35);f.pump=f.heart?clamp(1-(.62+f.heart*3+f.heartR*14)):1;if(f.cut.some(c=>/Aorta|Pulmonary/.test(c.n)))f.pump=Math.min(f.pump,.12);
  // instant incapacitation
- const need=(body.species==='moose'?560:body.species==='bear'?440:310)*TUNE.inst;f.instant=null;if(f.brain>.06)f.instant='brain';else if(f.cord&&f.cordAt==='neck')f.instant='neck';else if((f.heart>.05||f.heartR>.013)&&f.eThor>need)f.instant='heart';else if(f.eThor>need*3.3&&f.lung.every(l=>l>.03)&&(f.shock>.2||f.broken.some(b=>/humerus|shoulder/.test(b))))f.instant='shoulder';
+ const need=SP.need*TUNE.inst;f.instant=null;if(f.brain>.06||(f.brain>0&&SP.small))f.instant='brain';else if(f.cord&&f.cordAt==='neck')f.instant='neck';else if((f.heart>.05||f.heartR>.013*sz)&&f.eThor>need)f.instant='heart';else if(f.eThor>need*3.3&&f.lung.every(l=>l>.03)&&(f.shock>.2||f.broken.some(b=>/humerus|shoulder/.test(b))))f.instant='shoulder';else if(SP.small&&r.EdepJ>SP.need*25)f.instant='shock';
  f.down=f.instant||(f.cord?'spine':f.shock>.38?'stun':null);
  f.zone=f.brain?'Brain':f.cord?(f.cordAt==='neck'?'Neck, spine':'Spine'):f.heart?'Heart':f.lung.every(l=>l)?'Both lungs':f.lung.some(l=>l)?(f.liver?'One lung and liver':'One lung'):f.liver?'Liver':f.gut?'Gut':f.cut.length?f.cut[0].n:f.broken.length?f.broken[0]:'Muscle';f.zone=f.zone[0].toUpperCase()+f.zone.slice(1);
  // blood trail character
  f.blood=f.heart||f.cut.some(c=>/artery|Aorta|Pulm/i.test(c.n))?'arterial':f.lung.some(l=>l)?'lung':f.liver?'liver':f.gut?'gut':'muscle';f.trail=clamp((r.exit?1:.42)*(.10+Math.min(1,q)*1.25)*(r.exit&&r.exit.y>r.entry.y+.12?.7:1)*(f.blood==='gut'?.45:1));
  r.meat=clamp(r.organs.filter(o=>o.part.t==='muscle').reduce((a,o)=>a+o.vol,0)*1e6*2.4/(kg*1000*.40)+(f.gut?.10:0)+r.bones.length*.004,0,.6);return f}
+// Many pellets, one wound: joins the traced pellets (k = pellets that hit for each one traced) into a single result
+export function pattern(rs,k,body){const sc=r=>(r.find.instant?9:0)+r.find.heart*4+(r.find.cord?3:0)+r.find.bleed+r.find.lung.reduce((a,l)=>a+l,0),m={...rs.slice().sort((a,b)=>sc(b)-sc(a))[0]},org=new Map;for(const r of rs)for(const o of r.organs){const key=o.part.n+(o.part.v0??''),q=org.get(key);if(q){q.vol+=o.vol*k;q.len+=o.len||0}else org.set(key,{...o,vol:o.vol*k})}
+ m.organs=[...org.values()];m.near=rs.flatMap(r=>r.near).sort((a,b)=>a.gap-b.gap);m.bones=rs.flatMap(r=>r.bones);m.all=rs.flatMap(r=>r.path);m.EdepJ=rs.reduce((a,r)=>a+r.EdepJ,0)*k;m.Edep=rs.reduce((a,r)=>a+r.Edep,0)*k;m.E0=rs.reduce((a,r)=>a+r.E0,0)*k;m.exit=m.exit||rs.find(r=>r.exit)?.exit||null;m.pellets=Math.round(rs.length*k);m.others=rs.filter(r=>r.entry!==m.entry).map(r=>r.entryRest);assess(m,body);return m}
 // Living physiology. Call tick each second (dt in s). effort 0 rest .. 1 full flight.
-export class Vitals{constructor(species,lb){this.kg=lb*.4536;this.blood=1;this.co=(species==='moose'?.080:species==='bear'?.078:.095)/ .070/60;this.q=0;this.o2=1;this.pump=1;this.res=species==='moose'?15:species==='bear'?13:10.5;this.res0=this.res;this.alive=true;this.up=true;this.t=0;this.sepsis=0}
+export class Vitals{constructor(species,lb){this.kg=lb*.4536;this.blood=1;this.co=sp(species).flow/.070/60;this.q=0;this.o2=1;this.pump=1;this.res=sp(species).res;this.res0=this.res;this.alive=true;this.up=true;this.t=0;this.sepsis=0}
  hit(f){const c=.62;this.q=this.q?this.q+f.bleed*c:f.bleed;this.o2=Math.max(0,this.o2-(1-f.o2));this.pump=Math.min(this.pump,f.pump);if(f.gut)this.sepsis=Math.max(this.sepsis,1);if(f.brain>.06||(f.cord&&f.cordAt==='neck')){this.res=0;this.brain=1}}
  // co: fraction of blood volume pumped per second at rest
  tick(dt,effort){if(!this.alive)return;this.t+=dt;const flow=this.co*(1+effort*2.3)*Math.max(.25,this.pump)*clamp((this.blood-.25)/.5,.1,1);const clot=this.q<.045?Math.exp(-this.t/130):this.q<.12?Math.exp(-this.t/1100):1;this.blood-=this.q*flow*dt*clot;if(this.sepsis)this.blood-=dt*.55/(5.5*3600);
