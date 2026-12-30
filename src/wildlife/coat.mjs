@@ -1,0 +1,87 @@
+import { Vector3 } from "three";
+import { E } from "../core/env.js";
+// Linear RGB multipliers plus a power curve. Markings stay in bind space through animation.
+const palette = {
+  black: [1.01, 0.99, 0.97, 1],
+  coal: [0.84, 0.92, 1.02, 1.08],
+  umber: [1.22, 0.92, 0.73, 0.91],
+  cinnamon: [1.68, 0.83, 0.43, 0.75],
+  autumn: [1, 1, 1, 1],
+  tawny: [1.25, 1.08, 0.78, 0.97],
+  gray: [0.74, 0.96, 1.32, 1.04],
+  russet: [1.35, 0.79, 0.56, 0.95],
+  piebald: [0.89, 0.92, 1.02, 1],
+  chocolate: [1, 1, 1, 1],
+  dark: [0.8, 0.82, 0.85, 1.14],
+  grizzled: [0.9, 1.06, 1.29, 0.9],
+  copper: [1.33, 0.89, 0.68, 0.94],
+};
+export function coatMaterial(source, traits, wounds) {
+  const m = source.clone(),
+    a = traits.appearance;
+  const [r, g, b, power] = palette[a.coat];
+  const tint = new Vector3(r * a.warmth, g, b / a.warmth).multiplyScalar(a.shade);
+  m.customProgramCacheKey = () => "wildlife-coat-v3";
+  m.envMapIntensity = 0;
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, {
+      uE: { value: E },
+      wA: { value: wounds?.a ?? [] },
+      wB: { value: wounds?.b ?? [] },
+      wN: wounds?.n ?? { value: 0 },
+      xR: wounds?.xray ?? { value: 0 },
+      furOffset: { value: new Vector3(...a.pattern) },
+      furTint: { value: tint },
+      furPower: { value: power },
+      whiteType: { value: a.blaze ? 1 : a.coat === "piebald" ? 2 : 0 },
+    });
+    shader.vertexShader =
+      "varying vec3 furP;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nfurP = position;",
+      );
+    shader.fragmentShader =
+      `
+    varying vec3 furP;
+    uniform vec3 furOffset, furTint;
+    uniform float furPower, whiteType, xR;
+    uniform vec4 wA[6], wB[6];
+    uniform int wN;
+    float wetB;
+    float furWave(vec3 q){
+      return sin(q.x+cos(q.z*1.3))*.41+cos(q.y+sin(q.x*1.86))*.33+sin(q.z+q.y*.8)*.26;
+    }
+  ` +
+      shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `
+    #include <map_fragment>
+    vec3 q = furP*14. + furOffset;
+    float wave=furWave(q)+.39*furWave(q*2.14)+.19*furWave(q*5.3)+.08*furWave(q*15.);
+    vec3 original=diffuseColor.rgb;
+    float luma=dot(original,vec3(.299,.587,.114));
+    float coverage=(1.-smoothstep(.36,.78,luma))*smoothstep(.0001,.005,luma);
+    vec3 altered=pow(max(original,vec3(.00001)),vec3(furPower))*furTint*(1.+.165*wave);
+    float white=0.;
+    if(whiteType>1.5){
+      white=smoothstep(.015,.105,wave)*smoothstep(.055,.21,furP.y)*smoothstep(-.685,-.49,furP.x);
+    }else if(whiteType>.5){
+      float v=(furP.y-.627-abs(furP.z)*.61);
+      white=(1.-smoothstep(.024,.04,abs(v+.016*wave)))*(1.-smoothstep(.085,.117,abs(furP.z)))
+        *(1.-smoothstep(-.432,-.344,furP.x))*smoothstep(-.62,-.54,furP.x);
+    }
+    vec3 lightHair=vec3(1.,.935,.815)*clamp(.36+.66*sqrt(luma)+.07*wave,.1,.98);
+    diffuseColor.rgb=mix(original,mix(altered,lightHair,white),max(white,coverage));
+    wetB=0.;
+    // entry and exit holes, soaked hair and blood running down the coat (rest pose, so it sticks to the body)
+    for(int i=0;i<6;i++){ if(i>=wN)break; vec3 d=furP-wA[i].xyz; float r=length(d); float nz=furWave(furP*92.)*.5+.5*furWave(furP*190.); float hole=1.-smoothstep(wA[i].w*.75,wA[i].w*1.25,r+nz*.0012);
+      float st=1.-smoothstep(wB[i].x*.35,wB[i].x,r*(1.+.30*nz)); float side=smoothstep(.16,.05,abs(d.z)); float wd=wB[i].x*(.34+.16*furWave(vec3(furP.x*60.,d.y*14.,2.))); float run=d.y<0.?(1.-smoothstep(wd*.5,wd,abs(d.x+.012*furWave(vec3(d.y*22.,1.,2.)))))*(1.-smoothstep(wB[i].y*.72,wB[i].y,-d.y))*side:0.;
+      float b=clamp(max(st,run*.92),0.,1.)*(.72+.28*nz); vec3 bc=wB[i].z<.5?vec3(.155,.006,.006):wB[i].z<1.5?vec3(.24,.028,.026):wB[i].z<2.5?vec3(.060,.004,.005):vec3(.080,.062,.020); diffuseColor.rgb=mix(diffuseColor.rgb,bc*(.55+.6*luma*2.),b*.93); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.002,.002),hole); wetB=max(wetB,max(b*.85,hole)); }
+  `,
+      ).replace("#include <roughnessmap_fragment>","float roughnessFactor=mix(roughness,.26,wetB);")
+       .replace("#include <opaque_fragment>",`if(xR>.001){ float rim=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.2); outgoingLight=mix(outgoingLight,vec3(.20,.42,.55)*(.05+1.3*rim),xR); diffuseColor.a=mix(1.,.05+.42*rim,xR); }
+#include <opaque_fragment>`);
+  };
+  return m;
+}

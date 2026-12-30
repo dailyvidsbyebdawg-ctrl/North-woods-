@@ -1,0 +1,20 @@
+// Career state. Saved in this browser only.
+import {describe} from '../wildlife/traits.mjs';
+import {LOADS,RIFLES,OPTICS,byId,CART} from '../sim/data.js';
+const KEY='north-woods-hunt-1';
+export const PACE={action:{n:'Action',d:'Plenty of game, calmer animals, steadier hands.',herd:96,sense:.42,charge:.25,maul:.5,sway:.55,clock:5,mix:[.52,.26,.22]},balanced:{n:'Balanced',d:'Wind, noise and patience matter. Game every few minutes.',herd:54,sense:1,charge:.4,maul:.7,sway:1,clock:4,mix:[.55,.24,.21]},real:{n:'True to life',d:'Few animals, sharp senses, real wobble, no aiming help.',herd:22,sense:1.75,charge:.4,maul:.85,sway:1.35,clock:2.5,mix:[.6,.22,.18]}};
+export const TAGS={deer:{n:'Whitetail tag',p:35},bear:{n:'Bear tag',p:55},moose:{n:'Moose permit',p:160}};
+export const NAMES={deer:'White-tailed buck',bear:'Black bear',moose:'Bull moose'};
+const fresh=()=>({v:1,pace:'balanced',money:240,day:1,time:8.3,weather:'clear',rifles:{mosin:{optic:'iron',zero:100,load:'ppu150',el:0,wi:0}},cur:'mosin',ammo:{ppu150:20},optics:['iron'],tags:{deer:2,bear:1,moose:0},log:[],herd:null,jobs:[],seen:{},gear:{sticks:0,range:0,calls:{}},set:{vol:.9,sens:1,q:'auto',cam:1,help:1},stats:{shots:0,hits:0,kills:0,lost:0}});
+export let S=fresh();
+export function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j?.v===1){S=Object.assign(fresh(),j);S.set=Object.assign(fresh().set,j.set);S.gear=Object.assign(fresh().gear,j.gear);S.stats=Object.assign(fresh().stats,j.stats);return true}}catch{}return false}
+let tm;export function save(now){clearTimeout(tm);const f=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};now?f():tm=setTimeout(f,400)}
+export function reset(){const k=S.set;S=fresh();S.set=k;save(1)}
+export const has=()=>{try{return!!localStorage.getItem(KEY)}catch{return false}};
+let uid=Date.now()%1e6;
+export function newAnimal(sp){const m=PACE[S.pace].mix,r=Math.random();sp??=r<m[0]?'deer':r<m[0]+m[1]?'bear':'moose';const t=describe({species:sp});return{id:++uid,sp,rec:t.record,seed:(Math.random()*1e6)|0,day:0}}
+export function ensureHerd(){const n=PACE[S.pace].herd;S.herd??=[];while(S.herd.length<n)S.herd.push(newAnimal());if(S.herd.length>n)S.herd.length=n;return S.herd}
+const JOBS=[()=>({t:'Heart-shot whitetail',d:'Take a buck with a heart hit.',sp:'deer',k:{zone:/Heart/},r:190}),()=>({t:'Eight points or better',d:'Take a buck carrying 8 or more points.',sp:'deer',k:{pts:8},r:260}),()=>({t:'Close and quiet',d:'Take any animal inside 60 yards.',k:{max:60},r:170}),()=>({t:'Long cut',d:'One-shot kill past 250 yards.',k:{min:250,one:1},r:340}),()=>({t:'Clean table',d:'Lose under 2% of the meat on any animal.',k:{meat:.02},r:160}),()=>({t:'Heavy boar',d:'Take a bear over 300 lb live weight.',sp:'bear',k:{lb:300},r:380}),()=>({t:'Bull of the bog',d:'Take a bull moose over 1,000 lb.',sp:'moose',k:{lb:1000},r:560}),()=>({t:'Lever man',d:'Take any animal with a lever action.',k:{act:'lever'},r:220}),()=>({t:'No scope',d:'Take any animal with factory sights.',k:{iron:1},r:240}),()=>({t:'Down in its tracks',d:'Drop an animal on the spot.',k:{drts:1},r:250}),()=>({t:'Double lung',d:'Take a buck through both lungs, one shot.',sp:'deer',k:{zone:/Both lungs/,one:1},r:170})];
+export function ensureJobs(){while(S.jobs.length<3){const j=JOBS[Math.random()*JOBS.length|0]();if(!S.jobs.some(q=>q.t===j.t))S.jobs.push({t:j.t})}return S.jobs.map(j=>({...JOBS.map(f=>f()).find(q=>q.t===j.t)}))}
+export function doneJobs(h){const a=ensureJobs(),o=[];a.forEach(j=>{const k=j.k;if(j.sp&&j.sp!==h.sp)return;if(k.zone&&!k.zone.test(h.zone))return;if(k.pts&&h.pts<k.pts)return;if(k.max&&h.yd>k.max)return;if(k.min&&h.yd<k.min)return;if(k.one&&h.shots>1)return;if(k.meat!==undefined&&h.meat>k.meat)return;if(k.lb&&h.lb<k.lb)return;if(k.act&&h.act!==k.act)return;if(k.iron&&h.optic!=='iron')return;if(k.drts&&h.run>6)return;o.push(j)});S.jobs=S.jobs.filter(j=>!o.some(q=>q.t===j.t));ensureJobs();return o}
+export const rifle=()=>byId(RIFLES,S.cur),kit=()=>S.rifles[S.cur],loadNow=()=>byId(LOADS,kit().load),optic=()=>byId(OPTICS,kit().optic);
