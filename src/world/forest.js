@@ -64,7 +64,9 @@ const AT0={...AT};
 export function setBiome(){if(!SAV)return;TYPES.splice(0,8,...ST);Object.assign(AT,{grass:c4(0,3),grass2:c4(1,3),grass3:c4(2,3),litter:c4(3,3),sic:SA.sic,dry:SA.dry,thA:SA.thA,bwA:SA.bwA,mop:SA.mop})}
 const GROW=`
  if(aD.z<-1.5){ float Ro=floor(-aD.z)*uE[11].w,Ri=fract(-aD.z)*1000.*uE[11].w; vec2 ic=instanceMatrix[3].xz; float dc=distance(ic,uE[4].xz),g=1.-smoothstep(.74*Ro,Ro,dc); if(Ri>1.)g*=smoothstep(Ri*.70,Ri*.98,dc);
-  if(uE[11].z>.5){ float df=distance(ic,uE[11].xy)/.55,g2=1.-smoothstep(.74*Ro,Ro,df); if(Ri>1.)g2*=smoothstep(Ri*.70,Ri*.98,df); g=max(g,g2); } transformed*=g; }`;
+  if(uE[11].z>.5){ float df=distance(ic,uE[11].xy)/.55,g2=1.-smoothstep(.74*Ro,Ro,df); if(Ri>1.)g2*=smoothstep(Ri*.70,Ri*.98,df); g=max(g,g2); } transformed*=g;
+  // brush leans away and down around the hunter, so running through it never puts leaves in the lens
+  vec3 iq=instanceMatrix[3].xyz; vec2 aw=ic-uE[4].xz; float ad=length(aw),pu=(1.-smoothstep(.30,1.60,ad))*(1.-smoothstep(2.,3.,uE[4].y-iq.y)); if(pu>0.){ mat3 im=mat3(instanceMatrix); float yy=max(transformed.y,0.); transformed+=transpose(im)*vec3(aw.x,0.,aw.y)/max(ad,.08)*pu*.85*yy/length(im[1]); transformed.y*=1.-.55*pu; } }`;
 const LEAFPARS=VPARS+`attribute vec3 aD; varying vec3 vAD; varying float vDsT; varying vec3 vTint;`;
 const WIND=`
  { vec3 ip=vec3(0.); float sc=1.;
@@ -85,7 +87,7 @@ export function foliageMaterials(tex){
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n#include <packing>\nvarying vec3 vAD; varying float vDsT; varying vec3 vTint;'+(leaf?'':'varying vec2 vUvB; precision highp sampler2DArray; uniform sampler2DArray bA,bN; vec3 bn;'))
    .replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+NOISE)
    .replace('#include <map_fragment>','float N=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))+uE[10].z);\n'+(extra==='near'?'if(vDsT>.42*(.86+.14*N))discard;\n':extra==='mid'?'if(vDsT<.42*(.86+.14*N)||vDsT>.88+.12*N)discard;\n':'')+(leaf?`
- vec4 tx=texture2D(map,vMapUv,log2(uE[10].w)-.85); float lod=length(fwidth(vMapUv))*2048.; tx.a*=1.+clamp(lod-1.,0.,4.)*.13; tx.a=clamp((tx.a-.42)/max(fwidth(tx.a),.08)+.5,0.,1.); if(tx.a<.10+.82*N)discard; float vd=1./gl_FragCoord.w; if(vd<1.5&&N>smoothstep(.45,1.5,vd))discard; vec3 fc=tx.rgb*vTint*vAD.x; `+(extra==='under'?'if(vMapUv.y<.25&&vMapUv.x<.5){float g=dot(fc,vec3(.3,.6,.1)); fc=mix(vec3(g)*vec3(1.36,1.07,.60),fc,'+(SAV?'.80)*1.12':'.42)*1.02')+';}':'')+` diffuseColor=vec4(fc,1.);`:`
+ vec4 tx=texture2D(map,vMapUv,log2(uE[10].w)-.85); float lod=length(fwidth(vMapUv))*2048.; tx.a*=1.+clamp(lod-1.,0.,4.)*.13; tx.a=clamp((tx.a-.42)/max(fwidth(tx.a),.08)+.5,0.,1.); if(tx.a<.10+.82*N)discard; float vd=1./gl_FragCoord.w; if(vd<1.1&&N>smoothstep(.40,1.1,vd))discard; vec3 fc=tx.rgb*vTint*vAD.x; `+(extra==='under'?'if(vMapUv.y<.25&&vMapUv.x<.5){float g=dot(fc,vec3(.3,.6,.1)); fc=mix(vec3(g)*vec3(1.36,1.07,.60),fc,'+(SAV?'.80)*1.12':'.42)*1.02')+';}':'')+` diffuseColor=vec4(fc,1.);`:`
  vec3 bu=vec3(vUvB,floor(vAD.z+.5)); diffuseColor.rgb=texture(bA,bu).rgb*mix(.62,1.,vAD.x); bn=texture(bN,bu).xyz*2.-1.;`));
    if(leaf){s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;')
      .replace('#include <alphatest_fragment>','').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -105,7 +107,7 @@ const CS=64,VIEWS=4;
 export class Forest{
  constructor(tex,renderer,quality=1){setBiome();this.group=new THREE.Group();this.tex=tex;this.q=quality;this.mats=foliageMaterials(tex);
   this.geos=TYPES.map(t=>[groups(t.f(1)),groups(t.f(.5))]);
-  this.max=[170,420];this.inst=TYPES.map((t,i)=>this.geos[i].map((g,l)=>{const m=new THREE.InstancedMesh(g,l?[this.mats.barkM,this.mats.leafM]:[this.mats.bark,this.mats.leaf],this.max[l]);m.frustumCulled=false;m.castShadow=l===1;m.receiveShadow=true;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.renderOrder=l-6;this.group.add(m);
+  this.max=[320,900];this.inst=TYPES.map((t,i)=>this.geos[i].map((g,l)=>{const m=new THREE.InstancedMesh(g,l?[this.mats.barkM,this.mats.leafM]:[this.mats.bark,this.mats.leaf],this.max[l]);m.frustumCulled=false;m.castShadow=l===1;m.receiveShadow=true;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.renderOrder=l-6;this.group.add(m);
    if(l===1){ // shadow casting uses the lighter mesh for every near tree
     const s=new THREE.InstancedMesh(g,[this.mats.bark,this.mats.leaf],520);s.frustumCulled=false;s.castShadow=true;s.count=0;s.customDepthMaterial=this.mats.dep;s.layers.set(1);m.castShadow=false;m.userData.shadow=s;this.group.add(s)}
    return m}));
@@ -138,8 +140,8 @@ export class Forest{
   m.side=THREE.DoubleSide;this.impMat=m;this.imp=[];const cc=this.cc,t=this.t;for(let j=0;j<cc;j+=2)for(let i=0;i<cc;i+=2){const ids=[];for(const [u,w]of[[0,0],[1,0],[0,1],[1,1]])for(let k=this.start[(j+w)*cc+i+u];k<this.start[(j+w)*cc+i+u+1];k++)ids.push(k);const N=ids.length;if(!N)continue;const g=new THREE.InstancedBufferGeometry();g.index=base.index;g.setAttribute('position',base.attributes.position);g.setAttribute('normal',base.attributes.normal);const P=new Float32Array(N*4),R=new Float32Array(N*2);let lo=1e9,hi=-1e9;
     ids.sort((p,q)=>hash2(p,3)-hash2(q,3)).forEach((o,k)=>{const s=o*6;P.set([t[s],t[s+1],t[s+2],t[s+3]],k*4);R.set([t[s+4],t[s+5]],k*2);lo=Math.min(lo,t[s+1]);hi=Math.max(hi,t[s+1]+(SAV?17:26))});g.setAttribute('iP',new THREE.InstancedBufferAttribute(P,4));g.setAttribute('iR',new THREE.InstancedBufferAttribute(R,2));g.instanceCount=N;const me=new THREE.Mesh(g,m);const x=(i+1)*CS-HALF,z=(j+1)*CS-HALF;g.boundingSphere=new THREE.Sphere(new V(x,(lo+hi)/2,z),Math.hypot(95,(hi-lo)/2));me.matrixAutoUpdate=false;me.receiveShadow=false;this.group.add(me);this.imp.push({me,x,z,n:N})}}
  // zoom widens near-detail range inside the narrow scope cone
- update(cam,dir,zoom,fovH,force){const nr=(this.q>.7?48:34)*clamp(zoom,1,6),hiR=nr*.42;E[19]=nr;const cx=cam.x,cz=cam.z,dl=Math.hypot(dir.x,dir.z)||1,fx=dir.x/dl,fz=dir.z/dl;
-  const key=[cx/1.5|0,cz/1.5|0,Math.atan2(fz,fx)*zoom*4|0,zoom*4|0].join();
+ update(cam,dir,zoom,fovH,force){const nr=48*(this.far||1)*clamp(zoom,1,6),hiR=nr*.42;E[19]=nr;const cx=cam.x,cz=cam.z,dl=Math.hypot(dir.x,dir.z)||1,fx=dir.x/dl,fz=dir.z/dl;
+  const key=[cx/1.5|0,cz/1.5|0,Math.atan2(fz,fx)*zoom*4|0,zoom*4|0,nr|0].join();
   if(key!==this.key||force){this.key=key;const c=TYPES.map(()=>[0,0,0]),t=this.t,ca=Math.cos(Math.min(2.6,fovH*.62+.12)),M=(im,k,o)=>{const s=t[o+3],a=t[o+4],q=im.instanceMatrix.array,p=k*16,co=Math.cos(a)*s,si=Math.sin(a)*s;q[p]=co;q[p+1]=0;q[p+2]=-si;q[p+3]=0;q[p+4]=0;q[p+5]=s;q[p+6]=0;q[p+7]=0;q[p+8]=si;q[p+9]=0;q[p+10]=co;q[p+11]=0;q[p+12]=t[o];q[p+13]=t[o+1];q[p+14]=t[o+2];q[p+15]=1};
    const near=[];this.each(cx,cz,nr+2,(o,q)=>{near.push([q,o])});near.sort((a,b)=>a[0]-b[0]);near.forEach(([q,o])=>{const d=Math.sqrt(q),dx=t[o]-cx,dz=t[o+2]-cz,ty=t[o+5],vis=d<9||(dx*fx+dz*fz)/d>ca;if(vis){if(d<hiR+2&&c[ty][0]<this.max[0])M(this.inst[ty][0],c[ty][0]++,o);if(d>hiR*.86-2&&c[ty][1]<this.max[1])M(this.inst[ty][1],c[ty][1]++,o)}});
    const sx=E[24],sz=E[26],sr=E[27];this.each(sx,sz,sr*1.25,(o)=>{const ty=t[o+5],s=this.inst[ty][1].userData.shadow;if(c[ty][2]<520)M(s,c[ty][2]++,o)});
