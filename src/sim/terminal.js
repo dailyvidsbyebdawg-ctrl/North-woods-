@@ -134,7 +134,7 @@ export function pattern(rs,k,body){const sc=r=>(r.find.instant?9:0)+r.find.heart
 export class Vitals{constructor(species,lb){this.kg=lb*.4536;this.blood=1;this.co=sp(species).flow/.070/60;this.q=0;this.o2=1;this.pump=1;this.res=sp(species).res;this.res0=this.res;this.alive=true;this.up=true;this.t=0;this.sepsis=0}
  hit(f){const c=.62;this.q=this.q?this.q+f.bleed*c:f.bleed;this.o2=Math.max(0,this.o2-(1-f.o2));this.pump=Math.min(this.pump,f.pump);if(f.gut)this.sepsis=Math.max(this.sepsis,1);if(f.brain>.06||(f.cord&&f.cordAt==='neck')){this.res=0;this.brain=1}}
  // co: fraction of blood volume pumped per second at rest
- tick(dt,effort){if(!this.alive)return;this.t+=dt;const flow=this.co*(1+effort*2.3)*Math.max(.25,this.pump)*clamp((this.blood-.25)/.5,.1,1);const clot=this.q<.045?Math.exp(-this.t/130):this.q<.12?Math.exp(-this.t/1100):1;this.blood-=this.q*flow*dt*clot;if(this.sepsis)this.blood-=dt*.55/(5.5*3600);
+ tick(dt,effort){if(!this.alive)return;this.t+=dt;const flow=this.co*(1+effort*2.3)*Math.max(.25,this.pump)*clamp((this.blood-.25)/.5,.1,1);const clot=this.q<.045?Math.exp(-this.t/130):this.q<.12?Math.exp(-this.t/1100):1;{const d=this.q*flow*dt*clot;this.blood-=d;this.shed=(this.shed||0)+d}if(this.sepsis)this.blood-=dt*.55/(5.5*3600);
   const perf=this.pump*clamp((this.blood-.52)/.26)*Math.pow(clamp(this.o2),.8),demand=.30+.26*effort;if(perf<demand)this.res-=dt*(1-perf/demand)*1.15;else this.res=Math.min(this.res0,this.res+dt*.2);
   if(this.res<=0){this.up=false;if(this.res<-this.res0*.9||this.brain)this.alive=false}if(this.blood<.45)this.alive=false}
  // seconds until collapse if it runs, then until it would drop at rest
