@@ -16,7 +16,7 @@ G.fox={walk:{off:[.25,.75,0,.5],duty:.60,len:.55,lift:.045,bob:.005,pitch:.010},
 const Z={deer:{k:1,amp:.36,lie:.205,yc:.07,hm:1,die:1,ear:1},moose:{k:1.9,amp:.62,lie:.40,yc:.14,hm:1.6,die:1.25,ear:1},bear:{k:1.05,amp:.36,lie:.205,yc:.07,hm:1,die:1,ear:1},kudu:{k:1.47,amp:.46,lie:.31,yc:.10,die:1.15,ear:1},duiker:{k:.56,amp:.20,lie:.115,yc:.04,die:.8,ear:1},buffalo:{k:1.45,amp:.50,lie:.40,yc:.13,die:1.25,ear:1},elephant:{k:2.7,amp:.66,lie:.95,yc:.25,die:1.7,ear:0},fox:{k:.42,amp:.17,lie:.095,yc:.03,die:.7,ear:4},snowshoe:{k:.22,amp:.085,lie:.085,yc:.014,die:.55,ear:9},scrub:{k:.26,amp:.085,lie:.105,yc:.018,die:.55,ear:9}};
 const LEG=[['Front','L',0],['Front','R',1],['Rear','L',2],['Rear','R',3]],B2={x:0,y:0};
 export class Rig{
- constructor(species,scale){this.sp=species;this.g=G[species];this.Z=Z[species];this.sc=scale;this.ph=Math.random();this.mix=0;this.s={neck:0,head:0,yaw:0,tail:0,lie:0,crouch:0,flex:0};this.limp=[0,0,0,0];this.t=Math.random()*99;this.dead=0;this.fallT=0;this.fall=null;this.ear=[0,0];this.gy=[0,0,0,0];this.shake=0;this.seed0=Math.random()}
+ constructor(species,scale){this.sp=species;this.g=G[species];this.Z=Z[species];this.sc=scale;this.ph=Math.random();this.mix=0;this.s={neck:0,head:0,yaw:0,tail:0,lie:0,crouch:0,flex:0};this.limp=[0,0,0,0];this.t=Math.random()*99;this.dead=0;this.fallT=0;this.fall=null;this.ear=[0,0];this.gy=[0,0,0,0];this.shake=0;this.sg=[0,0,0,0];this.pend=[0,1,2,3].map(()=>[0,0,0,0]);this.im={p:0,pv:0,r:0,rv:0,f:0,fv:0,d:0,dv:0};this.w={hunch:0,swoon:0,drag:0,plow:0,low:0,tilt:0};this.act=null;this.seed0=Math.random()}
  bind(root){const b=this.b={};root.traverse(o=>{if(o.isBone){b[o.name.replace(/[.]/g,'')]=o;o.rotation.order='YZX'}});if(!this.P){const P=this.P={};const w=(o)=>{let x=0,y=0,z=0;while(o&&o.isBone){x+=o.position.x;y+=o.position.y;z+=o.position.z;o=o.parent}return[x,y,z]};for(const n in b)P[n]=w(b[n]);this.legs=LEG.map(([f,s,i])=>{const U=P[f+'Upper'+s],L=P[f+'Lower'+s],C=P[f+'Cannon'+s],F=P[f+'Foot'+s],v=(a,b)=>[Math.hypot(b[0]-a[0],b[1]-a[1]),Math.atan2(b[1]-a[1],b[0]-a[0])];const[lu,au]=v(U,L),[ll,al]=v(L,C),[lc,ac]=v(C,F);const o=P[f+'Upper'+(s==='L'?'R':'L')];return{f:f==='Front',s,n:f,U,L,C,F,lu,au,ll,al,lc,ac,home:this.Z.hm?U[0]+(f==='Front'?.045:.115)*this.Z.hm:lerp((P[f+'FootL'][0]+P[f+'FootR'][0])/2,U[0],f==='Front'?.45:.10),i}});this.yc=(P.Chest[1]+P.Pelvis[1])/2-this.Z.yc;this.base={};for(const n in b)this.base[n]=[b[n].position.x,b[n].position.y,b[n].position.z]}}
  rot(n,z,y=0,x=0){const o=this.b[n];if(o)o.rotation.set(x,y,z)}
  // want: {v, neck, head, yaw, lie, tail, turn, effort}
@@ -25,18 +25,23 @@ export class Rig{
   const [v1,v2]=g.v;const mt=vm<v1?vm/v1*.999*0+ (vm>.05?0:0):vm<v2?1:2;this.mix=damp(this.mix,mt,5,dt);const i0=Math.min(1,Math.floor(this.mix)),f=clamp(this.mix-i0),A=[g.walk,g.trot,g.run][i0],B=[g.walk,g.trot,g.run][i0+1],q=(a)=>lerp(A[a]||0,B[a]||0,f);
   const len=lerp(A.len,B.len,f)*(this.mix<1?lerp(.72,1,clamp(vm/v1)):1);this.ph=(this.ph+vm/len*dt)%1;const mv=smooth(.02,.35,vm),duty=q('duty'),hop=A.hop;
   const lie=S.lie,D=this.dead;const ph=this.ph*TAU;
+  // wounds that shape how it carries itself, eased in and out
+  const W=this.w;for(const n in W)W[n]=damp(W[n],want[n]||0,n==='swoon'?2:3.2,dt);const m=this.im,h=Math.min(dt,.05);if(h>0)for(const [x,v,s,c]of[['p','pv',70,9],['r','rv',80,9],['f','fv',60,9],['d','dv',90,11]]){m[v]+=(-s*m[x]-c*m[v])*h;m[x]+=m[v]*h}
+  let kickA=0,humpA=0,buck=0;if(this.act){const q=this.act;q.t+=dt;const u=q.t/q.l;if(u>=1)this.act=null;else{const e=Math.sin(Math.PI*Math.min(1,u));if(q.kind==='kick')kickA=e;else if(q.kind==='hump')humpA=e;else buck=e}}
+  // which feet are taking weight right now: a bad one lets that corner sink under it
+  const lame=[0,1,2,3].map(i=>{const p=((this.ph+lerp(A.off[i],B.off[i],f))%1+1)%1;return this.limp[i]*(p<duty?Math.sin(Math.PI*p/duty):0)}),lf=Math.max(lame[0],lame[1]),lr=Math.max(lame[2],lame[3]),lsd=(lame[0]-lame[1]+lame[2]-lame[3]);
   // trunk
   const run=clamp(this.mix-1),stag=want.stagger||0;const limpS=Math.max(...this.limp);
-  const bob=mv*(q('bob')*(this.mix<1.4&&!hop?Math.cos(ph*2+.6):Math.sin(ph+.9)))-mv*.018*k-stag*.05*k*(1+.5*Math.sin(t*5))-limpS*mv*.03*k*(1+Math.sin(ph));
-  const pitch=mv*q('pitch')*(this.mix<1.4&&!hop?Math.sin(ph*2):Math.sin(ph+2.5))+(want.pitch||0)+stag*.03*Math.sin(t*4.1),flex=mv*q('flex')*Math.sin(ph+.55)*(hop?1:run);
+  const bob=mv*(q('bob')*(this.mix<1.4&&!hop?Math.cos(ph*2+.6):Math.sin(ph+.9)))-mv*.018*k-stag*.05*k*(1+.5*Math.sin(t*5))-(lf+lr)*mv*.045*k-m.d*k-W.low*.06*k-W.swoon*(.05+.025*Math.sin(t*2.6))*k-buck*.16*k+kickA*.05*k;
+  const pitch=mv*q('pitch')*(this.mix<1.4&&!hop?Math.sin(ph*2):Math.sin(ph+2.5))+(want.pitch||0)+stag*.03*Math.sin(t*4.1)+mv*(lf-lr)*.055+m.p+kickA*.20+buck*.10+W.swoon*.04*Math.sin(t*1.9)+(W.plow*.58-W.drag*.60),flex=mv*q('flex')*Math.sin(ph+.55)*(hop?1:run)+m.f+W.hunch*.42+humpA*.62;
   const breath=Math.sin(t*(want.effort?5.5:1.6))*.006*Math.min(1.6,k)*(1+2*(want.effort||0));const drop=lie*(P.FrontUpperL[1]-this.Z.lie)*.98;
-  const px=.16*k,py=P.Pelvis[1],cp=Math.cos(pitch),sp=Math.sin(pitch);let x=px+(P.Pelvis[0]-px)*cp,y=py+(P.Pelvis[0]-px)*sp+bob*k-drop+breath*.3;const dg=this.dg||0;
-  b.Pelvis.position.set(x,y,0);let a=pitch-flex*.5;this.rot('Pelvis',a,-S.turn*.10);const hip={x,y,a};
+  const px=.16*k,py=P.Pelvis[1],cp=Math.cos(pitch),sp=Math.sin(pitch);let x=px+(P.Pelvis[0]-px)*cp,y=py+(P.Pelvis[0]-px)*sp+bob*k-drop+breath*.3+(W.hunch*.05+humpA*.08)*k-(W.drag+W.plow)*.30*P.Pelvis[1];const roll=clamp(m.r+lsd*mv*.05+stag*.045*Math.sin(t*2.3)+W.swoon*.07*Math.sin(t*1.7),-.22,.22);const dg=this.dg||0;
+  b.Pelvis.position.set(x,y,0);let a=pitch-flex*.5;this.rot('Pelvis',a,-S.turn*.10,roll);const hip={x,y,a};
   const step=(n,r,yw=0,rx=0)=>{const o=this.base[n];const c=Math.cos(a),s=Math.sin(a);x+=o[0]*c-o[1]*s;y+=o[0]*s+o[1]*c;a+=r;this.rot(n,r,yw,rx)};
   step('Spine',flex*.33+breath,S.turn*.10);step('Mid',flex*.33,S.turn*.12);step('Chest',flex*.34+(S.neck>.6?.05*S.neck:0),S.turn*.12);const sh={x,y,a};
   // neck and head
-  const nod=mv*(this.mix<1?.035*Math.sin(ph*2+1):this.mix<1.5?.02*Math.sin(ph*2):-.12*Math.sin(ph+2.5))+(limpS*mv*.10*Math.sin(ph));const nk=S.neck+nod-D*0,yw=S.yaw;
-  step('Neck',nk*.50-a*.35,yw*.32);step('Neck2',nk*.42,yw*.34);step('Head',S.head-a*.25+(want.chew?.02*Math.sin(t*8):0),yw*.34);
+  const nod=mv*(this.mix<1?.035*Math.sin(ph*2+1):this.mix<1.5?.02*Math.sin(ph*2):-.12*Math.sin(ph+2.5))+mv*(lr-lf)*.14;const nk=S.neck+nod+W.swoon*.55+W.hunch*.30+W.low*.22-W.plow*.35-kickA*.25+humpA*.25,yw=S.yaw+W.tilt*.18+W.swoon*.12*Math.sin(t*1.3);
+  step('Neck',nk*.50-a*.35,yw*.32);step('Neck2',nk*.42,yw*.34);step('Head',S.head-a*.25+(want.chew?.02*Math.sin(t*8):0)+W.tilt*.05*Math.sin(t*13)*Math.max(0,Math.sin(t*1.1)),yw*.34,W.tilt*.42);
   if(b.EarL){for(let i=0;i<2;i++){if(Math.random()<dt*.35)this.ear[i]=(Math.random()-.5)*1.5;this.ear[i]=damp(this.ear[i],want.ears??0,2.4,dt)}b.EarL.rotation.set(0,this.ear[0],-.15*this.Z.ear*(this.pin=damp(this.pin||0,want.pin||0,5,dt)));b.EarR.rotation.set(0,this.ear[1],-.15*this.Z.ear*this.pin);if(this.sp==='elephant'){const fl=damp(this.fl||0,want.flare||0,2.5,dt),w=(1-this.dead)*(fl*.95+(1-fl)*(.16+.20*Math.sin(t*1.25)*Math.max(0,Math.sin(t*.31+1))));this.fl=fl;b.EarL.rotation.set(0,-w,0);b.EarR.rotation.set(0,w,0)}}
   if(b.Trunk0)this.trunk(t,want,a,mv);
   if(b.Tail)this.rot('Tail',S.tail*2.25+.12*Math.sin(t*3.1)*(S.tail>.3?0:Math.random()<.5?1:1)*.5,S.tail*.35*Math.sin(t*9)*mv);if(b.Bell)this.rot('Bell',-(nk+S.head+a)*.8+.14*Math.sin(ph*2)*mv,0,.10*Math.sin(t*2)*mv);
@@ -44,19 +49,29 @@ export class Rig{
   for(const L of this.legs){const J=L.f?sh:hip,n=L.n,s=L.s,nm=n+'Upper'+s,o=this.base[nm],c=Math.cos(J.a),q2=Math.sin(J.a);const lm=this.limp[L.i];const p=((this.ph+lerp(A.off[L.i],B.off[L.i],f))%1+1)%1;
    const amp=Math.min(len*duty*.5,this.Z.amp*(run>.5?1.12:1))*mv*(1-lm*.55);let fx,fy,cd,fa,sw=0;const wide=.0;const rest=L.home,gy=this.gy[L.i];
    if(p<duty){const u=p/duty;fx=lerp(-amp,amp,u);fy=0;cd=lerp(-.22,.42,u)*clamp(amp/.3/k)*(L.f?1:.8);fa=u>.8?(u-.8)*2.2*mv:0}else{const u=(p-duty)/(1-duty),e=u*u*(3-2*u);sw=Math.sin(Math.PI*u);fx=lerp(amp,-amp,e);fy=sw*q('lift')*mv*(1-lm*.3);cd=L.f?lerp(.42,-.22,e)*clamp(amp/.3/k)+sw*lerp(.75,1.15,run)*mv:lerp(.55,-.30,e)*mv-sw*.10*mv;fa=sw*.95*mv}
-   if(lm>.5){fy+=lm*.10*k*(.7+.3*Math.sin(ph));cd+=lm*(L.f?.55:-.35);fa+=.6*lm}
+   // a leg that will not take weight is carried; a blade or a crack only shortens the step
+   if(lm>.5){const c=(lm-.5)*2*(this.sg[L.i]===3?.6:1);fy=lerp(fy,L.F[1]*0+(.09+.03*Math.sin(ph))*k,c);fx=lerp(fx,(L.f?-.03:.07)*k,c*.75);cd+=c*(L.f?.55:-.35);fa+=.6*c}
+   if(W.swoon>.01){fx+=(L.f?-1:1)*W.swoon*.10*k;cd+=W.swoon*.10*Math.sin(t*5+L.i*2)}
+   if(kickA&&!L.f){fx+=kickA*.42*k;fy+=kickA*.42*k;cd-=kickA*.5;fa+=kickA*.8}
    let shx=J.x+o[0]*c-o[1]*q2,shy=J.y+o[0]*q2+o[1]*c;const slide=L.f?fx*.13:0;b[nm].position.x=o[0]+slide;shx+=slide*c;shy+=slide*q2;
    let TX=rest+fx,TY=L.F[1]+fy+gy;if(lie>.01){const lx=L.f?L.L[0]+.10*k:hip.x-.26*k,ly=.045*k,ld=L.f?1.45:-1.38;TX=lerp(TX,lx,lie);TY=lerp(TY,ly,lie)+Math.sin(lie*Math.PI)*.03;cd=lerp(cd,ld,lie);fa=lerp(fa,L.f?.3:-.2,lie)}
    if(stag){TX+=stag*.10*k*Math.sin(t*3.3+L.i*2);cd+=stag*.12*Math.sin(t*4+L.i)}
+   const dg=L.f?W.plow:W.drag;if(dg>.01){const wob=.03*k*Math.sin(t*3+L.i*2)*mv;TX=lerp(TX,L.f?shx+.30*k:shx+.46*k+wob,dg);TY=lerp(TY,.05*k,dg);cd=lerp(cd,L.f?1.35:1.15,dg);fa=lerp(fa,1.2,dg)}
    let thc=L.ac+cd,KX=TX-L.lc*Math.cos(thc),KY=TY-L.lc*Math.sin(thc);let dx=KX-shx,dy=KY-shy,d=Math.hypot(dx,dy);const mx=(L.lu+L.ll)*.997,mn=Math.abs(L.lu-L.ll)*1.05+.01;if(d>mx||d<mn){const r=clamp(d,mn,mx)/d;KX=shx+dx*r;KY=shy+dy*r;dx=KX-shx;dy=KY-shy;d=clamp(d,mn,mx);const e=Math.atan2(TY-KY,TX-KX);thc=e}
    const ang=Math.acos(clamp((L.lu*L.lu+d*d-L.ll*L.ll)/(2*L.lu*d),-1,1)),ba=Math.atan2(dy,dx),tu=ba+(L.f?ang:-ang),ex=shx+L.lu*Math.cos(tu),ey=shy+L.lu*Math.sin(tu),tl=Math.atan2(KY-ey,KX-ex);
    let ru=tu-L.au,rl=tl-L.al,rc=thc-L.ac;const nz=r=>{while(r>Math.PI)r-=TAU;while(r<-Math.PI)r+=TAU;return r};ru=nz(ru);rl=nz(rl);rc=nz(rc);
+   // below a break nothing holds: the rest of the leg swings on its own weight
+   const bk=lm>.7&&this.sg[L.i]<3?1:0,Pn=this.pend[L.i];if(bk||Math.abs(Pn[0])+Math.abs(Pn[2])>.01){const acc=-mv*vm*2.2*Math.sin(ph*(this.mix<1?2:1)+L.i),h=Math.min(dt,.04),o9=9.5/Math.sqrt(k);if(bk){Pn[1]+=(-o9*o9*Pn[0]-1.6*Pn[1]+acc*3)*h;Pn[0]=clamp(Pn[0]+Pn[1]*h,-1.1,1.1);Pn[3]+=(-o9*o9*1.7*(Pn[2]-Pn[0]*.6)-1.8*Pn[3]+acc*4)*h;Pn[2]=clamp(Pn[2]+Pn[3]*h,-1.3,1.3)}const dn=-Math.PI/2,sg=this.sg[L.i];if(sg===0){ru=lerp(ru,nz(dn+Pn[0]*.45-L.au),.75);rl=nz(dn+Pn[0]*.8+(L.f?-.12:.18)-L.al);rc=nz(dn+Pn[2]+(L.f?.1:-.1)-L.ac)}else if(sg===1){rl=nz(dn+Pn[0]*.8-L.al);rc=nz(dn+Pn[2]-L.ac)}else rc=nz(dn+Pn[0]-L.ac);fa=rc+.35+Pn[2]*.3}
    if(D>0){ // gone slack
     const j=L.i*1.7+this.seed,sl=L.f?[-.30+.25*Math.sin(j),.10+.2*Math.sin(j*2.1),.38+.25*Math.sin(j*1.3)]:[-.22+.2*Math.sin(j),.18*Math.cos(j),-.05+.22*Math.sin(j*1.7)];const kick=this.shake*Math.sin(t*(11+L.i*1.3)+j)*.35;ru=lerp(ru,sl[0]+kick,D);rl=lerp(rl,sl[0]+sl[1]+kick*.6,D);rc=lerp(rc,sl[0]+sl[1]+sl[2]-kick*.5,D);fa=lerp(fa,(sl[0]+sl[1]+sl[2])+.35,D)}
    this.rot(nm,ru-J.a);this.rot(n+'Lower'+s,rl-ru);this.rot(n+'Cannon'+s,rc-rl);this.rot(n+'Foot'+s,fa-rc)}
  }
  // Six-joint trunk: hangs, tests the air, gathers grass and brings it to the mouth, tucks under in a charge
  trunk(t,want,a,mv){const T=this.tr??=[0,0,0,0,0,0],g=[0,0,0,0,0,0],m=want.trunk||'hang';if(m==='feed'){const c=(t*.13+this.seed0)%1,down=smooth(0,.18,c)*(1-smooth(.46,.62,c)),up=smooth(.50,.66,c)*(1-smooth(.86,1,c));for(let i=0;i<6;i++)g[i]=down*(i<3?-.10:.14+.10*Math.sin(t*3+i))+up*[.10,.38,.62,.72,.60,.40][i]}else if(m==='up')for(let i=0;i<6;i++)g[i]=[-.9,-.55,-.25,.18,.30,.25][i]+.05*Math.sin(t*2.2+i*.7);else if(m==='tuck')for(let i=0;i<6;i++)g[i]=[.25,.40,.50,.55,.50,.40][i];else for(let i=0;i<6;i++)g[i]=.045*Math.sin(t*.9-i*.7)+(i>3?.10:0)+mv*.07*Math.sin(this.ph*TAU*2-i*.8);for(let i=0;i<6;i++){T[i]=damp(T[i],this.dead>.5?.12:g[i],2.6,.016*Math.max(.3,1));this.rot('Trunk'+i,T[i]-(i===0?a*.85:0),0,.05*Math.sin(t*.7+i*.6))}}
+ // The moment of the hit. p pitch, r roll, f back arch, d drop, as kicks to springs that settle within a second
+ jolt(p,r,f,d){const m=this.im;m.pv+=p;m.rv+=r;m.fv+=f;m.dv+=d}
+ // A hit through the heart or low chest makes it kick out behind, a hit in the paunch makes it hump up
+ react(kind){this.act={kind,t:0,l:{kick:.62,hump:1.5,buckle:.9}[kind]||.6}}
  // Collapse. kind: 'drop' all legs at once, 'fold' front end first, 'run' tumbles forward, 'bed' already lying
  die(kind,side,seed=Math.random()*9){if(this.fall)return;this.fall={kind,side,t:0};this.seed=seed;this.shake=kind==='drop'?1:.35}
  // Body transform during a fall: returns roll, height offset, forward pitch

@@ -45,9 +45,9 @@ export function shoot(body,o,d,load,v0,opt={}){
  const path=[],org=new Map,bones=[],events=[],frags=[];let Ethor=0,Epeak=0,maxTC=0,maxPC=0,neck=null;
  const vf=v0/FPS,ek=Math.pow(clamp((v0-vm)/(vfull-vm)),.55),will=v0>vm,erratic=B.erratic?(.55+.9*rnd()):1,emax=1+(B.e-1)*ek*(B.erratic?.6+.5*rnd():1),shed=will?(1-B.keep)*clamp(.25+.75*smooth(1900,3000,vf))*Math.min(1.15,ek+.15):0;
  const SP=sp(body.species),hideT=SP.hide,fatT=SP.fat*(body.species==='bear'?sizeK:1);
- const crit=body.an.parts.filter(p=>/^(cord|artery|aorta|vein|heart|brain)$/.test(p.t)),near=new Map;
+ const crit=body.an.parts.filter(p=>/^(cord|artery|aorta|vein|heart|brain|legbone)$/.test(p.t)),near=new Map;
  const rec=(p,vol,len,r,e)=>{const k=p.n;let q=org.get(k);if(!q)org.set(k,q={part:p,vol:0,len:0,r:0,E:0,at:depth,direct:0});q.vol+=vol;q.len+=len;q.r=Math.max(q.r,r);q.E+=e;return q};
- let blast=0,guard=0,ent=0,lastBone=null,lastRe=0;const step0=.002;
+ let thin=0,thinP=null,blast=0,guard=0,ent=0,lastBone=null,lastRe=0;const step0=.002;
  while(guard++<3000){
   // where are we?
   let hideIn=false,left=1e9;for(const s of cur.H){if(off>=s[0]-1e-4&&off<=s[1]){hideIn=true;left=s[1]-off;break}}
@@ -55,6 +55,8 @@ export function shoot(body,o,d,load,v0,opt={}){
   let part=null,pr=-1;for(const q of cur.parts)for(const s of q.s)if(off>=s[0]&&off<=s[1]){const k=PRI[q.p.t]||1;if(k>pr){pr=k;part=q.p}}
   if(part&&part.t==='skull'){ // the case is a shell: bone near its walls, brain or sinus inside
    const s=cur.parts.find(q=>q.p===part).s.find(s=>off>=s[0]&&off<=s[1]),w=SP.skull*(rnd()*.2+.9);if(off-s[0]>w&&s[1]-off>w)part=null}
+  // thin bones are crossed, not followed: a track that runs along inside a rib comes out of it
+  if(part&&(part.t==='rib'||part.t==='scapula')){thin=part===thinP?thin+step0:0;thinP=part;if(thin>(part.t==='rib'?.022:.034)*Math.max(.35,sizeK))part=null}
   const sk=ent<hideT||left<hideT,ft=!sk&&!part&&(ent<hideT+fatT||left<hideT+fatT)&&fatT>0;const tn=sk?'hide':part?part.t:ft?'fat':'muscle',T=TIS[tn];
   let ds=step0;const wet=T.bone?.6:tn==='lung'?.35:1;
   // deformation
@@ -90,6 +92,14 @@ export function shoot(body,o,d,load,v0,opt={}){
  const Eout=exit?.5*m*v*v:0;
  const r={load,build:B,entry,exit,stop:stopAt,path,organs:[...org.values()],bones,events,near:[...near.values()],v0,vi:vi/FPS,vout:exit?v/FPS:0,E0:E0*JFT,Edep:(E0-Eout)*JFT,EdepJ:E0-Eout,depth,pen:depth/IN,mass:m/GR,keep:m/m0,exp:dmax/IN,ratio:dmax/d0,open,opened:open>.5,neck:neck===null?null:neck/IN,tc:maxTC*2/IN,pc:maxPC*2/IN,frag:1-m/m0,yaw};
  assess(r,body);return r}
+// How badly each bone broke, from the energy it took for its size. 0 chipped, 1 cracked, 2 broken, 3 shattered
+export const SEV=['chipped','cracked','broken','shattered'];
+function fractures(r,sk){const by=new Map,S=sk*sk;for(const b of r.bones){const q=by.get(b.part.n);if(q)q.E+=b.E;else by.set(b.part.n,{part:b.part,E:b.E,depth:b.depth})}
+ for(const q of by.values()){const t=q.part.t,x=q.E/S,rib=t==='rib';q.sev=x<4?0:x<(rib?9:18)?1:x<(rib?60:t==='legbone'?150:190)?2:3;q.how=q.sev>=2&&t==='scapula'&&q.sev<3?'punched through':q.sev>=2&&rib?(q.sev>2?'blown out':'cut through'):q.sev===2&&/spine/.test(t)?'broken through':SEV[q.sev];q.bits=q.sev<1?1:q.sev<2?3:Math.min(60,Math.round((q.sev>2?16:6)+Math.sqrt(x)*.9))}
+ for(const b of r.bones){const q=by.get(b.part.n);b.sev=q.sev;b.bits=q.bits}
+ // A hard stretch close by can crack a long bone the bullet never touched
+ for(const n of r.near)if(n.part.t==='legbone'&&!by.has(n.part.n)&&n.gap<.011*sk&&n.tc>.085*sk)by.set(n.part.n,{part:n.part,E:0,depth:n.depth,sev:1,how:'cracked by the shock',bits:0,p:n.p});
+ return[...by.values()]}
 const vol=(r,re,k='n')=>r.organs.filter(o=>re.test(o.part[k]));
 // Turn physical damage into anatomy-level findings
 export function assess(r,body){const SP=sp(body.species),sz=clamp(Math.cbrt(body.lb/195),.2,1.6);const kg=body.lb*.4536,f=r.find={},lungs=body.an.parts.filter(p=>p.t==='lung'),sc=body.vol||1;const frac=n=>{const o=r.organs.find(o=>o.part.n===n);return o?clamp(o.vol*1e6/(o.part.ml*sc)):0};
@@ -98,8 +108,11 @@ export function assess(r,body){const SP=sp(body.species),sz=clamp(Math.cbrt(body
  f.cord=0;f.cordAt=null;f.shock=0;for(const n of r.near)if(n.part.t==='cord'){const spine=r.organs.some(o=>o.part.t==='spine');if(n.gap<(spine?.016*sz:.001)){f.cord=1;f.cordAt=n.part.n.startsWith('Neck')?'neck':'back'}else if(n.gap<n.tc*.55)f.shock=Math.max(f.shock,clamp(1-n.gap/(n.tc*.55))*(spine?1:.75))}
  for(const o of r.organs)if(o.part.t==='cord'){f.cord=1;f.cordAt=o.part.n.startsWith('Neck')?'neck':'back'}
  f.cut=[];const cuts=new Set;for(const o of r.organs)if(/artery|aorta|vein/.test(o.part.t))cuts.add(o.part);for(const n of r.near)if(/artery|aorta|vein/.test(n.part.t)&&n.gap<0)cuts.add(n.part);f.cut=[...cuts];
- f.broken=[...new Set(r.bones.filter(b=>b.part.t!=='rib'&&b.E>18).map(b=>b.part.n))];f.ribs=[...new Set(r.bones.filter(b=>b.part.t==='rib').map(b=>b.part.n))];
+ f.frac=fractures(r,Math.cbrt(body.lb/195));f.broken=f.frac.filter(b=>b.part.t!=='rib'&&b.sev>=2).map(b=>b.part.n);const seg=n=>/shoulder blade|humerus|femur|pelvis/.test(n)?0:/radius|tibia|ulna/.test(n)?1:/foot/.test(n)?3:2;f.ribs=[...new Set(r.bones.filter(b=>b.part.t==='rib').map(b=>b.part.n))];
  f.legs=[];for(const s of['left','right']){if(f.broken.some(b=>new RegExp('^'+s+' (humerus|radius|cannon bone|foot bones|shoulder blade)').test(b)))f.legs.push(['front',s,/shoulder blade/.test(f.broken.join())&&!f.broken.some(b=>new RegExp('^'+s+' (humerus|radius|cannon)').test(b))?.6:1]);if(f.broken.some(b=>new RegExp('^'+s+' (femur|tibia|hind)').test(b)))f.legs.push(['rear',s,1]);}if(f.broken.some(b=>/pelvis/.test(b)))f.legs.push(['rear',f.broken.find(b=>/pelvis/.test(b)).split(' ')[0],.8]);
+ for(const b of f.frac){const m=/^(left|right) (.+)/.exec(b.part.n);if(!m||b.sev!==1||!/legbone|scapula/.test(b.part.t))continue;const e=/femur|tibia|hind|pelvis/.test(m[2])?'rear':'front';if(!f.legs.some(l=>l[0]===e&&l[1]===m[1]))f.legs.push([e,m[1],.35])}
+ // which joint gave way, highest break first: 0 shoulder or hip bone, 1 forearm or shin, 2 cannon, 3 foot
+ for(const l of f.legs){const b=f.frac.filter(b=>b.sev>=(l[2]<.5?1:2)&&b.part.n.startsWith(l[1])&&(/femur|tibia|hind|pelvis/.test(b.part.n)?'rear':'front')===l[0]&&/legbone|scapula|bone/.test(b.part.t)).sort((a,b)=>seg(a.part.n)-seg(b.part.n))[0];l[3]=b?seg(b.part.n):0;l[4]=b?.sev??2}
  f.eThor=(r.all||r.path).reduce((a,p)=>a+(/lung|heart|aorta|rib/.test(p.t)?p.dE||0:0),0);
  // blood loss, share of resting cardiac output
  let q=.004+Math.min(.05,r.organs.filter(o=>o.part.t==='muscle').reduce((a,o)=>a+o.vol,0)*1e6/3500/(kg/88));const src=[];const add=(n,v)=>{q+=v;src.push([n,v])};
