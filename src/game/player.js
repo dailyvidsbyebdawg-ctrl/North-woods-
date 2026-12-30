@@ -17,10 +17,11 @@ export class Player{
  pose(a){const act=rifle().act,p=innerWidth<innerHeight;const hip=new V(p?.085:.105,p?-.175:-.150,p?-.42:-.33),hr=new THREE.Euler(.045,.075,.06);const e=this.eyeG;const ads=new V(-e.z,-e.y,e.x);const s=smooth(0,1,a);return{p:hip.lerp(ads,s),r:new THREE.Euler(hr.x*(1-s),hr.y*(1-s),hr.z*(1-s)),s}}
  get scoped(){return this.aim>.9&&optic().ret!=='iron'&&!this.busy&&this.cy<0}
  get zoom(){return this.binoc?8:this.scoped?this.mag:1+this.aim*(optic().ret==='iron'?1.5:.7)}
- // 0 as fast as the stick asks, 1 walk, 2 slow; remembered for each stance
- get pace(){const p=(S.set.spd||[0,0,0])[this.st]|0;return p}
- nextPace(){const a=S.set.spd=[...(S.set.spd||[0,0,0])],o=this.st?[0,2]:[0,1,2];a[this.st]=o[(o.indexOf(a[this.st])+1)%o.length];this.on.pace?.(this.paceName)}
- get paceName(){return[['Run','Walk','Slow walk'],['Crouch walk','','Slow crouch'],['Crawl','','Slow crawl']][this.st][this.pace]}
+ // 0 normal, 2 slow; remembered for each stance. Sprinting is its own switch and only counts while standing
+ get pace(){return(S.set.spd||[0,0,0])[this.st]===2?2:0}
+ toggleSprint(){if(this.st)return;this.sprint=!this.sprint;if(this.sprint&&this.pace){S.set.spd=[0,...S.set.spd.slice(1)]}this.on.pace?.(this.sprint?'Sprint on':'Sprint off')}
+ nextPace(){const a=S.set.spd=[...(S.set.spd||[0,0,0])];a[this.st]=a[this.st]===2?0:2;if(!this.st)this.sprint=false;this.on.pace?.(this.paceName)}
+ get paceName(){return[['Walk','','Slow walk'],['Crouch walk','','Slow crouch'],['Crawl','','Slow crawl']][this.st][this.pace]}
  stance(n){this.st=n;this.on.stance?.(n)}
  startCycle(){const r=rifle();if(this.cy>=0||this.reloadT>0)return;this.cy=0;A.action(r.act);if(this.fired){this.fired=false;setTimeout(()=>this.eject(),r.act==='semi'?20:r.act==='bolt'?430:230);A.brass()}}
  eject(){const l=loadNow();if(!this.env)return;const c=emptyCase(l,this.env),m=this.gun.userData.meta.pts.eject;const p=new V(...m).applyMatrix4(this.gun.matrix);c.position.copy(p);c.v=new V(1.3+Math.random()*.5,1.0+Math.random()*.5,.4+Math.random()*.4);c.w=new V(9,4,14).multiplyScalar(.6+Math.random());c.rotation.set(0,0,-1.57);c.traverse(o=>{if(o.isMesh)o.frustumCulled=false});this.root.add(c);c.t=0;this.cases.push(c);if(this.cases.length>6)this.root.remove(this.cases.shift())}
@@ -31,7 +32,7 @@ export class Player{
  look(dx,dy){const z=this.zoom,k=.0042*S.set.sens/Math.pow(z,.92);this.yaw-=dx*k;this.pitch=clamp(this.pitch-dy*k,-1.35,1.3);this.lag.x=clamp(this.lag.x+dx*k,-.09,.09);this.lag.y=clamp(this.lag.y+dy*k,-.07,.07)}
  update(dt,W){this.t+=dt;const r=rifle(),t=this.t;
   // move
-  const mg=Math.min(1,Math.hypot(this.mv.x,this.mv.y)),pc=this.pace,slow=pc===2,run=this.running=pc===0&&this.st===0&&this.aim<.2&&!this.binoc&&(this.running?mg>.80&&this.tired<.97:mg>.93&&this.tired<.62);let sp=mg<.06?0:[run?4.3:slow?.8:1.75,slow?.42:.9,slow?.16:.36][this.st]*(run?1:Math.max(.35,mg))*(this.aim>.3?.5:1);const n=normalAt(this.x,this.z);
+  const mg=Math.min(1,Math.hypot(this.mv.x,this.mv.y)),pc=this.pace,slow=pc===2,run=this.running=!!this.sprint&&this.st===0&&!this.aiming&&this.aim<.2&&!this.binoc&&(this.running?mg>.06&&this.tired<.97:mg>.15&&this.tired<.62);let sp=mg<.06?0:[run?4.3:slow?.8:1.75,slow?.42:.9,slow?.16:.36][this.st]*(run?1:Math.max(.35,mg))*(this.aim>.3?.5:1);const n=normalAt(this.x,this.z);
   const s=Math.sin(this.yaw),c=Math.cos(this.yaw);let dx=(this.mv.x*c-this.mv.y*s)/(mg||1),dz=(-this.mv.x*s-this.mv.y*c)/(mg||1);sp*=clamp(1-(-(n.x*dx+n.z*dz))*1.1,.35,1.12);this.v=damp(this.v,sp,8,dt);if(mg<.06){dx=this.ldx||0;dz=this.ldz||0}else{this.ldx=dx;this.ldz=dz}
   if(this.v>.02&&!W.frozen){const L=LIMIT,go=(ax,az,k)=>{const q={x:this.x+ax*this.v*k*dt,z:this.z+az*this.v*k*dt};W.forest.collide(q,.3);W.under.collide(q,.28);W.solids?.(q);if(heightAt(q.x,q.z)<WL-.75){q.x=this.x;q.z=this.z}return q};
    let q=go(dx,dz,1),got=((q.x-this.x)*dx+(q.z-this.z)*dz)/dt;this.sideT=Math.max(0,(this.sideT||0)-dt);

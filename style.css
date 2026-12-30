@@ -60,3 +60,4 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background
 #dbg{position:fixed;z-index:60;pointer-events:none;left:calc(var(--sl) + 8px);top:calc(var(--st) + 118px);background:#070b09b8;border-radius:6px;padding:6px 8px;color:#e9f2ea}#dbg[hidden]{display:none}#dbg canvas{display:block;width:150px;height:28px;margin-bottom:4px}#dbg pre{margin:0;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre}
 @media(orientation:landscape){#dbg{top:calc(var(--st) + 42px)}}
 #bSp{right:88px;bottom:160px;grid-template-rows:auto auto;align-content:center;gap:1px}#bSp svg{width:22px;height:20px}#bSp span{font:600 12px 'Barlow Condensed'}#bSp.slow{border-color:#8fd6a0;color:#b9ecc4}
+#bRun{right:154px;bottom:104px;width:64px;height:64px;grid-template-rows:auto auto;align-content:center;gap:1px}#bRun[hidden]{display:none}#bRun svg{width:28px;height:28px}#bRun span{font:600 12px 'Barlow Condensed'}
