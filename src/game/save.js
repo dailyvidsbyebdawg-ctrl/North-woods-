@@ -3,7 +3,7 @@ import {describe} from '../wildlife/traits.mjs';
 import {SPECIES,ofMap} from '../sim/species.js';
 import {LOADS,RIFLES,OPTICS,byId,CART} from '../sim/data.js';
 const KEY='north-woods-hunt-1';
-export const PACE={action:{n:'Action',d:'Plenty of game, calmer animals, steadier hands.',herd:120,sense:.42,charge:.25,maul:.5,sway:.55,clock:5},balanced:{n:'Balanced',d:'Wind, noise and patience matter. Game every few minutes.',herd:74,sense:1,charge:.4,maul:.7,sway:1,clock:4},real:{n:'True to life',d:'Few animals, sharp senses, real wobble, no aiming help.',herd:32,sense:1.75,charge:.4,maul:.85,sway:1.35,clock:2.5}};
+export const PACE={action:{n:'Action',d:'Plenty of game, calmer animals, steadier hands.',herd:170,sense:.45,flee:60,find:16,calls:26,charge:.25,maul:.5,sway:.55,clock:5},balanced:{n:'Balanced',d:'Wind, noise and patience matter. Something is usually within a short walk.',herd:124,sense:.75,flee:95,find:34,calls:48,charge:.4,maul:.7,sway:1,clock:4},real:{n:'True to life',d:'Few animals, sharp senses, real wobble, no aiming help.',herd:62,sense:1.15,flee:150,find:110,calls:130,charge:.4,maul:.85,sway:1.35,clock:2.5}};
 export const TAGS=Object.fromEntries(Object.entries(SPECIES).map(([k,s])=>[k,s.tag])),NAMES=Object.fromEntries(Object.entries(SPECIES).map(([k,s])=>[k,s.n]));
 const fresh=()=>({v:1,pace:'balanced',money:240,day:1,time:8.3,weather:'clear',rifles:{mosin:{optic:'iron',zero:100,load:'ppu150',el:0,wi:0}},cur:'mosin',ammo:{ppu150:20},optics:['iron'],map:'maine',tags:Object.fromEntries(Object.entries(SPECIES).map(([k,s])=>[k,s.have])),log:[],herd:null,jobs:[],seen:{},gear:{sticks:0,range:0,calls:{}},set:{vol:.9,sens:1,q:'auto',cam:1,help:1},stats:{shots:0,hits:0,kills:0,lost:0}});
 export let S=fresh();

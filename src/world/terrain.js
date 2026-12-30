@@ -98,7 +98,7 @@ precision highp sampler2DArray; uniform sampler2DArray gA,gN; uniform sampler2D 
  w[3]=grass*(1.1+.4*(nB-.5)); w[1]+=grass*smoothstep(.50,.72,nA*.7+nB*.3)*1.25; w[4]=max(road*2.4,shore*2.2)+.0; w[5]=slope*2.6*(1.-road)+smoothstep(.80,.92,nB*.6+nC*.4)*.9*(1.-road)*(1.-grass);
  ${SAV?`w[0]=(1.-grass)*(.55+.5*(nB-.5))+cv.r*.75; w[1]=(1.-grass)*1.15+.30*smoothstep(.45,.75,nA); w[2]=smoothstep(.75,1.,con)*(1.-smoothstep(.10,.35,grass))*2.6+shore*1.5; w[3]=grass*(1.05+.5*(nB-.5)); w[4]=road*2.4; w[5]=slope*3.6*(1.-road);`:''}
  int a=0,b=1; float wa=-1.,wb=-1.; for(int i=0;i<6;i++){ if(w[i]>wa){b=a;wb=wa;a=i;wa=w[i];}else if(w[i]>wb){b=i;wb=w[i];} }
- vec2 u1=P*.52, u2=mat2(.8,-.6,.6,.8)*P*.41+.37; vec2 dx1=dFdx(u1),dy1=dFdy(u1),dx2=dFdx(u2),dy2=dFdy(u2);
+ vec2 u1=P*.52, u2=mat2(.8,-.6,.6,.8)*P*.41+.37; vec2 dx1=dFdx(u1),dy1=dFdy(u1),dx2=dFdx(u2),dy2=dFdy(u2); dx1*=uE[10].w;dy1*=uE[10].w;dx2*=uE[10].w;dy2*=uE[10].w;
  float m2=smoothstep(.40,.60,vn(P*.33+11.)*.8+nC*.2);
  vec3 ca=mix(textureGrad(gA,vec3(u1,a),dx1,dy1).rgb,textureGrad(gA,vec3(u2,a),dx2,dy2).rgb,m2);
  vec3 cb=mix(textureGrad(gA,vec3(u1,b),dx1,dy1).rgb,textureGrad(gA,vec3(u2,b),dx2,dy2).rgb,m2);

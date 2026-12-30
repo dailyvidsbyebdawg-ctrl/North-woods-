@@ -62,6 +62,9 @@ const ST=[
  {n:'Baobab',f:q=>baobab(71,q),r:1.66,s:[.75,1.25]}];
 const AT0={...AT};
 export function setBiome(){if(!SAV)return;TYPES.splice(0,8,...ST);Object.assign(AT,{grass:c4(0,3),grass2:c4(1,3),grass3:c4(2,3),litter:c4(3,3),sic:SA.sic,dry:SA.dry,thA:SA.thA,bwA:SA.bwA,mop:SA.mop})}
+const GROW=`
+ if(aD.z<-1.5){ float Ro=floor(-aD.z)*uE[11].w,Ri=fract(-aD.z)*1000.*uE[11].w; vec2 ic=instanceMatrix[3].xz; float dc=distance(ic,uE[4].xz),g=1.-smoothstep(.74*Ro,Ro,dc); if(Ri>1.)g*=smoothstep(Ri*.70,Ri*.98,dc);
+  if(uE[11].z>.5){ float df=distance(ic,uE[11].xy)/.55,g2=1.-smoothstep(.74*Ro,Ro,df); if(Ri>1.)g2*=smoothstep(Ri*.70,Ri*.98,df); g=max(g,g2); } transformed*=g; }`;
 const LEAFPARS=VPARS+`attribute vec3 aD; varying vec3 vAD; varying float vDsT; varying vec3 vTint;`;
 const WIND=`
  { vec3 ip=vec3(0.); float sc=1.;
@@ -75,15 +78,14 @@ const WIND=`
 export function foliageMaterials(tex){
  const mk=(leaf,extra='',depth=false)=>{
   const m=leaf?new THREE.MeshLambertMaterial({map:tex.foliage,side:THREE.DoubleSide,alphaTest:.33}):new THREE.MeshLambertMaterial({color:0xffffff});
-  if(leaf)m.alphaToCoverage=true;
   patch(m,'fol'+leaf+extra+SAV,s=>{Object.assign(s.uniforms,{bA:{value:tex.bark},bN:{value:tex.barkN}});
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+LEAFPARS).replace('#include <begin_vertex>','#include <begin_vertex>\nvAD=aD;'+WIND+`
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+LEAFPARS).replace('#include <begin_vertex>','#include <begin_vertex>\nvAD=aD;'+(extra==='under'?GROW:'')+WIND+`
  { vec3 ip=instanceMatrix[3].xyz; vDsT=distance(ip.xz,uE[4].xz)/max(uE[4].w,1.); float k=fract(sin(dot(ip.xz,vec2(12.98,78.23)))*43758.5); vTint=vec3(.86+.28*k,.88+.22*fract(k*7.),.86+.2*fract(k*13.)); }`);
    if(!leaf)s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvUvB=uv;').replace('#include <common>','#include <common>\nvarying vec2 vUvB;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n#include <packing>\nvarying vec3 vAD; varying float vDsT; varying vec3 vTint;'+(leaf?'':'varying vec2 vUvB; precision highp sampler2DArray; uniform sampler2DArray bA,bN; vec3 bn;'))
    .replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+NOISE)
-   .replace('#include <map_fragment>',(extra==='near'?'if(vDsT>.93+.07*h12(gl_FragCoord.xy+.5))discard;\n':'')+(leaf?`
- vec4 tx=texture2D(map,vMapUv,-.6); float lod=length(fwidth(vMapUv))*2048.; tx.a*=1.+clamp(lod-1.,0.,4.)*.13; tx.a=clamp((tx.a-.42)/max(fwidth(tx.a),.08)+.5,0.,1.); if(tx.a<.3)discard; float vd=1./gl_FragCoord.w; if(vd<1.5&&fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))>smoothstep(.45,1.5,vd))discard; vec3 fc=tx.rgb*vTint*vAD.x; `+(extra==='under'?'if(vMapUv.y<.25&&vMapUv.x<.5){float g=dot(fc,vec3(.3,.6,.1)); fc=mix(vec3(g)*vec3(1.36,1.07,.60),fc,'+(SAV?'.80)*1.12':'.42)*1.02')+';}':'')+` diffuseColor=vec4(fc,tx.a);`:`
+   .replace('#include <map_fragment>','float N=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))+uE[10].z);\n'+(extra==='near'?'if(vDsT>.42*(.86+.14*N))discard;\n':extra==='mid'?'if(vDsT<.42*(.86+.14*N)||vDsT>.88+.12*N)discard;\n':'')+(leaf?`
+ vec4 tx=texture2D(map,vMapUv,log2(uE[10].w)-.85); float lod=length(fwidth(vMapUv))*2048.; tx.a*=1.+clamp(lod-1.,0.,4.)*.13; tx.a=clamp((tx.a-.42)/max(fwidth(tx.a),.08)+.5,0.,1.); if(tx.a<.10+.82*N)discard; float vd=1./gl_FragCoord.w; if(vd<1.5&&N>smoothstep(.45,1.5,vd))discard; vec3 fc=tx.rgb*vTint*vAD.x; `+(extra==='under'?'if(vMapUv.y<.25&&vMapUv.x<.5){float g=dot(fc,vec3(.3,.6,.1)); fc=mix(vec3(g)*vec3(1.36,1.07,.60),fc,'+(SAV?'.80)*1.12':'.42)*1.02')+';}':'')+` diffuseColor=vec4(fc,1.);`:`
  vec3 bu=vec3(vUvB,floor(vAD.z+.5)); diffuseColor.rgb=texture(bA,bu).rgb*mix(.62,1.,vAD.x); bn=texture(bN,bu).xyz*2.-1.;`));
    if(leaf){s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;')
      .replace('#include <alphatest_fragment>','').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -94,16 +96,16 @@ export function foliageMaterials(tex){
   reflectedLight.directDiffuse+=pow(diffuseColor.rgb,vec3(.82))*uE[7].rgb*(.10+.62*b)*sh*.32*vAD.x; }`)}
    else s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`vec3 normal=normalize(vNormal); { vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),tg=normalize(cross(up,normal)); normal=normalize(normal+tg*bn.x*.9+up*bn.y*.5); } vec3 nonPerturbedNormal=normal;`)});
   return m};
- const dep=new THREE.MeshDepthMaterial({map:tex.foliage,side:THREE.DoubleSide});patch(dep,'fold2',s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VPARS+'attribute vec3 aD; varying float vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=aD.z;'+WIND);
+ const dep=new THREE.MeshDepthMaterial({map:tex.foliage,side:THREE.DoubleSide});patch(dep,'fold2',s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VPARS+'attribute vec3 aD; varying float vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=aD.z;'+GROW+WIND);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vL;').replace('#include <alphatest_fragment>','if(vL<-.5&&diffuseColor.a<.42)discard; diffuseColor.a=1.;')});
- return{leaf:mk(true,'near'),bark:mk(false,'near'),leafU:mk(true,'under'),barkU:mk(false,'under'),dep}}
+ return{leaf:mk(true,'near'),bark:mk(false,'near'),leafM:mk(true,'mid'),barkM:mk(false,'mid'),leafU:mk(true,'under'),barkU:mk(false,'under'),dep}}
 // split bark (layer>=0) and foliage into two groups
 function groups(g){const d=g.attributes.aD.array,ix=g.index.array,a=[],b=[];for(let i=0;i<ix.length;i+=3)(d[ix[i]*3+2]>=0?a:b).push(ix[i],ix[i+1],ix[i+2]);g.setIndex([...a,...b]);g.clearGroups();g.addGroup(0,a.length,0);g.addGroup(a.length,b.length,1);g.userData.tris=[a.length/3,b.length/3];return g}
 const CS=64,VIEWS=4;
 export class Forest{
  constructor(tex,renderer,quality=1){setBiome();this.group=new THREE.Group();this.tex=tex;this.q=quality;this.mats=foliageMaterials(tex);
   this.geos=TYPES.map(t=>[groups(t.f(1)),groups(t.f(.5))]);
-  this.max=[170,420];this.inst=TYPES.map((t,i)=>this.geos[i].map((g,l)=>{const m=new THREE.InstancedMesh(g,[this.mats.bark,this.mats.leaf],this.max[l]);m.frustumCulled=false;m.castShadow=l===1;m.receiveShadow=true;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.group.add(m);
+  this.max=[170,420];this.inst=TYPES.map((t,i)=>this.geos[i].map((g,l)=>{const m=new THREE.InstancedMesh(g,l?[this.mats.barkM,this.mats.leafM]:[this.mats.bark,this.mats.leaf],this.max[l]);m.frustumCulled=false;m.castShadow=l===1;m.receiveShadow=true;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.renderOrder=l-6;this.group.add(m);
    if(l===1){ // shadow casting uses the lighter mesh for every near tree
     const s=new THREE.InstancedMesh(g,[this.mats.bark,this.mats.leaf],520);s.frustumCulled=false;s.castShadow=true;s.count=0;s.customDepthMaterial=this.mats.dep;s.layers.set(1);m.castShadow=false;m.userData.shadow=s;this.group.add(s)}
    return m}));
@@ -122,24 +124,24 @@ export class Forest{
   [this.iA,this.iN].forEach((rt,p)=>{renderer.setRenderTarget(rt);rt.scissorTest=false;rt.viewport.set(0,0,W,Hh);renderer.clear();TYPES.forEach((t,i)=>{const [w,h,y0]=this.dim[i];cam.left=-w;cam.right=w;cam.bottom=y0;cam.top=y0+h;cam.updateProjectionMatrix();const me=new THREE.Mesh(this.geos[i][0],M[p]);sc.add(me);for(let v=0;v<VIEWS;v++){const a=v/VIEWS*TAU;cam.position.set(Math.sin(a)*40,0,Math.cos(a)*40);cam.lookAt(0,0,0);rt.viewport.set(i*cw,v*ch,cw,ch);renderer.setRenderTarget(rt);renderer.render(sc,cam)}sc.remove(me)})});
   renderer.setRenderTarget(old);renderer.setClearColor(cc,ca);renderer.autoClear=ac}
  impostors(){const base=new THREE.PlaneGeometry(1,1);base.translate(0,.5,0);const m=patch(new THREE.MeshLambertMaterial({color:0xffffff}),'imp2',s=>{Object.assign(s.uniforms,{iA:{value:this.iA.texture},iN:{value:this.iN.texture},dim:{value:this.dim.map(d=>new THREE.Vector3(...d))}});
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VPARS+'attribute vec4 iP; attribute vec2 iR; uniform vec3 dim[8]; varying vec2 vU; varying float vDs; varying vec3 vR,vF,vTint;')
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VPARS+'attribute vec4 iP; attribute vec2 iR; uniform vec3 dim[8]; varying vec2 vU; varying vec2 vV; varying float vDs; varying vec3 vR,vF,vTint;')
    .replace('#include <begin_vertex>',`int ty=int(iR.y+.5); vec3 D=dim[ty]*iP.w; vec3 to=uE[4].xyz-iP.xyz; vec2 f=normalize(to.xz+1e-4); vec3 r=vec3(f.y,0.,-f.x); 
- float far=smoothstep(300.,620.,length(to.xz)/max(1.,uE[9].w)); float az=atan(f.x,f.y)-iR.x; float vi=mod(floor(az/6.28318*4.+.5),4.);
+ float far=smoothstep(300.,620.,length(to.xz)/max(1.,uE[9].w)); float az=atan(f.x,f.y)-iR.x; float vf=az/6.28318*4.; float vi=floor(vf); vV=vec2(vi,smoothstep(.12,.88,vf-vi));
  vec3 transformed=iP.xyz+r*position.x*2.*D.x+vec3(0.,position.y*D.y+D.z,0.); float hh=position.y*position.y*D.y*D.y*.0011*uE[5].z; transformed.xz+=uE[5].xy*(sin(uE[0].w*.9+iP.x*.13+iP.z*.17)*.55+.35)*hh;
- vU=vec2((float(ty)+.5+position.x*.985)/8.,(vi+position.y*.99+.005)/4.); vR=r; vF=vec3(f.x,0.,f.y); vDs=length(to.xz)/max(uE[4].w,1.);
+ vU=vec2((float(ty)+.5+position.x*.985)/8.,position.y*.99+.005); vR=r; vF=vec3(f.x,0.,f.y); vDs=length(to.xz)/max(uE[4].w,1.);
  float k=fract(sin(dot(iP.xz,vec2(12.98,78.23)))*43758.5); vTint=vec3(.86+.28*k,.88+.22*fract(k*7.),.86+.2*fract(k*13.));`);
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D iA,iN; varying vec2 vU; varying float vDs; varying vec3 vR,vF,vTint;').replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+NOISE)
-   .replace('#include <map_fragment>',`if(vDs<.93+.07*h12(gl_FragCoord.xy+.5))discard; vec4 t=texture2D(iA,vU,-.5); float lod=max(length(dFdx(vU))*2048.,length(dFdy(vU))*2048.); float A=t.a*(1.+clamp(lod-1.,0.,8.)*.16); A=clamp((A-.40)/max(fwidth(A),.10)+.5,0.,1.); if(A<.12)discard; vec3 al=t.rgb/max(t.a,.3); diffuseColor=vec4(al*al*vTint,A);`)
-   .replace('#include <normal_fragment_begin>',`vec4 nt=texture2D(iN,vU); vec3 nn=(nt.xyz-vec3(.023,.023,.011)*(1.-nt.a))/max(nt.a,.25)*2.-1.; vec3 nw=normalize(vR*nn.x+vec3(0.,1.,0.)*nn.y+vF*max(nn.z,.05)); vec3 normal=normalize((viewMatrix*vec4(nw,0.)).xyz); vec3 nonPerturbedNormal=normal;`)
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D iA,iN; varying vec2 vU,vV; vec2 vQ; varying float vDs; varying vec3 vR,vF,vTint;').replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+NOISE)
+   .replace('#include <map_fragment>',`float N=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))+uE[10].z); if(vDs<.88+.12*N)discard; vQ=vec2(vU.x,(mod(floor(vV.x+.5)+step(fract(N*7.31+.37),vV.y),4.)+vU.y)*.25); vec2 dX=dFdx(vU)*vec2(1.,.25),dY=dFdy(vU)*vec2(1.,.25); vec4 t=textureGrad(iA,vQ,dX*uE[10].w*.75,dY*uE[10].w*.75); float lod=max(length(dX)*2048.,length(dY)*2048.); float A=t.a*(1.+clamp(lod-1.,0.,8.)*.16); A=clamp((A-.40)/.34+.5,0.,1.); if(A<.10+.82*N)discard; vec3 al=t.rgb/max(t.a,.3); diffuseColor=vec4(al*al*vTint,1.);`)
+   .replace('#include <normal_fragment_begin>',`vec4 nt=textureGrad(iN,vQ,dX,dY); vec3 nn=(nt.xyz-vec3(.023,.023,.011)*(1.-nt.a))/max(nt.a,.25)*2.-1.; vec3 nw=normalize(vR*nn.x+vec3(0.,1.,0.)*nn.y+vF*max(nn.z,.05)); vec3 normal=normalize((viewMatrix*vec4(nw,0.)).xyz); vec3 nonPerturbedNormal=normal;`)
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
- { vec3 Vw=normalize(vWP-uE[4].xyz); float b=pow(max(dot(Vw,uE[0].xyz),0.),3.); float ny=clamp(vU.y*4.-floor(vU.y*4.),0.,1.); float self=mix(.30,1.,smoothstep(.15,.85,ny)); reflectedLight.directDiffuse*=self; reflectedLight.indirectDiffuse*=mix(.45,1.,ny); reflectedLight.directDiffuse+=pow(diffuseColor.rgb,vec3(.82))*uE[7].rgb*(.10+.6*b)*.3*self; }`)});
-  m.side=THREE.DoubleSide;m.alphaToCoverage=true;this.impMat=m;this.imp=[];const cc=this.cc,t=this.t;for(let j=0;j<cc;j+=2)for(let i=0;i<cc;i+=2){const ids=[];for(const [u,w]of[[0,0],[1,0],[0,1],[1,1]])for(let k=this.start[(j+w)*cc+i+u];k<this.start[(j+w)*cc+i+u+1];k++)ids.push(k);const N=ids.length;if(!N)continue;const g=new THREE.InstancedBufferGeometry();g.index=base.index;g.setAttribute('position',base.attributes.position);g.setAttribute('normal',base.attributes.normal);const P=new Float32Array(N*4),R=new Float32Array(N*2);let lo=1e9,hi=-1e9;
+ { vec3 Vw=normalize(vWP-uE[4].xyz); float b=pow(max(dot(Vw,uE[0].xyz),0.),3.); float ny=clamp(vU.y,0.,1.); float self=mix(.30,1.,smoothstep(.15,.85,ny)); reflectedLight.directDiffuse*=self; reflectedLight.indirectDiffuse*=mix(.45,1.,ny); reflectedLight.directDiffuse+=pow(diffuseColor.rgb,vec3(.82))*uE[7].rgb*(.10+.6*b)*.3*self; }`)});
+  m.side=THREE.DoubleSide;this.impMat=m;this.imp=[];const cc=this.cc,t=this.t;for(let j=0;j<cc;j+=2)for(let i=0;i<cc;i+=2){const ids=[];for(const [u,w]of[[0,0],[1,0],[0,1],[1,1]])for(let k=this.start[(j+w)*cc+i+u];k<this.start[(j+w)*cc+i+u+1];k++)ids.push(k);const N=ids.length;if(!N)continue;const g=new THREE.InstancedBufferGeometry();g.index=base.index;g.setAttribute('position',base.attributes.position);g.setAttribute('normal',base.attributes.normal);const P=new Float32Array(N*4),R=new Float32Array(N*2);let lo=1e9,hi=-1e9;
     ids.sort((p,q)=>hash2(p,3)-hash2(q,3)).forEach((o,k)=>{const s=o*6;P.set([t[s],t[s+1],t[s+2],t[s+3]],k*4);R.set([t[s+4],t[s+5]],k*2);lo=Math.min(lo,t[s+1]);hi=Math.max(hi,t[s+1]+(SAV?17:26))});g.setAttribute('iP',new THREE.InstancedBufferAttribute(P,4));g.setAttribute('iR',new THREE.InstancedBufferAttribute(R,2));g.instanceCount=N;const me=new THREE.Mesh(g,m);const x=(i+1)*CS-HALF,z=(j+1)*CS-HALF;g.boundingSphere=new THREE.Sphere(new V(x,(lo+hi)/2,z),Math.hypot(95,(hi-lo)/2));me.matrixAutoUpdate=false;me.receiveShadow=false;this.group.add(me);this.imp.push({me,x,z,n:N})}}
  // zoom widens near-detail range inside the narrow scope cone
- update(cam,dir,zoom,fovH,force){const nr=(this.q>1?52:this.q>.7?44:34)*clamp(zoom,1,6),hiR=nr*.42;E[19]=nr;const cx=cam.x,cz=cam.z,dl=Math.hypot(dir.x,dir.z)||1,fx=dir.x/dl,fz=dir.z/dl;
+ update(cam,dir,zoom,fovH,force){const nr=(this.q>.7?48:34)*clamp(zoom,1,6),hiR=nr*.42;E[19]=nr;const cx=cam.x,cz=cam.z,dl=Math.hypot(dir.x,dir.z)||1,fx=dir.x/dl,fz=dir.z/dl;
   const key=[cx/1.5|0,cz/1.5|0,Math.atan2(fz,fx)*zoom*4|0,zoom*4|0].join();
   if(key!==this.key||force){this.key=key;const c=TYPES.map(()=>[0,0,0]),t=this.t,ca=Math.cos(Math.min(2.6,fovH*.62+.12)),M=(im,k,o)=>{const s=t[o+3],a=t[o+4],q=im.instanceMatrix.array,p=k*16,co=Math.cos(a)*s,si=Math.sin(a)*s;q[p]=co;q[p+1]=0;q[p+2]=-si;q[p+3]=0;q[p+4]=0;q[p+5]=s;q[p+6]=0;q[p+7]=0;q[p+8]=si;q[p+9]=0;q[p+10]=co;q[p+11]=0;q[p+12]=t[o];q[p+13]=t[o+1];q[p+14]=t[o+2];q[p+15]=1};
-   this.each(cx,cz,nr+2,(o,q)=>{const d=Math.sqrt(q),dx=t[o]-cx,dz=t[o+2]-cz,ty=t[o+5],vis=d<9||(dx*fx+dz*fz)/d>ca;if(vis){const l=d<hiR?0:1;if(c[ty][l]<this.max[l])M(this.inst[ty][l],c[ty][l]++,o)}});
+   const near=[];this.each(cx,cz,nr+2,(o,q)=>{near.push([q,o])});near.sort((a,b)=>a[0]-b[0]);near.forEach(([q,o])=>{const d=Math.sqrt(q),dx=t[o]-cx,dz=t[o+2]-cz,ty=t[o+5],vis=d<9||(dx*fx+dz*fz)/d>ca;if(vis){if(d<hiR+2&&c[ty][0]<this.max[0])M(this.inst[ty][0],c[ty][0]++,o);if(d>hiR*.86-2&&c[ty][1]<this.max[1])M(this.inst[ty][1],c[ty][1]++,o)}});
    const sx=E[24],sz=E[26],sr=E[27];this.each(sx,sz,sr*1.25,(o)=>{const ty=t[o+5],s=this.inst[ty][1].userData.shadow;if(c[ty][2]<520)M(s,c[ty][2]++,o)});
    TYPES.forEach((_,i)=>{for(let l=0;l<2;l++){const m=this.inst[i][l];m.count=c[i][l];m.visible=m.count>0;m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.addUpdateRange(0,m.count*16);m.instanceMatrix.needsUpdate=true}const s=this.inst[i][1].userData.shadow;s.count=c[i][2];s.visible=s.count>0;s.instanceMatrix.clearUpdateRanges();s.instanceMatrix.addUpdateRange(0,s.count*16);s.instanceMatrix.needsUpdate=true})}
   for(const c of this.imp){const d=Math.hypot(c.x-cx,c.z-cz),e=(d-90)/Math.max(1,zoom*.8);c.me.visible=true;c.me.geometry.instanceCount=Math.ceil(c.n*(e<420?1:e<800?.62:.42))}}
