@@ -33,7 +33,7 @@ export class Sky{
   // auto exposure: eyes adapt, but dusk still feels like dusk
   const bright=lerp(La,Lb,f)*1.0+I*cl*Math.max(.12,Math.sin(el))*.16;this.exposure=.78/Math.pow(bright+.03,.72);
   // shadow box, snapped to texels
-  const R=focus?clamp(14+focus.d*.05,18,30):44,c=focus?focus:{x:cam.x-0,y:cam.y-1.6,z:cam.z},sh=this.sun.shadow.camera;if(sh.right!==R){sh.left=-R;sh.right=R;sh.top=R;sh.bottom=-R;sh.updateProjectionMatrix()}
+  const R=focus?clamp(24+focus.d*.15,28,64):44,c=focus?focus:{x:cam.x-0,y:cam.y-1.6,z:cam.z},sh=this.sun.shadow.camera;if(sh.right!==R){sh.left=-R;sh.right=R;sh.top=R;sh.bottom=-R;sh.updateProjectionMatrix()}
   const tx=2*R/2048*4,sx=Math.round(c.x/tx)*tx,sy=Math.round(c.y/tx)*tx,sz=Math.round(c.z/tx)*tx;const sd=this.dir.clone();if(sd.y<.16){sd.y=.16;sd.normalize()}this.sun.position.set(sx+sd.x*130,sy+sd.y*130,sz+sd.z*130);this.sun.target.position.set(sx,sy,sz);this.sun.castShadow=this.sunI>.25;setE(6,sx,sy,sz,this.sun.castShadow?R:1);
  }
 }

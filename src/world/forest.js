@@ -63,8 +63,8 @@ const ST=[
 const AT0={...AT};
 export function setBiome(){if(!SAV)return;TYPES.splice(0,8,...ST);Object.assign(AT,{grass:c4(0,3),grass2:c4(1,3),grass3:c4(2,3),litter:c4(3,3),sic:SA.sic,dry:SA.dry,thA:SA.thA,bwA:SA.bwA,mop:SA.mop})}
 const GROW=`
- if(aD.z<-1.5){ float Ro=floor(-aD.z)*uE[11].w,Ri=fract(-aD.z)*1000.*uE[11].w; vec2 ic=instanceMatrix[3].xz; float dc=distance(ic,uE[4].xz),g=1.-smoothstep(.74*Ro,Ro,dc); if(Ri>1.)g*=smoothstep(Ri*.70,Ri*.98,dc);
-  if(uE[11].z>.5){ float df=distance(ic,uE[11].xy)/.55,g2=1.-smoothstep(.74*Ro,Ro,df); if(Ri>1.)g2*=smoothstep(Ri*.70,Ri*.98,df); g=max(g,g2); } transformed*=g;
+ if(aD.z<-1.5){ float Rk=floor(-aD.z),Ro=Rk*(Rk<40.?uE[11].x:uE[11].w),Ri=fract(-aD.z)*1000.*uE[11].x; vec2 ic=instanceMatrix[3].xz; float dc=distance(ic,uE[4].xz),g=1.-smoothstep(.74*Ro,Ro,dc); if(Ri>1.)g*=smoothstep(Ri*.70,Ri*.98,dc);
+  transformed*=g;
   // brush leans away and down around the hunter, so running through it never puts leaves in the lens
   vec3 iq=instanceMatrix[3].xyz; vec2 aw=ic-uE[4].xz; float ad=length(aw),pu=(1.-smoothstep(.30,1.60,ad))*(1.-smoothstep(2.,3.,uE[4].y-iq.y)); if(pu>0.){ mat3 im=mat3(instanceMatrix); float yy=max(transformed.y,0.); transformed+=transpose(im)*vec3(aw.x,0.,aw.y)/max(ad,.08)*pu*.85*yy/length(im[1]); transformed.y*=1.-.55*pu; } }`;
 const LEAFPARS=VPARS+`attribute vec3 aD; varying vec3 vAD; varying float vDsT; varying vec3 vTint;`;
