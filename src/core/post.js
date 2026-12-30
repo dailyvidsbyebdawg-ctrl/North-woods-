@@ -34,7 +34,7 @@ export class Post{
     float l=dot(col,vec3(.3,.6,.1)); col=mix(col,col*vec3(1.02,1.0,.97)+vec3(-.004,0.,.010)*(1.-l),1.); col=mix(vec3(l),col,mix(1.05,.72,night)); 
     if(sc<.5) col*=1.-.34*smoothstep(.45,1.05,length(c)*1.25);
     col=mix(col,col*vec3(1.,.55,.5)*(1.-.5*R),hurt); col*=mask; if(sc>.001&&mask<.02) col+=vec3(.006)*sc;
-    col+=(h(gl_FragCoord.xy+fract(time)*61.)-.5)*mix(.008,.03,night); gl_FragColor=vec4(col,1.);}`,
+    col+=(h(gl_FragCoord.xy+fract(time)*61.)-.5)*mix(.011,.03,night); gl_FragColor=vec4(col,1.);}`,
    {t:{value:null},b1:{value:null},b2:{value:null},ex:{value:1},time:{value:0},bloom:{value:.10},sc:{value:0},hurt:{value:0},night:{value:0},flash:{value:0},res:{value:new THREE.Vector2()},eye:{value:new THREE.Vector2()},px:{value:new THREE.Vector3()}})}
  // w,h = picture on screen. The scene target is allocated once at its largest and drawn into in part, so changing detail never reallocates or blanks
  size(w,h){if(w===this.w&&h===this.h)return;const M=this.top||.9;this.rt.setSize(Math.ceil(w*M),Math.ceil(h*M));this.hist.forEach(t=>t.setSize(w,h));this.b[0].setSize(w>>2,h>>2);this.b[1].setSize(w>>2,h>>2);this.b[2].setSize(w>>4,h>>4);this.b[3].setSize(w>>4,h>>4);this.w=w;this.h=h;this.fresh=1}

@@ -10,7 +10,7 @@ export class Sky{
   const g=new THREE.SphereGeometry(1,48,32);this.u={a:{value:null},b:{value:null},m:{value:0},ga:{value:1},gb:{value:1},ya:{value:0},yb:{value:0},uE:{value:E}};
   this.mesh=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:this.u,depthWrite:false,depthTest:true,side:THREE.BackSide,fog:false,vertexShader:`varying vec3 d; void main(){d=position; vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww;}`,
    fragmentShader:`uniform sampler2D a,b; uniform float m,ga,gb,ya,yb; uniform vec4 uE[12]; varying vec3 d;
-   vec3 S(sampler2D t,float g,float y,vec3 v){float th=atan(v.z,v.x)/6.2831853+y; vec2 q=vec2(fract(th),clamp(asin(clamp(v.y,0.,1.))/1.5707963,.004,.998)); vec2 dx=vec2(length(fwidth(v.xz))*.16); vec3 c=textureLod(t,q,0.).rgb; return pow(c,vec3(2.2))*g;}
+   vec3 S(sampler2D t,float g,float y,vec3 v){float th=atan(v.z,v.x)/6.2831853+y; vec2 q=vec2(fract(th),clamp(asin(clamp(v.y,0.,1.))/1.5707963,.004,.998)); vec2 dx=vec2(length(fwidth(v.xz))*.16); float N=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))+uE[10].z)*6.2832; vec2 o=vec2(cos(N),sin(N))*vec2(.0055,.011),w=vec2(-o.y*.5,o.x*2.); vec3 c=(textureLod(t,q+o,0.).rgb+textureLod(t,q-o,0.).rgb+textureLod(t,q+w*.5,0.).rgb+textureLod(t,q-w*.5,0.).rgb)*.25; return pow(c,vec3(2.2))*g;}
    void main(){vec3 v=normalize(d); vec3 c=mix(S(a,ga,ya,v),S(b,gb,yb,v),m); float s=max(dot(v,uE[0].xyz),0.); c+=uE[1].rgb*pow(s,900.)*8.; 
    float T=exp(-(uE[2].w*2600.+uE[3].x*60.)/(1.+max(v.y,0.)*26.)); vec3 air=uE[2].rgb+uE[1].rgb*(pow(s,uE[1].w)*.75+pow(s,3.)*.25); c=mix(air,c,v.y<0.?0.:T); gl_FragColor=vec4(c,1.);}`}));
   this.mesh.frustumCulled=false;this.mesh.renderOrder=5;scene.add(this.mesh);
