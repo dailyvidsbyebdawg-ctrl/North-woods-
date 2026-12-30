@@ -8,12 +8,16 @@ import {shoot,Vitals,pattern} from '../sim/terminal.js';
 import {clamp,lerp,damp,smooth,gauss} from '../core/util.js';
 import {sp} from '../sim/species.js';
 const COL={rib:0xe6dcc0,bone:0xded3b4,legbone:0xdacfae,scapula:0xeae1c6,spine:0xe0d4b0,skull:0xe4dabf,cord:0xfff3a0,brain:0xe3a79b,heart:0xa8121a,lung:0xe07c86,liver:0x5c1512,gut:0x9a9058,artery:0xd01818,aorta:0xc41414,vein:0x34408f,kidney:0x7a2a1c,airway:0xc7d2dd};
-import {upload} from '../core/warm.js';
+import {upload,forget} from '../core/warm.js';
 import {Ragdoll} from './ragdoll.js';
 export const lib=new Wildlife({baseURL:BASE+'animals/'});const AN={};
 export async function loadAnatomy(sp){return AN[sp]??=(async()=>{const [j,b]=await Promise.all([fetch(BASE+`animals/anat_${sp}.json`).then(r=>r.json()),fetch(BASE+`animals/anat_${sp}.bin`).then(r=>r.arrayBuffer())]);const n=j.verts,pos=new Float32Array(b,0,n*3),w=new Uint8Array(b,n*12,n*4),ji=new Uint8Array(b,n*16,n*4),I=new Uint16Array(b,n*20,j.idx);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('skinWeight',new THREE.BufferAttribute(w,4,true));g.setAttribute('skinIndex',new THREE.BufferAttribute(ji,4));const lung=[],rest=[];for(const p of j.parts){const a=p.t==='lung'?lung:rest;for(let i=p.i0;i<p.i0+p.ic;i++)a.push(I[i])}g.setIndex([...rest,...lung]);g.addGroup(0,rest.length,0);g.addGroup(rest.length,lung.length,1);g.computeVertexNormals();
  const c=new Float32Array(n*3),k=new THREE.Color;for(const p of j.parts){k.set(COL[p.t]||0xffffff);for(let v=p.v0;v<p.v0+p.vn;v++)k.toArray(c,v*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));return{j,geo:g,pos,w,ji,I,parts:j.parts}})()}
+// Close-up animals are the biggest pictures in the game, up to 50 MB each on the graphics chip. Only the few kinds being looked at stay there
+const seen=new Map;
+export function tidy(list,now,tight){const use=new Set,on=(sp,l)=>use.add(sp+' '+l);for(const b of list){on(b.species,b.kit?.lod);on(b.species,b.lodWant)}for(const k of use)seen.set(k,now);const hi=[...seen].filter(([k])=>k.endsWith('high')).sort((a,b)=>b[1]-a[1]);const out=[];hi.forEach(([k,t],i)=>{if(!use.has(k)&&now-t>(tight?2:i>1?4:25))out.push(k)});for(const [k,t]of seen)if(k.endsWith('distance')&&!use.has(k)&&now-t>(tight?8:60))out.push(k);for(const k of out){seen.delete(k);const [sp,l]=k.split(' ');lib.preload(sp,l).then(forget,()=>{})}return out}
+export const spare=k=>seen.set(k,-1e9);
 const BONE=/^(rib|bone|spine|scapula|skull|legbone)$/;
 const BREAK=`#include <color_fragment>
  if(vB>.5){ float marrow=0.,crack=0.; for(int i=0;i<12;i++){ float r=uF[i].w; if(r<=0.)break; vec3 d=vRp-uF[i].xyz; float l=length(d),s=uC[i],reach=max(r,.012)*(s>2.5?5.:s>1.5?3.6:3.); if(l>reach)continue;

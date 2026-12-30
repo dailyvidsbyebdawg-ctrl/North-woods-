@@ -73,29 +73,29 @@ export const LOADS=[
 export const RIFLES=[
  {id:'cz457',n:'CZ 457 Lux',c:'22LR',act:'bolt',bbl:24.8,tw:16,lb:6.2,cap:5,moa:1.3,p:440,trig:3,cyc:.85,sights:'post',cls:'Small game',year:2019,small:1,note:'Walnut, open sights and a .22 barrel. Quiet, cheap to feed, and right for hares and birds.'},
  {id:'r870',n:'Remington 870 Express',c:'12',act:'pump',bbl:26,tw:0,lb:7.4,cap:4,moa:1,p:390,trig:5,cyc:.52,sights:'bead',cls:'Small game',year:1987,small:1,note:'Twelve gauge pump. Turkey loads to 40 yards, buckshot and slugs up close.'},
- {id:'mosin',n:'Mosin-Nagant M91/30',c:'762x54R',act:'bolt',bbl:28.7,tw:9.5,lb:8.8,cap:5,moa:2.6,p:0,trig:6.5,cyc:1.55,sights:'post',cls:'Surplus',year:1938,note:'Cheap, long and honest. Stiff bolt, heavy trigger, plenty of power.'},
- {id:'m94',n:'Winchester Model 94 Carbine',c:'3030',act:'lever',bbl:20,tw:12,lb:6.8,cap:6,moa:2.2,p:780,trig:5,cyc:.85,sights:'buck',cls:'Classic deer rifle',year:1955,note:'The Maine deer rifle. Light, fast to the shoulder, best inside 150 yards.'},
- {id:'american',n:'Ruger American',c:'308',act:'bolt',bbl:22,tw:10,lb:6.3,cap:4,moa:1.1,p:560,trig:3.5,cyc:1.15,sights:null,cls:'Classic deer rifle',year:2012,note:'Plain synthetic stock and a barrel that shoots better than it costs.'},
- {id:'m70',n:'Winchester Model 70 Featherweight',c:'270',act:'bolt',bbl:22,tw:10,lb:7,cap:5,moa:1.0,p:1190,trig:3.5,cyc:1.15,sights:null,cls:'Classic deer rifle',year:1952,note:'Controlled-round feed, schnabel fore-end, and flat .270 trajectories.'},
- {id:'r700',n:'Remington 700 BDL',c:'3006',act:'bolt',bbl:24,tw:10,lb:7.6,cap:4,moa:1.0,p:1050,trig:3.8,cyc:1.15,sights:null,cls:'Classic deer rifle',year:1962,note:'Two lugs, a gloss walnut stock, and a .30-06 load for anything in these woods.'},
- {id:'tikka',n:'Tikka T3x Lite',c:'65CM',act:'bolt',bbl:24.3,tw:8,lb:6.6,cap:3,moa:.8,p:990,trig:2.5,cyc:1.0,sights:null,cls:'Modern long range',year:2016,note:'A slick bolt and mild recoil. Very easy to shoot well.'},
- {id:'xbolt',n:'Browning X-Bolt Long Range',c:'7PRC',act:'bolt',bbl:26,tw:8,lb:7.4,cap:3,moa:.75,p:1720,trig:3,cyc:1.05,sights:null,brake:1,cls:'Modern long range',year:2022,note:'Fluted barrel, brake and 7mm PRC reach across the biggest cuts.'},
- {id:'m70ew',n:'Winchester Model 70 Extreme Weather',c:'300WM',act:'bolt',bbl:26,tw:10,lb:7.3,cap:3,moa:.9,p:1580,trig:3.5,cyc:1.2,sights:null,cls:'Modern long range',year:2008,note:'Stainless and synthetic for November rain. Kicks, and earns it.'},
- {id:'m1895',n:'Marlin 1895 SBL',c:'4570',act:'lever',bbl:19.1,tw:20,lb:7.3,cap:6,moa:1.5,p:1490,trig:4.5,cyc:.95,sights:'peep',cls:'Big bore',year:2022,note:'Stainless big-loop lever gun with a ghost ring. A bear thumper.'},
- {id:'guide',n:'Ruger Hawkeye Guide Gun',c:'338WM',act:'bolt',bbl:20,tw:10,lb:8.1,cap:3,moa:1.1,p:1390,trig:4,cyc:1.15,sights:'peep',brake:1,cls:'Big bore',year:2013,note:'Short, laminated and tough. Made for close work on big bears.'},
- {id:'cz550',n:'CZ 550 Safari Magnum',c:'375',act:'bolt',bbl:25,tw:12,lb:9.4,cap:5,moa:1.2,p:1850,trig:3,cyc:1.25,sights:'express',cls:'Big bore',year:2005,note:'A real magnum Mauser action with express sights and a hogback walnut stock.'},
- {id:'ar556',n:'Ruger AR-556',c:'223',act:'semi',bbl:16.1,tw:8,lb:6.5,cap:5,moa:1.5,p:840,trig:5.5,cyc:.11,sights:'peep',cls:'Semi-auto',year:2014,note:'Light and quick with a 5-round hunting magazine. Legal on deer; pick bullets carefully.'},
- {id:'blk',n:'CMMG Resolute .300',c:'300BLK',act:'semi',bbl:16.1,tw:7,lb:6.3,cap:5,moa:1.4,p:1280,trig:4.5,cyc:.11,sights:null,cls:'Semi-auto',year:2018,note:'Short range by design. Subsonic loads are very quiet and drop like a stone.'},
- {id:'grendel',n:'Alexander Arms Grendel Hunter',c:'65G',act:'semi',bbl:18,tw:8,lb:7.2,cap:5,moa:1.0,p:1420,trig:4,cyc:.12,sights:null,cls:'Semi-auto',year:2010,note:'The most reach you can get out of an AR-15 sized rifle.'}];
+ {id:'mosin',lv:5,n:'Mosin-Nagant M91/30',c:'762x54R',act:'bolt',bbl:28.7,tw:9.5,lb:8.8,cap:5,moa:2.6,p:320,trig:6.5,cyc:1.55,sights:'post',cls:'Surplus',year:1938,note:'Cheap, long and honest. Stiff bolt, heavy trigger, plenty of power.'},
+ {id:'m94',n:'Winchester Model 94 Carbine',c:'3030',act:'lever',bbl:20,tw:12,lb:6.8,cap:6,moa:2.2,p:780,trig:5,cyc:.85,sights:'buck',cls:'Classic deer rifle',year:1955,note:'The Maine deer rifle, and your first. Light, fast to the shoulder, best inside 150 yards. Fine for deer and bear, a stretch for moose, and no use on anything bigger.'},
+ {id:'american',lv:5,n:'Ruger American',c:'308',act:'bolt',bbl:22,tw:10,lb:6.3,cap:4,moa:1.1,p:560,trig:3.5,cyc:1.15,sights:null,cls:'Classic deer rifle',year:2012,note:'Plain synthetic stock and a barrel that shoots better than it costs.'},
+ {id:'m70',lv:6,n:'Winchester Model 70 Featherweight',c:'270',act:'bolt',bbl:22,tw:10,lb:7,cap:5,moa:1.0,p:1190,trig:3.5,cyc:1.15,sights:null,cls:'Classic deer rifle',year:1952,note:'Controlled-round feed, schnabel fore-end, and flat .270 trajectories.'},
+ {id:'r700',lv:7,n:'Remington 700 BDL',c:'3006',act:'bolt',bbl:24,tw:10,lb:7.6,cap:4,moa:1.0,p:1050,trig:3.8,cyc:1.15,sights:null,cls:'Classic deer rifle',year:1962,note:'Two lugs, a gloss walnut stock, and a .30-06 load for anything in these woods.'},
+ {id:'tikka',lv:4,n:'Tikka T3x Lite',c:'65CM',act:'bolt',bbl:24.3,tw:8,lb:6.6,cap:3,moa:.8,p:990,trig:2.5,cyc:1.0,sights:null,cls:'Modern long range',year:2016,note:'A slick bolt and mild recoil. Very easy to shoot well.'},
+ {id:'xbolt',lv:10,n:'Browning X-Bolt Long Range',c:'7PRC',act:'bolt',bbl:26,tw:8,lb:7.4,cap:3,moa:.75,p:1720,trig:3,cyc:1.05,sights:null,brake:1,cls:'Modern long range',year:2022,note:'Fluted barrel, brake and 7mm PRC reach across the biggest cuts.'},
+ {id:'m70ew',lv:9,n:'Winchester Model 70 Extreme Weather',c:'300WM',act:'bolt',bbl:26,tw:10,lb:7.3,cap:3,moa:.9,p:1580,trig:3.5,cyc:1.2,sights:null,cls:'Modern long range',year:2008,note:'Stainless and synthetic for November rain. Kicks, and earns it.'},
+ {id:'m1895',lv:8,n:'Marlin 1895 SBL',c:'4570',act:'lever',bbl:19.1,tw:20,lb:7.3,cap:6,moa:1.5,p:1490,trig:4.5,cyc:.95,sights:'peep',cls:'Big bore',year:2022,note:'Stainless big-loop lever gun with a ghost ring. A bear thumper.'},
+ {id:'guide',lv:11,n:'Ruger Hawkeye Guide Gun',c:'338WM',act:'bolt',bbl:20,tw:10,lb:8.1,cap:3,moa:1.1,p:1390,trig:4,cyc:1.15,sights:'peep',brake:1,cls:'Big bore',year:2013,note:'Short, laminated and tough. Made for close work on big bears.'},
+ {id:'cz550',lv:12,n:'CZ 550 Safari Magnum',c:'375',act:'bolt',bbl:25,tw:12,lb:9.4,cap:5,moa:1.2,p:1850,trig:3,cyc:1.25,sights:'express',cls:'Big bore',year:2005,note:'A real magnum Mauser action with express sights and a hogback walnut stock.'},
+ {id:'ar556',lv:2,n:'Ruger AR-556',c:'223',act:'semi',bbl:16.1,tw:8,lb:6.5,cap:5,moa:1.5,p:840,trig:5.5,cyc:.11,sights:'peep',cls:'Semi-auto',year:2014,note:'Light and quick with a 5-round hunting magazine. Legal on deer; pick bullets carefully.'},
+ {id:'blk',lv:2,n:'CMMG Resolute .300',c:'300BLK',act:'semi',bbl:16.1,tw:7,lb:6.3,cap:5,moa:1.4,p:1280,trig:4.5,cyc:.11,sights:null,cls:'Semi-auto',year:2018,note:'Short range by design. Subsonic loads are very quiet and drop like a stone.'},
+ {id:'grendel',lv:3,n:'Alexander Arms Grendel Hunter',c:'65G',act:'semi',bbl:18,tw:8,lb:7.2,cap:5,moa:1.0,p:1420,trig:4,cyc:.12,sights:null,cls:'Semi-auto',year:2010,note:'The most reach you can get out of an AR-15 sized rifle.'}];
 // Optics: z = magnification range, click in MOA (or mil), ret = reticle, ffp = reticle scales with zoom
 export const OPTICS=[
  {id:'iron',n:'Factory sights',z:[1,1],ret:'iron',p:0,lb:0},
  {id:'s4',n:'4×32 Fixed, Duplex',z:[4,4],obj:32,ret:'duplex',click:.25,unit:'MOA',p:90,lb:.7},
- {id:'s39',n:'3–9×40 Duplex',z:[3,9],obj:40,ret:'duplex',click:.25,unit:'MOA',p:210,lb:.85},
- {id:'s412',n:'4–12×44 BDC',z:[4,12],obj:44,ret:'bdc',click:.25,unit:'MOA',p:390,lb:1.1},
- {id:'s16',n:'1–6×24 Illuminated Dot',z:[1,6],obj:24,ret:'dot',click:.5,unit:'MOA',p:520,lb:1.1},
- {id:'s318',n:'3–18×50 FFP Mil Tree',z:[3,18],obj:50,ret:'mil',ffp:1,click:.1,unit:'mil',p:1100,lb:1.6},
- {id:'s525',n:'5–25×56 FFP Mil Tree',z:[5,25],obj:56,ret:'mil',ffp:1,click:.1,unit:'mil',p:1950,lb:2.1}];
+ {id:'s39',lv:2,n:'3–9×40 Duplex',z:[3,9],obj:40,ret:'duplex',click:.25,unit:'MOA',p:210,lb:.85},
+ {id:'s412',lv:4,n:'4–12×44 BDC',z:[4,12],obj:44,ret:'bdc',click:.25,unit:'MOA',p:390,lb:1.1},
+ {id:'s16',lv:5,n:'1–6×24 Illuminated Dot',z:[1,6],obj:24,ret:'dot',click:.5,unit:'MOA',p:520,lb:1.1},
+ {id:'s318',lv:7,n:'3–18×50 FFP Mil Tree',z:[3,18],obj:50,ret:'mil',ffp:1,click:.1,unit:'mil',p:1100,lb:1.6},
+ {id:'s525',lv:9,n:'5–25×56 FFP Mil Tree',z:[5,25],obj:56,ret:'mil',ffp:1,click:.1,unit:'mil',p:1950,lb:2.1}];
 export const dia=l=>l.d??CART[l.c].d;
 export const byId=(a,id)=>a.find(x=>x.id===id);
 export const loadsFor=c=>LOADS.filter(l=>l.c===c);

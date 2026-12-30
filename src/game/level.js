@@ -1,0 +1,24 @@
+// Career level: experience from clean, legal kills opens up heavier rifles and better glass.
+import {S} from './save.js';
+import {SPECIES} from '../sim/species.js';
+import {RIFLES,OPTICS,LOADS,CART,byId} from '../sim/data.js';
+export const NEED=[0,100,260,500,820,1240,1780,2460,3300,4320,5540,7000];
+export const RANK=['Greenhorn','Camp hand','Stalker','Tracker','Still hunter','Woodsman','Marksman','Guide','Master guide','Professional hunter','Big-bore hand','Old master'];
+const XP={snowshoe:20,scrub:20,guinea:20,turkey:40,fox:40,duiker:45,deer:80,bear:130,kudu:160,moose:220,buffalo:340,elephant:700};
+export const levelAt=x=>{let l=1;while(l<NEED.length&&x>=NEED[l])l++;return l};
+export const level=()=>levelAt(S.xp||0);
+export const lockOf=o=>o.lv||1;
+export const open=o=>level()>=lockOf(o)||!!S.rifles[o.id]||S.optics.includes(o.id);
+export const opensAt=l=>[...RIFLES.filter(r=>r.lv===l).map(r=>`${r.n}, ${CART[r.c].n}`),...OPTICS.filter(o=>o.lv===l).map(o=>o.n+' scope')];
+export const progress=()=>{const l=level(),a=NEED[l-1],b=NEED[l];return{l,rank:RANK[l-1],x:S.xp||0,a,b,f:b===undefined?1:((S.xp||0)-a)/(b-a)}};
+// What a tagged animal is worth. h = the journal entry
+export function earn(h,{first=false,jobs=0,pace='balanced'}={}){const b=XP[h.sp]||30,o=[[SPECIES[h.sp].n,b]],k={action:.85,balanced:1,real:1.25}[pace],g={'A+':.5,A:.35,B:.2,C:.05}[h.grade]||0;if(g)o.push(['Clean kill',b*g]);if(h.yd>150)o.push(['Long shot',b*Math.min(.5,(h.yd-150)/50*.1)]);if(h.run>70)o.push(['Tracked it down',b*.2]);if(first)o.push(['First one',b*.6]);if(jobs)o.push([jobs>1?'Lodge jobs':'Lodge job',40*jobs]);return o.map(([n,v])=>[n,Math.max(1,Math.round(v*k))])}
+// Career from before levels existed: worked out from the animals already in the journal
+export const fromLog=log=>(log||[]).reduce((a,h)=>a+(XP[h.sp]||30)*(1+({'A+':.5,A:.35,B:.2}[h.grade]||0)),0)|0;
+// Is this enough gun? Rough power of the load against what the animal takes
+const TAKES={snowshoe:60,scrub:60,guinea:60,turkey:90,fox:150,duiker:450,deer:900,bear:1500,kudu:2100,moose:2400,buffalo:3900,elephant:3900};
+export function enough(sp,load){const n=load.pel?.n>1?Math.min(load.pel.n,60)*.55:1,e=load.gr*load.mv*load.mv/450437*n;if(load.pel&&!/turkey|snowshoe|scrub|guinea|fox/.test(sp)&&load.pel.n>20)return 0;let r=e/TAKES[sp]*(load.k==='slug'?.75:1);if(sp==='elephant'&&!/solid|hard/.test(load.k))r=Math.min(r,.6);if(sp==='buffalo'&&/match|cup|eldx/.test(load.k))r*=.85;return r>=1?2:r>=.72?1:0}
+export const GUN=['Not enough gun','Marginal','Good for it'];
+
+// the lodge only asks for game that something you own or could buy at this level can take
+export const reach=sp=>RIFLES.some(r=>(S.rifles[r.id]||open(r))&&LOADS.some(l=>l.c===r.c&&enough(sp,l)>0));
