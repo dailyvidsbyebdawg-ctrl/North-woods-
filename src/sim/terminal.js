@@ -38,11 +38,18 @@ export function castTris(P,I,i0,ic,o,d,hit,tmax){const ox=o.x,oy=o.y,oz=o.z,dx=d
 // Collapse raw crossings to in/out spans. Where a seam hides one side, the span runs to the crossing that was seen
 // inside: the ray starts within the body, so begin at the number of walls still to leave (a leg nested in the chest counts twice)
 const spans=(h,inside)=>{h.sort((a,b)=>a.t-b.t);const o=[];let depth=inside?Math.max(0,h.reduce((n,x)=>n+(x.e?-1:1),0)):0,s=0;for(const x of h){if(x.e){if(depth++===0)s=x.t}else if(depth>0){if(--depth===0)o.push([s,x.t])}else if(!o.length)o.push([0,x.t]);else o.at(-1)[1]=x.t}if(depth>0&&h.length)o.push([s,Math.max(s+.02,h.at(-1).t)]);return o};
+// Where the line runs inside one organ. It is cast from well behind the start, so every wall is seen and each way in has a way out.
+// If a wall slips between two triangles the count is off: move the line a hair and look again rather than call everything before it organ.
+const BK=4,JIT=[[0,0],[.0011,.0007],[-.0013,.0009],[.0006,-.0017],[-.0023,-.0011],[.0031,.0019]];
+function organSpans(an,p,P,D){let best=null,bad=99;const ax=Math.abs(D.y)<.9?[-D.z,0,D.x]:[0,D.z,-D.y],n=Math.hypot(...ax),u=ax.map(v=>v/n),w=[D.y*u[2]-D.z*u[1],D.z*u[0]-D.x*u[2],D.x*u[1]-D.y*u[0]];
+ for(const[a,b]of JIT){const h=[],o={x:P.x-D.x*BK+u[0]*a+w[0]*b,y:P.y-D.y*BK+u[1]*a+w[1]*b,z:P.z-D.z*BK+u[2]*a+w[2]*b};castTris(an.P,an.I,p.i0,p.ic,o,D,(t,e)=>h.push({t:t-BK,e}),14+BK);if(!h.length){if(!best||bad===99)return[];continue}
+  h.sort((x,y)=>x.t-y.t);let d=0,lo=0,s=0,m=0;const q=[];for(const x of h){if(x.e){if(d++===0)s=x.t}else if(d>0){if(--d===0)q.push([s,x.t])}else m++}m+=d;if(d>0)q.push([s,s+.004]);if(m<bad){bad=m;best=q}if(!m)break}
+ return best.filter(s=>s[1]>0)}
 // body = {hide:{P,I}, an:{P,I,parts}, lb, species, scale} in world space (metres). Returns null on a clean miss.
 export function shoot(body,o,d,load,v0,opt={}){
  const rnd=opt.rnd||Math.random,C=CART[load.c],B=BUILD[load.k],d0=calib(load)*IN,m0=load.gr*GR,vm=(load.vm||B.vm)*FPS,vfull=Math.max((load.vm||B.vm)+550,B.vf-(load.vm?(B.vm-load.vm):0))*FPS;
  const D={x:d.x,y:d.y,z:d.z},P={x:o.x,y:o.y,z:o.z},sizeK=Math.cbrt(body.lb/195);const {hide,an}=body;let cur=null;
- const cast=inside=>{const hh=[];castTris(hide.P,hide.I,0,hide.I.length,P,D,(t,e,i,u,v)=>hh.push({t,e,i,u,v}),14);const H=spans(hh.slice(),inside),parts=[];for(const p of an.parts){const h=[];castTris(an.P,an.I,p.i0,p.ic,P,D,(t,e)=>h.push({t,e}),14);if(h.length)parts.push({p,s:spans(h,inside)})}return{H,parts,raw:hh}};
+ const cast=inside=>{const hh=[];castTris(hide.P,hide.I,0,hide.I.length,P,D,(t,e,i,u,v)=>hh.push({t,e,i,u,v}),14);const H=spans(hh.slice(),inside),parts=[];for(const p of an.parts){const q=organSpans(an,p,P,D);if(q.length)parts.push({p,s:q})}return{H,parts,raw:hh}};
  cur=cast();if(!cur.H.length)return null;
  const first=cur.raw.sort((a,b)=>a.t-b.t).find(x=>x.e)||cur.raw[0];const t0=first.t;P.x+=D.x*t0;P.y+=D.y*t0;P.z+=D.z*t0;const entry={x:P.x,y:P.y,z:P.z,tri:first.i,u:first.u,v:first.v};cur=cast(true);
  let v=v0,m=m0,dia=d0*(B.mep||.34),dmax=d0,open=0,depth=0,soft=0,yaw=0,inPart=null,exit=null,stopAt=null,off=0,tumble=false;const E0=.5*m*v*v,vi=v;

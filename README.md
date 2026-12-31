@@ -11,3 +11,6 @@ It is plain HTML, CSS and JavaScript modules with Three.js. There is no build st
 Recorded sounds live in `sounds/` as MP3 bundles with an index. Anything missing falls back to a synthesised sound.
 
 Animals and fish come from the owner's model kits. Trees, ground, rocks, skies and the Mosin-Nagant scan are public domain assets from Poly Haven and ambientCG. Three.js is under the MIT license.
+
+## Field dressing
+Every kill gets dressed by hand: guided knife cuts, steady pulls, skinning and quartering by species. Elephant and rhino are a crew job. Fish you keep are cleaned the way that species is really cleaned. The grade moves the payout from +25% to -60%.
