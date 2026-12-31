@@ -10,18 +10,18 @@ const V=THREE.Vector3;
 export const CLARITY=()=>TEX?{k:[1.05,.80,1.15],deep:[.044,.046,.022],see:1.6}:SAV?{k:[1.25,1.35,1.75],deep:[.052,.038,.020],see:1.1}:AK?{k:[.60,.24,.20],deep:[.012,.050,.056],see:4.6}:{k:[.52,.40,.62],deep:[.012,.018,.012],see:4};
 const glv=v=>`vec3(${v.map(x=>x.toFixed(4)).join()})`;
 export class Water{
- constructor(A){this.group=new THREE.Group();const C=this.C=CLARITY();this.pol={value:0};
+ constructor(A){this.group=new THREE.Group();const C=this.C=CLARITY();this.pol={value:0};this.dr={value:new THREE.Vector2()};
   // depth of water over the bed, everywhere, in one small picture
   const d=new Uint8Array(N*N);for(let o=0;o<N*N;o++)d[o]=WET[o]<-50?0:clamp((WET[o]-H[o]+1)*25,0,255);const t=this.dt=new THREE.DataTexture(d,N,N,THREE.RedFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;
-  const mk=run=>{const m=patch(new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}),'water5'+SAV+TEX+AK+run,s=>{s.uniforms.dT={value:t};s.uniforms.rip={value:this.rip};s.uniforms.pol=this.pol;
+  const mk=run=>{const m=patch(new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}),'water7'+SAV+TEX+AK+run,s=>{s.uniforms.dT={value:t};s.uniforms.rip={value:this.rip};s.uniforms.pol=this.pol;s.uniforms.dr=this.dr;
    if(run)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 flow; varying vec3 vFl;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFl=flow;');
-   s.fragmentShader=s.fragmentShader.replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+DAPPLE+`\nuniform sampler2D dT; uniform vec4 rip[8]; uniform float pol; ${run?'varying vec3 vFl;':''}
- vec2 wav(vec2 q,float t,float a){vec2 g=vec2(0.);float f=.55;for(int i=0;i<4;i++){float e=.09/f; float c=vt(q*f+float(i)*3.+t*.25); g+=vec2(vt((q+vec2(e,0.))*f+float(i)*3.+t*.25)-c,vt((q+vec2(0.,e))*f+float(i)*3.+t*.25)-c)/e*a; a*=.52; f*=2.3; q=mat2(.8,-.6,.6,.8)*q+t*.12;}return g;}`).replace('#include <opaque_fragment>',`
- vec2 p=vWP.xz; float t=uE[0].w; vec2 w=uE[5].xy; float ds=distance(vWP,uE[4].xyz);
+   s.fragmentShader=s.fragmentShader.replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+DAPPLE+`\nuniform sampler2D dT; uniform vec4 rip[8]; uniform float pol; uniform vec2 dr; ${run?'varying vec3 vFl;':''}
+ float gDs=0.; vec2 wav(vec2 q,float t,float a){vec2 g=vec2(0.);float f=.55;for(int i=0;i<4;i++){/* each size of ripple wanders its own way, so the surface shimmers in place instead of sliding */float e=.09/f,h=float(i)*2.4; vec2 o=float(i)*3.+vec2(cos(h),sin(h))*t*.085*sqrt(f); float c=vt(q*f+o); g+=vec2(vt((q+vec2(e,0.))*f+o)-c,vt((q+vec2(0.,e))*f+o)-c)/e*a/(1.+f*f*gDs*gDs*.00022); a*=.52; f*=2.3; q=mat2(.8,-.6,.6,.8)*q;}return g;}`).replace('#include <opaque_fragment>',`
+ vec2 p=vWP.xz; float t=uE[0].w; vec2 w=uE[5].xy; float ds=distance(vWP,uE[4].xyz); gDs=ds;
  float dep=texture2D(dT,(p+${HALF}.+${CELL/2}.)/${(N*CELL).toFixed(1)}).r*10.2-1.; if(dep<-.55)discard;
  float a=.055*(.35+uE[5].z*.16);
- ${run?`float fl=length(vFl.xy); vec2 g=vec2(0.); float foam=0.; for(int k=0;k<2;k++){ float ph=fract(t*.22+float(k)*.5),wt=1.-abs(ph*2.-1.); vec2 q=p-vFl.xy*(ph-.5)*4.5+float(k)*7.3; g+=wav(q*1.35,0.,(.030+.11*fl)*(1.+vFl.z*1.2))*wt; foam+=(${AK?'vt(q*vec2(3.7)+vt(q*1.3)*2.)*.52+vt(q*13.)*.40':'vt(q*2.1)*.6+vt(q*6.3)*.4'})*wt; }
- foam=smoothstep(${AK?'.67,.88':'.60,.80'},foam+fl*.13-.16*smoothstep(.05,.6,dep)+vFl.z*.05)*smoothstep(.45,1.,fl+vFl.z);`:'vec2 g=wav(p-w*t*.35,t,a); float foam=0.;'}
+ ${run?`float fl=length(vFl.xy); vec2 g=vec2(0.); float foam=0.; for(int k=0;k<2;k++){ float ph=fract(t*.17+float(k)*.5),wt=1.-abs(ph*2.-1.); vec2 q=p-vFl.xy*(ph-.5)*4.5+float(k)*7.3; g+=wav(q*1.35,0.,(.030+.11*fl)*(1.+vFl.z*1.2))*wt; foam+=(${AK?'vt(q*vec2(3.7)+vt(q*1.3)*2.)*.52+vt(q*13.)*.40':'vt(q*2.1)*.6+vt(q*6.3)*.4'})*wt; }
+ foam=smoothstep(${AK?'.67,.88':'.60,.80'},foam+fl*.13-.16*smoothstep(.05,.6,dep)+vFl.z*.05)*smoothstep(.45,1.,fl+vFl.z);`:'vec2 g=wav(p-dr,t,a); float foam=0.;'}
  for(int i=0;i<8;i++){vec4 r=rip[i]; if(r.w<=0.)continue; vec2 q=p-r.xy; float R=length(q); if(R>r.z+.5)continue; float s=sin((R-r.z)*13.)*exp(-pow((R-r.z)*3.6,2.))*r.w; g+=q/max(R,.02)*s;}
  g*=1./(1.+ds*.012); vec3 n=normalize(vec3(-g.x,1.,-g.y)),v=normalize(vWP-uE[4].xyz),r=reflect(v,n); r.y=abs(r.y);
  float fr=.02+.98*pow(1.-max(dot(-v,n),0.),5.); fr*=1.-pol*.82*smoothstep(.04,.30,-v.y); vec3 up=uE[8].rgb, hz=uE[2].rgb*1.05; vec3 refl=mix(hz,up,smoothstep(.0,.55,r.y));
@@ -40,7 +40,7 @@ export class Water{
   this.decks=new THREE.Group();this.group.add(this.decks);this.build(A);this.cover(A)}
  // rings on the surface. s: strength
  ring(x,z,s=1){const i=this.rn++%8;this.ripT[i]={x,z,t:0,s}}
- update(dt){for(let i=0;i<8;i++){const r=this.ripT[i];if(!r)continue;r.t+=dt;const l=1.2+r.s*1.4;if(r.t>l){this.ripT[i]=null;this.rip[i].w=0;continue}this.rip[i].set(r.x,r.z,.05+r.t*(.55+.25*r.s),r.s*.55*(1-r.t/l)*Math.min(1,r.t*8))}}
+ update(dt){const v=(.03+.022*Math.min(5,E[22]))*dt;this.dr.value.x+=E[20]*v;this.dr.value.y+=E[21]*v;for(let i=0;i<8;i++){const r=this.ripT[i];if(!r)continue;r.t+=dt;const l=1.2+r.s*1.4;if(r.t>l){this.ripT[i]=null;this.rip[i].w=0;continue}this.rip[i].set(r.x,r.z,.05+r.t*(.55+.25*r.s),r.s*.55*(1-r.t/l)*Math.min(1,r.t*8))}}
  async build(){const map=await tex('tex/plank.webp');map.wrapS=map.wrapT=THREE.RepeatWrapping;const wood=new THREE.MeshLambertMaterial({map,color:SAV&&!TEX?0x9a8770:0xa09a90}),post=new THREE.MeshLambertMaterial({map,color:0x6d6459});const R=rng(9);
   for(const d of DECKS){const top=[],un=[],g=new THREE.Group();g.position.set(d.x,0,d.z);g.rotation.y=Math.atan2(-d.dz,d.dx);const bx=(w,h,l,x,y,z,ry=0)=>{const b=new THREE.BoxGeometry(w,h,l);const uv=b.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.12+R()*.0+(x*.37%1),uv.getY(i)*Math.max(l,w)*.5);if(ry)b.rotateY(ry);return b.translate(x,y,z)};
    const plank=.145,run=(x0,x1,w)=>{for(let x=x0;x<x1;x+=plank+.012){const j=R();top.push(bx(plank,.042,w+(j-.5)*.05,x+plank/2,d.y-.021+(j-.5)*.006,(R()-.5)*.03,(R()-.5)*.010))}};
