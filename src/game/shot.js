@@ -1,7 +1,7 @@
 // A round in the air: flies in real time through wind, brush, trees, targets and animals.
 import {Bullet,zeroAngle,muzzleVel,air,MOA,YD,FPS,IN,JFT,GR} from '../sim/ballistics.js';
 import {dia} from '../sim/data.js';
-import {heightAt,coverAt,WL} from '../world/terrain.js';
+import {heightAt,coverAt,waterAt} from '../world/terrain.js';
 import {rng,gauss,noise2,clamp,lerp} from '../core/util.js';
 const CAMP=air({t:9,p:1002,h:.6});const zc=new Map;
 export function boreAngle(load,rifle,zeroYd,sh){const k=[load.id,rifle.key||rifle.id,zeroYd,sh.toFixed(2)].join();if(!zc.has(k))zc.set(k,zeroAngle(load,rifle,zeroYd*YD,CAMP,sh));return zc.get(k)}
@@ -12,7 +12,7 @@ export class Shot{
  // advance; returns an event when it strikes something
  step(dt){const B=this.b,W=this.W;if(this.done)return this.done;let left=dt;while(left>1e-6&&!this.done){const seg=Math.min(left,.008),n=Math.max(1,Math.ceil(seg/.001)),a={x:B.p.x,y:B.p.y,z:B.p.z};const w=windAt(W,B.p,Math.max(.3,B.p.y-heightAt(B.p.x,B.p.z)));for(let i=0;i<n;i++)B.step(seg/n,w);left-=seg;this.check(a,B.p);this.pts.push({x:B.p.x,y:B.p.y,z:B.p.z,t:B.t,v:B.speed()});if(B.t>4||Math.hypot(B.p.x-this.o.x,B.p.z-this.o.z)>1700)this.done={k:'gone'}}return this.done}
  check(a,p){const W=this.W,B=this.b,dx=p.x-a.x,dy=p.y-a.y,dz=p.z-a.z,L=Math.hypot(dx,dy,dz);if(L<1e-6)return;const d={x:dx/L,y:dy/L,z:dz/L};let best=null;const set=(t,e)=>{if(t<=L&&(!best||t<best.t))best={t,...e}};
-  for(let i=1;i<=3;i++){const t=L*i/3,h=heightAt(a.x+d.x*t,a.z+d.z*t);if(a.y+d.y*t<h){let lo=L*(i-1)/3,hi=t;for(let k=0;k<7;k++){const m=(lo+hi)/2;if(a.y+d.y*m<heightAt(a.x+d.x*m,a.z+d.z*m))hi=m;else lo=m}set(hi,{k:'ground'});break}if(h<WL&&a.y+d.y*t<WL){set(t,{k:'water'});break}}
+  for(let i=1;i<=3;i++){const t=L*i/3,h=heightAt(a.x+d.x*t,a.z+d.z*t);if(a.y+d.y*t<h){let lo=L*(i-1)/3,hi=t;for(let k=0;k<7;k++){const m=(lo+hi)/2;if(a.y+d.y*m<heightAt(a.x+d.x*m,a.z+d.z*m))hi=m;else lo=m}set(hi,{k:'ground'});break}const wy=waterAt(a.x+d.x*t,a.z+d.z*t);if(h<wy&&a.y+d.y*t<wy){set(t,{k:'water'});break}}
   const tr=W.forest.rayTrunk(a,d,L);if(tr)set(tr.t,{k:'tree',tr});const rk=W.under.rayRock(a,d,L);if(rk)set(rk.t,{k:'rock'});
   const tg=W.camp?.hit(a,p,dia(this.load));if(tg)set(tg.f*L,{k:tg.kind,tg});
   for(const b of W.beasts){const s=b.sphere();if(this.load.pel)s.r+=this.load.pel.s*MOA*2.6*B.dist;const ex=s.x-a.x,ey=s.y-a.y,ez=s.z-a.z,m=ex*d.x+ey*d.y+ez*d.z;if(m<-s.r||m>L+s.r)continue;const q=ex*ex+ey*ey+ez*ez-m*m;if(q>s.r*s.r)continue;if(this.tried.has(b))continue;const BK=Math.max(2.4,s.r+.3),o={x:a.x+d.x*(m-BK),y:a.y+d.y*(m-BK),z:a.z+d.z*(m-BK)};const r=this.load.pel?b.pattern(o,d,this.load,B.speed(),rng(this.seed^b.id^7),B.dist+m,BK):b.trace(o,d,this.load,B.speed(),rng(this.seed^b.id^7));if(!r){this.tried.add(b);continue}const t=m-BK+Math.hypot(r.entry.x-o.x,r.entry.y-o.y,r.entry.z-o.z);if(best&&best.t<t)continue;best={t,k:'beast',b,r,d}}

@@ -3,6 +3,7 @@ import {S} from './save.js';
 import {SPECIES} from '../sim/species.js';
 import {RIFLES,OPTICS,LOADS,CART,byId} from '../sim/data.js';
 import {PARTS} from '../sim/build.js';
+import {RODS,LINES,LURES} from '../fish/data.js';
 export const NEED=[0,100,260,500,820,1240,1780,2460,3300,4320,5540,7000];
 export const RANK=['Greenhorn','Camp hand','Stalker','Tracker','Still hunter','Woodsman','Marksman','Guide','Master guide','Professional hunter','Big-bore hand','Old master'];
 const XP={snowshoe:20,scrub:20,guinea:20,turkey:40,fox:40,duiker:45,deer:80,bear:130,kudu:160,moose:220,buffalo:340,elephant:700,rhino:620,coyote:45,hog:75,axis:95,pronghorn:110,javelina:55,bobcat:70,jackrabbit:20,bobwhite:20};
@@ -11,7 +12,7 @@ export const level=()=>levelAt(S.xp||0);
 export const lockOf=o=>o.lv||1;
 export const open=o=>level()>=lockOf(o)||!!S.rifles[o.id]||S.optics.includes(o.id)||S.ammo[o.id]!==undefined;
 const PN={barrel:{long:'Long barrels',short:'Short barrels',heavy:'Heavy barrels',carbon:'Carbon barrels'},muzzle:{brake:'Muzzle brakes',can:'Suppressors'},trigger:{tuned:'Tuned triggers',match:'Match triggers'},stock:{syn:'Synthetic stocks',lam:'Laminated stocks',carb:'Carbon stocks',prec:'Precision stocks'},bipod:{fold:'Bipods',light:'Carbon bipods'}};
-export const opensAt=l=>{const own=LOADS.filter(q=>q.lv===l),pr=l>1?Object.entries(PARTS).flatMap(([s,a])=>a.filter(p=>(typeof p.lv==='function'?6:p.lv)===l&&PN[s]?.[p.id]).map(p=>PN[s][p.id])):[];return[...RIFLES.filter(r=>r.lv===l).map(r=>`${r.n}, ${CART[r.c].n}`),...OPTICS.filter(o=>o.lv===l).map(o=>o.n+' scope'),...pr,...(own.length?[own.length>2?own.length+' premium loads':own.map(q=>q.n).join(', ')]:[])]};
+export const opensAt=l=>{const own=LOADS.filter(q=>q.lv===l),pr=l>1?Object.entries(PARTS).flatMap(([s,a])=>a.filter(p=>(typeof p.lv==='function'?6:p.lv)===l&&PN[s]?.[p.id]).map(p=>PN[s][p.id])):[];return[...RIFLES.filter(r=>r.lv===l).map(r=>`${r.n}, ${CART[r.c].n}`),...OPTICS.filter(o=>o.lv===l).map(o=>o.n+' scope'),...pr,...RODS.filter(r=>l>1&&r.lv===l).map(r=>r.n.split(',')[0]+' rod'),...LINES.filter(r=>l>1&&r.lv===l).map(r=>r.n),...LURES.filter(r=>r.lv===l).map(r=>r.n.split(',')[0]),...(own.length?[own.length>2?own.length+' premium loads':own.map(q=>q.n).join(', ')]:[])]};
 export const progress=()=>{const l=level(),a=NEED[l-1],b=NEED[l];return{l,rank:RANK[l-1],x:S.xp||0,a,b,f:b===undefined?1:((S.xp||0)-a)/(b-a)}};
 // What a tagged animal is worth. h = the journal entry
 export function earn(h,{first=false,jobs=0,pace='balanced'}={}){const b=XP[h.sp]||30,o=[[SPECIES[h.sp].n,b]],k={action:.85,balanced:1,real:1.25}[pace],g={'A+':.5,A:.35,B:.2,C:.05}[h.grade]||0;if(g)o.push(['Clean kill',b*g]);if(h.yd>150)o.push(['Long shot',b*Math.min(.5,(h.yd-150)/50*.1)]);if(h.run>70)o.push(['Tracked it down',b*.2]);if(first)o.push(['First one',b*.6]);if(jobs)o.push([jobs>1?'Lodge jobs':'Lodge job',40*jobs]);return o.map(([n,v])=>[n,Math.max(1,Math.round(v*k))])}
