@@ -7,7 +7,9 @@ export function drawAll(R,sets,rt,shadow=true){const undo=[];const vp=rt.viewpor
  for(const [scene] of sets)scene.traverse(o=>{const v=o.visible,f=o.frustumCulled;let c,d;if(o.isInstancedMesh&&o.count<1){c=o.count;o.count=1}if(o.geometry&&!o.geometry.isInstancedBufferGeometry&&o.geometry.drawRange.count===0){d=o.geometry;d.setDrawRange(0,3)}const lod0=o.isMesh&&!o.geometry?.attributes?.position;if(!lod0)o.visible=true;o.frustumCulled=false;undo.push(()=>{o.visible=v;o.frustumCulled=f;if(c!==undefined)o.count=c;if(d)d.setDrawRange(0,0)})});
  try{for(const [scene,cam,sh] of sets){R.shadowMap.enabled=sh!==false;R.shadowMap.needsUpdate=shadow&&sh!==false;R.setRenderTarget(rt);R.render(scene,cam)}}finally{R.shadowMap.enabled=true;undo.reverse().forEach(f=>f());rt.viewport.copy(vp);rt.scissor.copy(sc);rt.scissorTest=st;R.setRenderTarget(null)}pin(R)}
 // Animal textures go up one per frame; an animal keeps its simpler body until its better one is ready
-const Q=[];let done=new WeakMap,live=null;export const goLive=R=>{live=R};
+const Q=[];let done=new WeakMap,live=null;export const goLive=R=>{live=R};export const isLive=()=>!!live;
+// Build an object's shaders off to the side, before it is first shown
+export const compile=(o,cam,scene)=>live?.compileAsync?live.compileAsync(o,cam,scene).catch(()=>{}):Promise.resolve();
 export function upload(src){if(!src||!live)return Promise.resolve();let p=done.get(src);if(p)return p;const T=new Set;(src.scene||src).traverse?.(o=>{for(const m of[].concat(o.material||[]))for(const k in m){const t=m[k];if(t?.isTexture&&t.image)T.add(t)}});p=T.size?new Promise(r=>{let n=T.size;for(const t of T)Q.push([t,()=>--n||r()])}):Promise.resolve();done.set(src,p);return p}
 // Big pictures go up in strips, a strip a frame: sending 16 MB in one go stopped the phone for a tenth of a second
 let big=null;function strips(R,t,f){const im=t.image,w=im.width,h=im.height,n=Math.ceil(h/ST);big={t,f,w,h,y:0,b:null};const j=big;Promise.all(Array.from({length:n},(_,i)=>createImageBitmap(im,0,i*ST,w,Math.min(ST,h-i*ST),{premultiplyAlpha:'none',colorSpaceConversion:'none'}))).then(b=>{j.b=b},()=>{j.bad=1})}const ST=256;

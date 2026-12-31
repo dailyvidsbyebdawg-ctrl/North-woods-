@@ -29,10 +29,10 @@ export const BUILD={
 // rho kg/m3, s strength Pa, el pressure for temporary cavity Pa, tear = share of the temporary cavity that stays torn, bone flag
 export const TIS={
  hide:{rho:1100,s:9e6,el:3e6,tear:.03,c:'#8a5a3c'},fat:{rho:930,s:.5e6,el:.8e6,tear:.08},muscle:{rho:1060,s:.95e6,el:.68e6,tear:.13,c:'#8e2f2a'},
- lung:{rho:430,s:.15e6,el:.26e6,tear:.40},heart:{rho:1060,s:1.0e6,el:.62e6,tear:.50},liver:{rho:1060,s:.45e6,el:.55e6,tear:.52},gut:{rho:1020,s:.28e6,el:.75e6,tear:.16},brain:{rho:1040,s:.2e6,el:.45e6,tear:.95},kidney:{rho:1050,s:.5e6,el:.55e6,tear:.5},
+ lung:{rho:430,s:.15e6,el:.26e6,tear:.40},heart:{rho:1060,s:1.0e6,el:.62e6,tear:.50},liver:{rho:1060,s:.45e6,el:.55e6,tear:.52},gut:{rho:1020,s:.28e6,el:.75e6,tear:.16},brain:{rho:1040,s:.2e6,el:.45e6,tear:.95},kidney:{rho:1050,s:.5e6,el:.55e6,tear:.5},spleen:{rho:1060,s:.4e6,el:.55e6,tear:.5},
  cord:{rho:1040,s:.4e6,el:.5e6,tear:.9},artery:{rho:1050,s:1.2e6,el:.8e6,tear:.3},aorta:{rho:1050,s:1.2e6,el:.8e6,tear:.35},vein:{rho:1050,s:.9e6,el:.7e6,tear:.35},airway:{rho:300,s:1.5e6,el:.8e6,tear:.2},
  rib:{rho:1450,s:55e6,el:3e6,tear:.1,bone:1},bone:{rho:1500,s:62e6,el:3e6,tear:.1,bone:1},spine:{rho:1550,s:72e6,el:3e6,tear:.12,bone:1},scapula:{rho:1700,s:88e6,el:3e6,tear:.1,bone:1},legbone:{rho:1750,s:78e6,el:3e6,tear:.1,bone:2},skull:{rho:1700,s:85e6,el:3e6,tear:.1,bone:1}};
-const PRI={cord:9,brain:9,heart:7,aorta:8,artery:8,vein:7,kidney:6,skull:5,spine:6,legbone:6,scapula:6,rib:6,bone:6,liver:4,airway:5,lung:3,gut:3};
+const PRI={cord:9,brain:9,heart:7,aorta:8,artery:8,vein:7,kidney:6,spleen:4,skull:5,spine:6,legbone:6,scapula:6,rib:6,bone:6,liver:4,airway:5,lung:3,gut:3};
 // Ray against a triangle soup. Calls hit(t, entering) for each crossing.
 export function castTris(P,I,i0,ic,o,d,hit,tmax){const ox=o.x,oy=o.y,oz=o.z,dx=d.x,dy=d.y,dz=d.z;for(let i=i0;i<i0+ic;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ax=P[a],ay=P[a+1],az=P[a+2],e1x=P[b]-ax,e1y=P[b+1]-ay,e1z=P[b+2]-az,e2x=P[c]-ax,e2y=P[c+1]-ay,e2z=P[c+2]-az;const px=dy*e2z-dz*e2y,py=dz*e2x-dx*e2z,pz=dx*e2y-dy*e2x,det=e1x*px+e1y*py+e1z*pz;if(det>-1e-14&&det<1e-14)continue;const inv=1/det,tx=ox-ax,ty=oy-ay,tz=oz-az,u=(tx*px+ty*py+tz*pz)*inv;if(u<0||u>1)continue;const qx=ty*e1z-tz*e1y,qy=tz*e1x-tx*e1z,qz=tx*e1y-ty*e1x,v=(dx*qx+dy*qy+dz*qz)*inv;if(v<0||u+v>1)continue;const t=(e2x*qx+e2y*qy+e2z*qz)*inv;if(t>-1e-6&&t<tmax)hit(t,det>0,i,u,v)}}
 // Collapse raw crossings to in/out spans. Where a seam hides one side, the span runs to the crossing that was seen
@@ -40,6 +40,7 @@ export function castTris(P,I,i0,ic,o,d,hit,tmax){const ox=o.x,oy=o.y,oz=o.z,dx=d
 const spans=(h,inside)=>{h.sort((a,b)=>a.t-b.t);const o=[];let depth=inside?Math.max(0,h.reduce((n,x)=>n+(x.e?-1:1),0)):0,s=0;for(const x of h){if(x.e){if(depth++===0)s=x.t}else if(depth>0){if(--depth===0)o.push([s,x.t])}else if(!o.length)o.push([0,x.t]);else o.at(-1)[1]=x.t}if(depth>0&&h.length)o.push([s,Math.max(s+.02,h.at(-1).t)]);return o};
 // Where the line runs inside one organ. It is cast from well behind the start, so every wall is seen and each way in has a way out.
 // If a wall slips between two triangles the count is off: move the line a hair and look again rather than call everything before it organ.
+const ballsOf=an=>new Map(an.parts.map(p=>{let a=9e9,b=9e9,c=9e9,x=-9e9,y=-9e9,z=-9e9;const P=an.P;for(let i=p.v0*3;i<(p.v0+p.vn)*3;i+=3){a=Math.min(a,P[i]);x=Math.max(x,P[i]);b=Math.min(b,P[i+1]);y=Math.max(y,P[i+1]);c=Math.min(c,P[i+2]);z=Math.max(z,P[i+2])}return[p,[(a+x)/2,(b+y)/2,(c+z)/2,((x-a)**2+(y-b)**2+(z-c)**2)/4+.0004]]}));
 const BK=4,JIT=[[0,0],[.0011,.0007],[-.0013,.0009],[.0006,-.0017],[-.0023,-.0011],[.0031,.0019]];
 function organSpans(an,p,P,D){let best=null,bad=99;const ax=Math.abs(D.y)<.9?[-D.z,0,D.x]:[0,D.z,-D.y],n=Math.hypot(...ax),u=ax.map(v=>v/n),w=[D.y*u[2]-D.z*u[1],D.z*u[0]-D.x*u[2],D.x*u[1]-D.y*u[0]];
  for(const[a,b]of JIT){const h=[],o={x:P.x-D.x*BK+u[0]*a+w[0]*b,y:P.y-D.y*BK+u[1]*a+w[1]*b,z:P.z-D.z*BK+u[2]*a+w[2]*b};castTris(an.P,an.I,p.i0,p.ic,o,D,(t,e)=>h.push({t:t-BK,e}),14+BK);if(!h.length){if(!best||bad===99)return[];continue}
@@ -48,8 +49,8 @@ function organSpans(an,p,P,D){let best=null,bad=99;const ax=Math.abs(D.y)<.9?[-D
 // body = {hide:{P,I}, an:{P,I,parts}, lb, species, scale} in world space (metres). Returns null on a clean miss.
 export function shoot(body,o,d,load,v0,opt={}){
  const rnd=opt.rnd||Math.random,C=CART[load.c],B=BUILD[load.k],d0=calib(load)*IN,m0=load.gr*GR,vm=(load.vm||B.vm)*FPS,vfull=Math.max((load.vm||B.vm)+550,B.vf-(load.vm?(B.vm-load.vm):0))*FPS;
- const D={x:d.x,y:d.y,z:d.z},P={x:o.x,y:o.y,z:o.z},sizeK=Math.cbrt(body.lb/195);const {hide,an}=body;let cur=null;
- const cast=inside=>{const hh=[];castTris(hide.P,hide.I,0,hide.I.length,P,D,(t,e,i,u,v)=>hh.push({t,e,i,u,v}),14);const H=spans(hh.slice(),inside),parts=[];for(const p of an.parts){const q=organSpans(an,p,P,D);if(q.length)parts.push({p,s:q})}return{H,parts,raw:hh}};
+ const D={x:d.x,y:d.y,z:d.z},P={x:o.x,y:o.y,z:o.z},sizeK=Math.cbrt(body.lb/195);const {hide,an}=body;let cur=null;const balls=an.balls??=ballsOf(an);
+ const cast=inside=>{const hh=[];castTris(hide.P,hide.I,0,hide.I.length,P,D,(t,e,i,u,v)=>hh.push({t,e,i,u,v}),14);const H=spans(hh.slice(),inside),parts=[];for(const p of an.parts){const b=balls.get(p),ex=b[0]-P.x,ey=b[1]-P.y,ez=b[2]-P.z,em=ex*D.x+ey*D.y+ez*D.z;if(ex*ex+ey*ey+ez*ez-em*em>b[3])continue;const q=organSpans(an,p,P,D);if(q.length)parts.push({p,s:q})}return{H,parts,raw:hh}};
  cur=cast();if(!cur.H.length)return null;
  const first=cur.raw.sort((a,b)=>a.t-b.t).find(x=>x.e)||cur.raw[0];const t0=first.t;P.x+=D.x*t0;P.y+=D.y*t0;P.z+=D.z*t0;const entry={x:P.x,y:P.y,z:P.z,tri:first.i,u:first.u,v:first.v};cur=cast(true);
  let v=v0,m=m0,dia=d0*(B.mep||.34),dmax=d0,open=0,depth=0,soft=0,yaw=0,inPart=null,exit=null,stopAt=null,off=0,tumble=false;const E0=.5*m*v*v,vi=v;
@@ -87,7 +88,7 @@ export function shoot(body,o,d,load,v0,opt={}){
   if(!T.bone&&tn!=='hide'){maxTC=Math.max(maxTC,tc);maxPC=Math.max(maxPC,pc)}Epeak=Math.max(Epeak,Ep);
   if(part){const q=rec(part,Math.PI*pc*pc*ds,ds,pc,dE);q.direct=1;if(part!==inPart)events.push({depth,k:T.bone?'bone':'organ',t:part.n,v:v/FPS})}else rec({n:ft?'Fat':sk?'Hide':'Muscle',t:tn},Math.PI*pc*pc*ds,ds,pc,dE);inPart=part;
   // nerves and vessels beside the track
-  if(guard%3===0)for(const c of crit){if(c===part)continue;let best=9;for(let i=c.v0;i<c.v0+c.vn;i++){const dx=an.P[i*3]-P.x,dy=an.P[i*3+1]-P.y,dz=an.P[i*3+2]-P.z,q=dx*dx+dy*dy+dz*dz;if(q<best)best=q}best=Math.sqrt(best);const e=near.get(c.n);if(best<.16*sizeK&&(!e||best-pc<e.gap))near.set(c.n,{part:c,gap:best-pc,dist:best,tc,pc,depth,p:{x:P.x,y:P.y,z:P.z},v})}
+  if(guard%3===0)for(const c of crit){if(c===part)continue;{const b=balls.get(c),m=Math.sqrt(b[3])+.16*sizeK;if((b[0]-P.x)**2+(b[1]-P.y)**2+(b[2]-P.z)**2>m*m)continue}let best=9;for(let i=c.v0;i<c.v0+c.vn;i++){const dx=an.P[i*3]-P.x,dy=an.P[i*3+1]-P.y,dz=an.P[i*3+2]-P.z,q=dx*dx+dy*dy+dz*dz;if(q<best)best=q}best=Math.sqrt(best);const e=near.get(c.n);if(best<.16*sizeK&&(!e||best-pc<e.gap))near.set(c.n,{part:c,gap:best-pc,dist:best,tc,pc,depth,p:{x:P.x,y:P.y,z:P.z},v})}
   if(T.bone){if(lastBone===null||bones.at(-1)?.part!==part)bones.push({part,depth,E:0,p:{x:P.x,y:P.y,z:P.z}});bones.at(-1).E+=dE;lastBone=depth}
   path.push({x:P.x,y:P.y,z:P.z,v,d:dmax,pc,tc,t:tn,part:part?.n,m,o:open,dE,yaw});
   depth+=ds;off+=ds;ent+=ds;P.x+=D.x*ds;P.y+=D.y*ds;P.z+=D.z*ds;
@@ -126,7 +127,7 @@ export function assess(r,body){const SP=sp(body.species),sz=clamp(Math.cbrt(body
  let q=.004+Math.min(.05,r.organs.filter(o=>o.part.t==='muscle').reduce((a,o)=>a+o.vol,0)*1e6/3500/(kg/88));const src=[];const add=(n,v)=>{q+=v;src.push([n,v])};
  if(f.heart)add('heart',clamp(.35+f.heart*2.2+f.heartR*18,0,1.35));
  for(const c of f.cut){const n=c.n;add(n.toLowerCase(),/Aorta|Pulmonary/.test(n)?1.15:/Vena/.test(n)?.7:/carotid/.test(n)?.42:/jugular/.test(n)?.24:/femoral/.test(n)?.30:/brachial/.test(n)?.22:.1)}
- f.lung.forEach((l,i)=>{if(l)add(lungs[i].n.toLowerCase(),clamp(.15+l*3.2,0,.62))});if(f.liver)add('liver',clamp(.07+f.liver*1.5,0,.42));if(f.kidney)add('kidney',.13*f.kidney);if(f.gut)add('gut',.018);
+ f.lung.forEach((l,i)=>{if(l)add(lungs[i].n.toLowerCase(),clamp(.15+l*3.2,0,.62))});if(f.liver)add('liver',clamp(.07+f.liver*1.5,0,.42));if(f.kidney)add('kidney',.13*f.kidney);if(r.organs.some(o=>o.part.t==='spleen'))add('spleen',.16);if(f.gut)add('gut',.018);
  f.bleed=q;f.src=src.sort((a,b)=>b[1]-a[1]);f.o2=1;f.lung.forEach(l=>{if(l)f.o2-=.5*(.46+.54*clamp(l*6))});if(f.airway)f.o2=Math.min(f.o2,.35);f.pump=f.heart?clamp(1-(.62+f.heart*3+f.heartR*14)):1;if(f.cut.some(c=>/Aorta|Pulmonary/.test(c.n)))f.pump=Math.min(f.pump,.12);
  // instant incapacitation
  const need=SP.need*TUNE.inst;f.instant=null;if(f.brain>.06||(f.brain>0&&SP.small))f.instant='brain';else if(f.cord&&f.cordAt==='neck')f.instant='neck';else if((f.heart>.05||f.heartR>.013*sz)&&f.eThor>need)f.instant='heart';else if(f.eThor>need*3.3&&f.lung.every(l=>l>.03)&&(f.shock>.2||f.broken.some(b=>/humerus|shoulder/.test(b))))f.instant='shoulder';else if(SP.small&&r.EdepJ>SP.need*25)f.instant='shock';
