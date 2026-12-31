@@ -29,10 +29,10 @@ export const BUILD={
 // rho kg/m3, s strength Pa, el pressure for temporary cavity Pa, tear = share of the temporary cavity that stays torn, bone flag
 export const TIS={
  hide:{rho:1100,s:9e6,el:3e6,tear:.03,c:'#8a5a3c'},fat:{rho:930,s:.5e6,el:.8e6,tear:.08},muscle:{rho:1060,s:.95e6,el:.68e6,tear:.13,c:'#8e2f2a'},
- lung:{rho:430,s:.15e6,el:.26e6,tear:.40},heart:{rho:1060,s:1.0e6,el:.62e6,tear:.50},liver:{rho:1060,s:.45e6,el:.55e6,tear:.52},gut:{rho:1020,s:.28e6,el:.75e6,tear:.16},brain:{rho:1040,s:.2e6,el:.45e6,tear:.95},kidney:{rho:1050,s:.5e6,el:.55e6,tear:.5},spleen:{rho:1060,s:.4e6,el:.55e6,tear:.5},
+ lung:{rho:430,s:.15e6,el:.26e6,tear:.40},heart:{rho:1060,s:1.0e6,el:.62e6,tear:.50},liver:{rho:1060,s:.45e6,el:.55e6,tear:.52},gut:{rho:1020,s:.28e6,el:.75e6,tear:.16},brain:{rho:1040,s:.2e6,el:.45e6,tear:.95},kidney:{rho:1050,s:.5e6,el:.55e6,tear:.5},spleen:{rho:1060,s:.4e6,el:.55e6,tear:.5},airsac:{rho:260,s:.1e6,el:.24e6,tear:.3},
  cord:{rho:1040,s:.4e6,el:.5e6,tear:.9},artery:{rho:1050,s:1.2e6,el:.8e6,tear:.3},aorta:{rho:1050,s:1.2e6,el:.8e6,tear:.35},vein:{rho:1050,s:.9e6,el:.7e6,tear:.35},airway:{rho:300,s:1.5e6,el:.8e6,tear:.2},
  rib:{rho:1450,s:55e6,el:3e6,tear:.1,bone:1},bone:{rho:1500,s:62e6,el:3e6,tear:.1,bone:1},spine:{rho:1550,s:72e6,el:3e6,tear:.12,bone:1},scapula:{rho:1700,s:88e6,el:3e6,tear:.1,bone:1},legbone:{rho:1750,s:78e6,el:3e6,tear:.1,bone:2},skull:{rho:1700,s:85e6,el:3e6,tear:.1,bone:1}};
-const PRI={cord:9,brain:9,heart:7,aorta:8,artery:8,vein:7,kidney:6,spleen:4,skull:5,spine:6,legbone:6,scapula:6,rib:6,bone:6,liver:4,airway:5,lung:3,gut:3};
+const PRI={cord:9,brain:9,heart:7,aorta:8,artery:8,vein:7,kidney:6,spleen:4,airsac:1.5,skull:5,spine:6,legbone:6,scapula:6,rib:6,bone:6,liver:4,airway:5,lung:3,gut:3};
 // Ray against a triangle soup. Calls hit(t, entering) for each crossing.
 export function castTris(P,I,i0,ic,o,d,hit,tmax){const ox=o.x,oy=o.y,oz=o.z,dx=d.x,dy=d.y,dz=d.z;for(let i=i0;i<i0+ic;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ax=P[a],ay=P[a+1],az=P[a+2],e1x=P[b]-ax,e1y=P[b+1]-ay,e1z=P[b+2]-az,e2x=P[c]-ax,e2y=P[c+1]-ay,e2z=P[c+2]-az;const px=dy*e2z-dz*e2y,py=dz*e2x-dx*e2z,pz=dx*e2y-dy*e2x,det=e1x*px+e1y*py+e1z*pz;if(det>-1e-14&&det<1e-14)continue;const inv=1/det,tx=ox-ax,ty=oy-ay,tz=oz-az,u=(tx*px+ty*py+tz*pz)*inv;if(u<0||u>1)continue;const qx=ty*e1z-tz*e1y,qy=tz*e1x-tx*e1z,qz=tx*e1y-ty*e1x,v=(dx*qx+dy*qy+dz*qz)*inv;if(v<0||u+v>1)continue;const t=(e2x*qx+e2y*qy+e2z*qz)*inv;if(t>-1e-6&&t<tmax)hit(t,det>0,i,u,v)}}
 // Collapse raw crossings to in/out spans. Where a seam hides one side, the span runs to the crossing that was seen
@@ -70,7 +70,7 @@ export function shoot(body,o,d,load,v0,opt={}){
   // thin bones are crossed, not followed: a track that runs along inside a rib comes out of it
   if(part&&(part.t==='rib'||part.t==='scapula')){thin=part===thinP?thin+step0:0;thinP=part;if(thin>(part.t==='rib'?.022:.034)*Math.max(.35,sizeK))part=null}
   const sk=ent<hideT||left<hideT,ft=!sk&&!part&&(ent<hideT+fatT||left<hideT+fatT)&&fatT>0;const tn=sk?'hide':part?part.t:ft?'fat':'muscle',T=TIS[tn];
-  let ds=step0;const wet=T.bone?.6:tn==='lung'?.35:1;
+  let ds=step0;const wet=T.bone?.6:tn==='lung'||tn==='airsac'?.35:1;
   // deformation
   const dep=soft-B.dl*erratic;if(will&&dep>0&&open<1){open=Math.min(1,open+ds*wet/(B.ol*(ek>.8?.7:1.3)))}else if(will&&T.bone&&open<1)open=Math.min(1,open+ds*8);
   if(will&&open>0&&neck===null)neck=depth;

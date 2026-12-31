@@ -4,7 +4,7 @@ import {gltf,BASE} from '../core/assets.js';
 import {gunMaterial,markDecal,loadGunTex} from './gunmat.js';
 import {byId,OPTICS,CART} from '../sim/data.js';
 import {dress} from './parts.js';
-const cache=new Map;const load=n=>{if(!cache.has(n))cache.set(n,Promise.all([gltf(`guns/${n}.glb`),fetch(BASE+`guns/${n}.json`).then(r=>r.json())]).then(([g,m])=>({g:g.scene,m})));return cache.get(n)};
+let META=null;const cache=new Map;const load=n=>{if(!cache.has(n))cache.set(n,Promise.all([gltf(`guns/${n}.glb`),(META??=fetch(BASE+'guns/guns.json').then(r=>r.json()).catch(e=>{META=null;throw e})).then(m=>m[n])]).then(([g,m])=>({g:g.scene,m})));return cache.get(n)};
 const MARK={m94:[-.150,-.0445,-.012,-.030],m1895:[-.170,-.044,-.02,-.030],ar556:[-.205,-.043,-.118,-.026],blk:[-.205,-.043,-.118,-.026],grendel:[-.205,-.043,-.118,-.026],r870:[-.150,-.0445,-.012,-.030]};
 export async function buildRifle(r,opticId,env){await loadGunTex();const {g,m}=await load(r.id),root=new THREE.Group(),parts={};root.userData={meta:m,parts,rifle:r};const cart=CART[r.c].n;
  const dec=r.id==='mosin'?null:markDecal([cart.replace('Winchester','WIN').replace('Remington','REM').replace('Long Rifle','LONG RIFLE').replace('12 gauge','12 GA 3 IN.').toUpperCase()],MARK[r.id]||[.030,-.0048,.150,.0052]);

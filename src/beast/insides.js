@@ -6,22 +6,26 @@ import {upload,compile,isLive} from '../core/warm.js';
 import {clamp,smooth} from '../core/util.js';
 const V=THREE.Vector3,SETS={},HITS=3,COLS=96;
 /* ---------- files */
-export function fetchSet(n){return SETS[n]??=(async()=>{const f=await fetch(BASE+`anat/${n}.bin`).then(r=>{if(!r.ok)throw Error('No insides for '+n);return r.arrayBuffer()}),hl=new DataView(f).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(f,4,hl))),o=4+hl,at=(T,a)=>new T(f,o+a[0],a[1]/T.BYTES_PER_ELEMENT);
- const S={n,h,L:{},pic:{},use:0};for(const l of h.layers){const g=new THREE.BufferGeometry,q=at(Uint16Array,l.P),P=new Float32Array(l.v*3);for(let i=0;i<P.length;i++){const k=i%3;P[i]=l.lo[k]+q[i]/65535*(l.hi[k]-l.lo[k])}
-  const nn=at(Int8Array,l.N),N=new Int8Array(l.v*4);for(let i=0;i<l.v;i++){N[i*4]=nn[i*3];N[i*4+1]=nn[i*3+1];N[i*4+2]=nn[i*3+2]}
-  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('uv',new THREE.BufferAttribute(at(Uint16Array,l.U),2,true));g.setAttribute('skinWeight',new THREE.BufferAttribute(at(Uint8Array,l.W),4,true));g.setAttribute('skinIndex',new THREE.BufferAttribute(at(Uint8Array,l.J),4));g.setIndex(new THREE.BufferAttribute(at(Uint16Array,l.I),1));
+const read=n=>fetch(BASE+`anat/${n}.bin`).then(r=>{if(!r.ok)throw Error('No insides for '+n);return r.arrayBuffer()}).then(f=>{const hl=new DataView(f).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(f,4,hl))),o=4+hl;return{f,h,o,at:(T,a)=>new T(f,o+a[0],a[1]/T.BYTES_PER_ELEMENT)}});
+// Eight sets hold the pictures and the build of every part. Each animal has its own shape of one of them
+const SRC={},src=n=>SRC[n]??=read(n).catch(e=>{delete SRC[n];throw e}),PICS={};
+const kind=t=>/rib|bone|spine|scapula|skull|legbone/.test(t)?1:/lung|airsac/.test(t)?2:t==='gut'?3:/liver|spleen|kidney/.test(t)?4:0;
+export function fetchSet(n){return SETS[n]??=(async()=>{const me=await src(n),R=me.h.base===n?me:await src(me.h.base),bn=me.h.base;const S={n,L:{},b:PICS[bn]??={n:bn,R,pic:{},on:null,use:0}};
+ me.h.layers.forEach((l,q)=>{const r=R.h.layers[q],g=new THREE.BufferGeometry,p=me.at(Uint16Array,l.P),P=new Float32Array(l.v*3);for(let i=0;i<P.length;i++){const k=i%3;P[i]=l.lo[k]+p[i]/65535*(l.hi[k]-l.lo[k])}
+  const nn=me.at(Int8Array,l.N),N=new Int8Array(l.v*4);for(let i=0;i<l.v;i++){N[i*4]=nn[i*3];N[i*4+1]=nn[i*3+1];N[i*4+2]=nn[i*3+2]}const I=R.at(Uint16Array,r.I);
+  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('uv',new THREE.BufferAttribute(R.at(Uint16Array,r.U),2,true));g.setAttribute('skinWeight',new THREE.BufferAttribute(me.at(Uint8Array,l.W),4,true));g.setAttribute('skinIndex',new THREE.BufferAttribute(me.at(Uint8Array,l.J),4));g.setIndex(new THREE.BufferAttribute(I,1));
   // what each point is made of: 0 soft, 1 bone, 2 lung, 3 gut, 4 liver and other dark organs
-  const K=new Uint8Array(l.v);for(const p of l.parts)K.fill(/rib|bone|spine|scapula|skull|legbone/.test(p.t)?1:p.t==='lung'?2:p.t==='gut'?3:/liver|spleen|kidney/.test(p.t)?4:0,p.v0,p.v0+p.vn);g.setAttribute('aK',new THREE.BufferAttribute(K,1));
-  let split=l.I[1]/2;const a=l.parts.findIndex(p=>p.t==='lung');if(a>=0)split=l.parts[a].i0;g.addGroup(0,split,0);if(split<l.I[1]/2)g.addGroup(split,l.I[1]/2-split,1);S.L[l.k]={g,l}}
- S.bytes=a=>new Blob([new Uint8Array(f,o+a[0],a[1])],{type:'image/webp'});return ON[n]=S})().catch(e=>{delete SETS[n];throw e})}
-const tex=async(S,a,srgb)=>{const im=await createImageBitmap(S.bytes(a),{premultiplyAlpha:'none',colorSpaceConversion:'none'}),t=new THREE.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
+  const K=new Uint8Array(l.v);for(const p of r.parts)K.fill(kind(p.t),p.v0,p.v0+p.vn);g.setAttribute('aK',new THREE.BufferAttribute(K,1));
+  let split=I.length;const a=r.parts.findIndex(p=>kind(p.t)===2);if(a>=0)split=r.parts[a].i0;g.addGroup(0,split,0);if(split<I.length)g.addGroup(split,I.length-split,1);S.L[l.k]={g,l:{...l,parts:r.parts,ns:r.ns}}});return ON[n]=S})().catch(e=>{delete SETS[n];throw e})}
+const ON={};
+const tex=async(b,a,srgb)=>{const im=await createImageBitmap(new Blob([new Uint8Array(b.R.f,b.R.o+a[0],a[1])],{type:'image/webp'}),{premultiplyAlpha:'none',colorSpaceConversion:'none'}),t=new THREE.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
 // Bring one layer's pictures in; they are shared by every animal of the set
-export function pictures(S,k){return S.pic[k]??=(async()=>{const l=S.L[k].l,[c,n]=await Promise.all([tex(S,l.c,1),tex(S,l.n,0)]),box={c,n};const on=isLive();await upload({traverse:f=>f({material:{map:c,normalMap:n}})});/* the chip has its copy now; let go of ours */if(on)for(const t of[c,n])t.image.close?.();return S.on??={},S.on[k]=box})().catch(e=>{delete S.pic[k];throw e})}
-export const setNow=n=>{const p=SETS[n];return p&&ON[n]?.on?.organs&&ON[n].on.skeleton?ON[n]:null};const ON={};
+export function pictures(S,k){const b=S.b;return b.pic[k]??=(async()=>{const l=b.R.h.layers.find(q=>q.k===k),[c,n]=await Promise.all([tex(b,l.c,1),tex(b,l.n,0)]),box={c,n};const on=isLive();await upload({traverse:f=>f({material:{map:c,normalMap:n}})});/* the chip has its copy now; let go of ours */if(on)for(const t of[c,n])t.image.close?.();return(b.on??={})[k]=box})().catch(e=>{delete b.pic[k];throw e})}
 // The scope is on one: have everything on the chip before the shot
-export const ready=(n,now)=>isLive()&&fetchSet(n).then(S=>{S.seen=now;return Promise.all(['skeleton','organs','muscle'].map(k=>pictures(S,k)))}).catch(()=>{});
+export const ready=(n,now)=>isLive()&&fetchSet(n).then(S=>{S.b.seen=now;return Promise.all(['skeleton','organs','muscle'].map(k=>pictures(S,k)))}).catch(()=>{});
+export const setNow=n=>{const S=ON[n];return S?.b.on?.organs&&S.b.on.skeleton?S:null};
 // Nobody is looking any more: give the memory back
-export function rest(now){for(const n in SETS)SETS[n].then?.(S=>{if(S.use>0){S.seen=now;return}if(S.on&&now-(S.seen??=now)>12){for(const k in S.on){for(const t of[S.on[k].c,S.on[k].n]){t.dispose();t.image?.close?.()}delete S.pic[k]}S.on=null}},()=>{})}
+export function rest(now){for(const n in PICS){const b=PICS[n];if(b.use>0){b.seen=now;continue}if(b.on&&now-(b.seen??=now)>12){for(const k in b.on){for(const t of[b.on[k].c,b.on[k].n]){t.dispose();t.image?.close?.()}delete b.pic[k]}b.on=null}}}
 /* ---------- drawing */
 const NOISE=`float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
@@ -56,10 +60,10 @@ const FRAG=`#include <map_fragment>
  { float k=uPeel*1.25-(n4*.32+n1*.10); if(uPeel>.001){ float z=1e3; for(int i=0;i<${HITS};i++){ if(uTa[i].w<=0.)continue; vec3 q=vRp-uTa[i].xyz; float s=clamp(dot(q,uTd[i]),0.,min(uTa[i].w,uTt[i].x)); z=min(z,length(q-uTd[i]*s)); break; } float w=k*uPw-z; if(w>0.)discard; float ed=smoothstep(-.02*uSz,0.,w); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.02,.02),ed*.8); wet=max(wet,ed); } }
  #endif`;
 export class Insides{
- constructor(b,S){Object.assign(this,{b,S});S.use++;const h=b.hideMesh();this.grp=new THREE.Group;h.parent.add(this.grp);this.M={};this.sz=clamp(Math.cbrt(b.lb/195),.2,3);const D=this.D=new Float32Array(COLS*HITS*4),T=this.T=new THREE.DataTexture(D,COLS,HITS,THREE.RGBAFormat,THREE.FloatType);T.needsUpdate=true;const A=(n,f)=>({value:Array.from({length:n},f)});
+ constructor(b,S){Object.assign(this,{b,S});S.b.use++;const h=b.hideMesh();this.grp=new THREE.Group;h.parent.add(this.grp);this.M={};this.sz=clamp(Math.cbrt(b.lb/195),.2,3);const D=this.D=new Float32Array(COLS*HITS*4),T=this.T=new THREE.DataTexture(D,COLS,HITS,THREE.RGBAFormat,THREE.FloatType);T.needsUpdate=true;const A=(n,f)=>({value:Array.from({length:n},f)});
   this.U={uTr:{value:T},uTa:A(HITS,()=>new THREE.Vector4(0,0,0,0)),uTd:A(HITS,()=>new V(1,0,0)),uTu:A(HITS,()=>new V(0,1,0)),uTv:A(HITS,()=>new V(0,0,1)),uTt:A(HITS,()=>new THREE.Vector2(99,0)),uSz:{value:this.sz},uPeel:{value:0},uMus:{value:0},uPw:{value:this.b.len*.55}};this.n=0;this.seen=[];this.hold=h;
   this.layer('skeleton');this.layer('organs')}
- mat(k,o={}){const pic=this.S.on?.[k],me=this;if(!pic)throw Error('pictures not ready');const m=new THREE.MeshStandardMaterial({map:pic.c,normalMap:pic.n,roughness:1,metalness:0,side:THREE.DoubleSide,transparent:true,...o});if(!o.opacity)m.forceSinglePass=true;m.normalScale.setScalar(this.S.L[k].l.ns);if(k==='muscle')m.defines={...m.defines,PEEL:1};m.customProgramCacheKey=()=>'insides1'+(k==='muscle'?'p':'')+(o.opacity?'t':'');b0(this.b);
+ mat(k,o={}){const pic=this.S.b.on?.[k],me=this;if(!pic)throw Error('pictures not ready');const m=new THREE.MeshStandardMaterial({map:pic.c,normalMap:pic.n,roughness:1,metalness:0,side:THREE.DoubleSide,transparent:true,...o});if(!o.opacity)m.forceSinglePass=true;m.normalScale.setScalar(this.S.L[k].l.ns);if(k==='muscle')m.defines={...m.defines,PEEL:1};m.customProgramCacheKey=()=>'insides1'+(k==='muscle'?'p':'')+(o.opacity?'t':'');b0(this.b);
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,me.U,{uF:me.b.uF,uC:me.b.uC});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aK; varying float vK,vPul; varying vec3 vRp;\n'+HEAD).replace('#include <begin_vertex>',VERT);
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying float vK,vPul; varying vec3 vRp; uniform vec4 uF[12]; uniform float uC[12],uPeel,uPw;\n${HEAD}${NOISE}\n#ifndef HAS_UE\n#define HAS_UE\nuniform vec4 uE[12];\n#endif`).replace('#include <map_fragment>',FRAG).replace('#include <roughnessmap_fragment>','vec4 nr=texture2D(normalMap,vNormalMapUv); float roughnessFactor=mix(nr.b,.16,wet*.85);')
     .replace('#include <normal_fragment_maps>','{ vec3 mN=vec3(nr.xy*2.-1.,0.); mN.xy+=vec2(n1-.5,n2-.5)*wet*.9; mN.z=sqrt(max(.05,1.-dot(mN.xy,mN.xy))); mN.xy*=normalScale; normal=normalize(tbn*mN); }')
@@ -78,9 +82,9 @@ export class Insides{
  at(s,rate){if(this.live>=0)this.U.uTt.value[this.live].set(s,rate)}
  show(v){this.grp.visible=!!v}
  view(k){this.muscle=k;if(k&&!this.M.muscle){pictures(this.S,'muscle').then(()=>{if(!this.dead){this.layer('muscle');this.view(this.muscle)}},()=>{});return}if(this.M.muscle)this.M.muscle.visible=!!k;this.M.organs.visible=!k;this.U.uMus.value=k?this.under??=this.belly():0;this.hold.visible=!k}
- belly(){const l=this.S.L.skeleton.l,g=this.S.L.skeleton.g.attributes.position.array,p=l.parts.find(p=>/^(sternum|keel)$/i.test(p.n));let y=9;if(p)for(let i=p.v0;i<p.v0+p.vn;i++)y=Math.min(y,g[i*3+1]);return p?y-.004:.0001}
+ belly(){const l=this.S.L.skeleton.l,g=this.S.L.skeleton.g.attributes.position.array,p=l.parts.find(p=>/^(keel|sternum)$/i.test(p.n));let y=9;if(p)for(let i=p.v0;i<p.v0+p.vn;i++)y=Math.min(y,g[i*3+1]);return p?y-.004:.0001}
  peel(f){const m=this.M.muscle;if(!m)return;this.U.uPeel.value=f;m.visible=f<1}
- free(){if(this.dead)return;this.dead=1;this.S.use--;this.S.seen=undefined;this.grp.removeFromParent();for(const k in this.M)for(const m of this.M[k].material)m.dispose();this.T.dispose()}
+ free(){if(this.dead)return;this.dead=1;this.S.b.use--;this.S.b.seen=undefined;this.grp.removeFromParent();for(const k in this.M)for(const m of this.M[k].material)m.dispose();this.T.dispose()}
 }
 // The track itself: torn, blood-soaked tissue instead of a smooth pipe
 export function gore(ch,r){const m=new THREE.MeshStandardMaterial({color:0x5a0a0c,roughness:.62,envMapIntensity:.35,side:THREE.DoubleSide,transparent:true,forceSinglePass:true}),o={value:new V(r.entry.x,r.entry.y,r.entry.z)};m.customProgramCacheKey=()=>'gore1';m.onBeforeCompile=s=>{s.uniforms.uO=o;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 uO; varying vec3 vQ;\n'+NOISE).replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position-uO; transformed+=normal*(n3(vQ*70.)*.6+n3(vQ*190.)*.4-.58)*.010;');
