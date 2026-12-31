@@ -1,7 +1,7 @@
 {
  "name": "Sportsman’s World",
  "short_name": "Sportsman’s",
- "description": "First-person hunting and fishing in Maine, Texas and the African savanna.",
+ "description": "First-person hunting and fishing in Maine, Texas, Alaska and the African savanna.",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",

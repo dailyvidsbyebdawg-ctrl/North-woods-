@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {clamp,lerp,smooth,fbm,noise2,hash2} from '../core/util.js';
 import {patch,DAPPLE,shadeSun,VPARS} from '../core/env.js';
 // SAV: open country (savanna and Texas share its engine). TEX: the Texas brush country
-export let SAV=false,TEX=false;
+export let AK=false,SAV=false,TEX=false;
 export const HALF=1024,CELL=2,N=1025,WL=17.5;
 export const LAKE={x:-400,z:270,r:225},CABIN={x:150,z:-690},BOG={x:330,z:470,r:125},LIMIT=985;
 export const CUTS=[{x:-90,z:-430,a:150,b:85,r:.5,n:'North cut'},{x:560,z:-180,a:180,b:95,r:-.35,n:'East cut'},{x:80,z:120,a:95,b:70,r:.9,n:'Burnt field'},{x:-640,z:-360,a:120,b:80,r:.2,n:'Beech ridge meadow'},{x:640,z:760,a:140,b:90,r:.7,n:'South field'},{x:150,z:-690,a:62,b:50,r:0,n:'Camp'},{x:-150,z:720,a:110,b:62,r:-.6,n:'Old farm'}];
@@ -19,6 +19,16 @@ const basin=(q,deep,p)=>deep*Math.pow(q,p);
 export function rawH(x,z){if(TEX)return rawT(x,z);if(SAV)return rawS(x,z);
  const e=fbm(x/760+9.3,z/760+4.1,3,1),r=1-Math.abs(2*fbm(x/430+3.7,z/430-8.2,3,7)-1);
  let h=22+64*smooth(.22,.82,e)+30*r*r*smooth(.3,.7,e)+7*(fbm(x/105,z/105,3,12)-.5)+1.7*(fbm(x/24,z/24,2,20)-.5)+.5*(noise2(x/6.5,z/6.5,31)-.5);
+ if(AK){
+  const ridge=(cx,cz,sx,sz)=>Math.exp(-(((x-cx)/sx)**2+((z-cz)/sz)**2));
+  const foot=ridge(-705,-574,330,414)+ridge(835,-285,335,481)+ridge(152,990,415,262);
+  // sharp crests and gullies on the high ground, softer swells below
+  const rg=(s,k)=>{const q=1-Math.abs(2*fbm(x/s+k,z/s-k,3,130+k)-1);return q*q},hi=smooth(.10,.62,foot);
+  h=24+(h-24)*.62+foot*(70+78*r*r)+hi*(34*(rg(170,3)-.42)+8*(rg(56,7)-.4))+18*(fbm(x/228+19,z/200-4,3,115)-.5);
+  h=Math.max(21,h);
+  const stream=427+.187*x+46*Math.sin((x-140)/165);
+  h=lerp(20+Math.max(0,x+150)*.008+3.2*noise2(x/90,z/100,89),h,smooth(32,184,Math.abs(z-stream)));
+ }
  const dx=x-LAKE.x,dz=z-LAKE.z,an=Math.atan2(dz,dx),R=LAKE.r*(1+.24*Math.sin(an*2+1)+.13*Math.sin(an*3+.4)+.07*Math.sin(an*7+2)),d=Math.hypot(dx,dz)/R;
  if(d<2){const shore=WL+.35+(h-WL)*.05;h=lerp(shore,h,smooth(1.04,1.9,d));if(d<1.03)h=WL+.35-basin(1.03-d,16,.85)-2.6*(fbm(x/44,z/44,2,83)-.42)*smooth(.02,.16,1.03-d)}
  const b=Math.hypot(x-BOG.x,z-BOG.z)/BOG.r;if(b<1.9){const f=21+.5*(noise2(x/7,z/7,3)-.5);h=lerp(f,h,smooth(.8,1.8,b))}
@@ -53,7 +63,12 @@ function rawT(x,z){let h=30+19*smooth(.24,.82,fbm(x/900+5.2,z/900+1.4,3,1))+7*(f
  const dx=x-LAKE.x,dz=z-LAKE.z,an=Math.atan2(dz,dx),R=LAKE.r*(1+.10*Math.sin(an*2+.6)+.05*Math.sin(an*5)),d=Math.hypot(dx,dz)/R;if(d<3.4){h=lerp(WL+.5+(d>1?(d-1)*3.4:0),h,smooth(1.02,3.4,d));if(d<1.04)h=Math.min(h,WL+.5-basin(1.04-d,5.6,.62)-.7*(fbm(x/17,z/17,2,83)-.5)*smooth(.03,.2,1.04-d));const dam=Math.exp(-Math.pow((d-1.32)/.16,2))*smooth(.2,.75,Math.cos(an-.9));h+=dam*3.0}
  const b=Math.hypot(x-BOG.x,z-BOG.z)/BOG.r;if(b<2.4)h=lerp(29.6+.25*noise2(x/4,z/4,3),h,smooth(.7,2.4,b));
  const c=Math.hypot(x-CABIN.x,z-CABIN.z);if(c<90)h=lerp(38+.15*noise2(x/5,z/5,9),h,smooth(26,88,c));if(!noB)for(const b of BLINDS){const q=Math.hypot(x-b.x,z-b.z);if(q<9)h=lerp(rawF(b),h,smooth(2.2,9,q))}return Math.max(h,d<1.7?-99:WL+1.4)}
-export function setMap(m){TEX=m==='texas';SAV=m==='savanna'||TEX;if(!SAV)return;if(TEX){setTexas();return}
+export function setMap(m){AK=m==='alaska';if(AK){
+ CUTS.splice(0,CUTS.length,...[
+ [-240,-442,188,105,.3,'Caribou Flats'],[593,-90,210,105,-.53,'East Bench'],
+ [85,165,125,86,.65,'Willow Bar'],[-664,-430,145,95,-.86,'Ram Ridge'],
+ [710,722,178,125,.37,'Bison Meadow'],[150,-690,63,51,0,'Camp'],
+ [-148,772,151,88,.41,'South Moraine']].map(([x,z,a,b,r,n])=>({x,z,a,b,r,n})));LINE.w=-900}TEX=m==='texas';SAV=m==='savanna'||TEX;if(!SAV)return;if(TEX){setTexas();return}
  Object.assign(LAKE,{x:-300,z:178,r:98});Object.assign(BOG,{x:430,z:-60,r:88});LINE.w=-900;
  CUTS.splice(0,CUTS.length,{x:-120,z:-380,a:210,b:120,r:.4,n:'Zebra plain'},{x:520,z:-260,a:190,b:120,r:-.3,n:'Marula flats'},{x:120,z:80,a:150,b:95,r:.6,n:'Long grass'},{x:-640,z:-160,a:150,b:95,r:.1,n:'Kopje foot'},{x:620,z:700,a:180,b:110,r:.6,n:'South plain'},{x:-420,z:480,a:150,b:90,r:-.4,n:'Buffalo thickets'},{x:150,z:-690,a:62,b:50,r:0,n:'Camp'});
  ROAD=spline([[1080,-760],[860,-720],[620,-680],[420,-700],[260,-722],[160,-712],[40,-650],[-60,-560],[-150,-470],[-190,-330],[-170,-180],[-120,-40],[-70,110],[-20,300],[40,480],[-20,640],[-200,760],[-460,740],[-680,650],[-840,420],[-880,160],[-820,-90],[-760,-300],[-640,-560],[-440,-660],[-240,-600],[-60,-560]]);
@@ -65,7 +80,7 @@ function rawS(x,z){let h=31+15*smooth(.2,.85,fbm(x/980+2.2,z/980+7.4,3,1))+6*(fb
  const c=Math.hypot(x-CABIN.x,z-CABIN.z);if(c<90)h=lerp(38+.15*noise2(x/5,z/5,9),h,smooth(26,88,c));return Math.max(h,d<1.5?-99:WL+1.4)}
 // ---------- water you can fish. WET holds the height of the water surface in every cell that has any
 export const WET=new Float32Array(N*N).fill(-99),edgeD=new Float32Array(N*N).fill(99),STREAMS=[],DECKS=[],STRUCT=[],SPOTS=[];
-const BROOKS={maine:[{n:'Trout brook',pts:[[690,585],[610,560],[540,520],[470,505],[400,478],[330,466],[262,452],[210,425],[165,408],[112,392],[60,372],[8,345],[-40,322],[-92,306],[-150,296]],w:[2.6,5.2],dep:[.38,1.5],cut:.9,lake:1,sp:.55}],
+const BROOKS={alaska:[{n:'Silver Run',pts:[[940,550],[814,563],[700,543],[596,557],[490,545],[368,541],[275,505],[177,472],[83,421],[-30,380],[-106,358],[-182,343],[-263,330]],w:[6,12],dep:[.85,3.55],cut:1.1,lake:1,sp:.82}],maine:[{n:'Trout brook',pts:[[690,585],[610,560],[540,520],[470,505],[400,478],[330,466],[262,452],[210,425],[165,408],[112,392],[60,372],[8,345],[-40,322],[-92,306],[-150,296]],w:[2.6,5.2],dep:[.38,1.5],cut:.9,lake:1,sp:.55}],
  savanna:[{n:'River',pts:[[60,336],[180,350],[300,300],[430,210],[560,170],[700,60],[860,40],[1010,-35]],w:[8,13],dep:[1.1,2.9],cut:.8,sp:.35}],
  texas:[{n:'Spring creek',pts:[[-330,60],[-190,20],[-60,-60],[90,-90],[220,-40],[330,50],[470,90],[620,60]],w:[3.4,7.5],dep:[.5,2.3],cut:.7,sp:.22}]};
 function carve(st){const P=st.P=spline(st.pts),n=P.length,run=(a,r,k)=>{for(let q=0;q<k;q++)a=a.map((_,i)=>{let s=0,c=0;for(let j=-r;j<=r;j++){s+=a[clamp(i+j,0,n-1)];c++}return s/c});return a};
@@ -86,11 +101,11 @@ export function deckAt(x,z){for(const d of DECKS){const u=(x-d.x)*d.dx+(z-d.z)*d
 export const floorAt=(x,z)=>Math.max(heightAt(x,z),deckAt(x,z));
 function decks(m){const shore=a=>{let r=LAKE.r*1.5;const c=Math.cos(a),s=Math.sin(a);while(r>5&&heightAt(LAKE.x+c*r,LAKE.z+s*r)>WL-.02)r-=.5;return[r,c,s]};
  const dock=(a,L,n,T)=>{const[r,c,s]=shore(a),x=LAKE.x+c*(r+3.2),z=LAKE.z+s*(r+3.2);DECKS.push({x,z,dx:-c,dz:-s,L,w:1.7,y:WL+.62,T,n});SPOTS.push({n,k:'dock',x,z,yaw:Math.atan2(c,s),d:'deep'})};
- if(m==='maine'){dock(-.34,25,'Lake dock',5);dock(2.55,16,'West landing')}else if(m==='texas')dock(-.42,15,'Tank pier',3.6);else dock(-.5,17,'Waterhole jetty',3.8);
+ if(AK){dock(-.36,28,'Spruce Landing',5);dock(2.49,22,'West Narrows',3)}else if(m==='maine'){dock(-.34,25,'Lake dock',5);dock(2.55,16,'West landing')}else if(m==='texas')dock(-.42,15,'Tank pier',3.6);else dock(-.5,17,'Waterhole jetty',3.8);
  for(const s of STREAMS){for(const R of[ROAD,ROAD2]){let bi=-1,b=9;R.forEach((p,i)=>{const d=edgeD[(Math.round((p[1]+HALF)/CELL))*N+Math.round((p[0]+HALF)/CELL)]??99;if(d<b){b=d;bi=i}});if(bi<0||b>1)continue;const p=R[bi],q=R[Math.min(R.length-1,bi+4)],o=R[Math.max(0,bi-4)],l=Math.hypot(q[0]-o[0],q[1]-o[1]),dx=(q[0]-o[0])/l,dz=(q[1]-o[1])/l,y=waterAt(...p)+1.15;let a=0,e=0;while(a<17&&heightAt(p[0]-dx*a,p[1]-dz*a)<y-.12)a+=.5;while(e<17&&heightAt(p[0]+dx*e,p[1]+dz*e)<y-.12)e+=.5;DECKS.push({x:p[0]-dx*(a+.6),z:p[1]-dz*(a+.6),dx,dz,L:a+e+1.2,w:3.6,y,bridge:1,n:'Bridge'})}
   if(s.lake)SPOTS.push({n:'Brook mouth',k:'inlet',x:s.P.at(-26)[0],z:s.P.at(-26)[1]});let last=-200,c=0;for(let k=30;k<s.P.length-50&&c<4;k++)if(s.pool[k]>.97&&k-last>95){last=k;c++;const t=s.P[Math.min(k+4,s.P.length-1)],p=s.P[k],l=Math.hypot(t[0]-p[0],t[1]-p[1]),nx=-(t[1]-p[1])/l,nz=(t[0]-p[0])/l,w=s.w[k]+2.6;SPOTS.push({n:c===1?s.n:'Pool '+c,k:'pool',x:p[0]+nx*w,z:p[1]+nz*w,yaw:Math.atan2(nx,nz)})}}
  // where fish like to be: weed beds in the shallows, drowned timber, rock piles, the edge of the deep water
- let sd=5;const R=()=>hash2(sd++,17,901),kinds={maine:['pads','timber','rocks','pads','rocks','timber','rocks'],texas:['timber','pads','timber','reeds','pads'],savanna:['reeds','timber','reeds','rocks','reeds']}[m];for(let i=0,t=0;i<(m==='maine'?26:13)&&t<900;t++){const a=R()*6.283,q=Math.sqrt(R())*LAKE.r*1.3,x=LAKE.x+Math.cos(a)*q,z=LAKE.z+Math.sin(a)*q,d=depthAt(x,z),k=kinds[i%kinds.length];const ok=k==='pads'?d>.35&&d<1.5:k==='reeds'?d>.05&&d<.7:k==='timber'?d>.9&&d<4.5:d>1.2&&d<8;if(!ok||STRUCT.some(s=>Math.hypot(s.x-x,s.z-z)<14)||DECKS.some(s=>Math.hypot(s.x+s.dx*s.L/2-x,s.z+s.dz*s.L/2-z)<13))continue;STRUCT.push({k,x,z,r:k==='pads'?7+R()*6:k==='reeds'?5+R()*4:3.5,seed:sd});i++}
+ let sd=5;const R=()=>hash2(sd++,17,901),kinds={alaska:['rocks','timber','rocks','reeds','rocks','timber'],maine:['pads','timber','rocks','pads','rocks','timber','rocks'],texas:['timber','pads','timber','reeds','pads'],savanna:['reeds','timber','reeds','rocks','reeds']}[m];for(let i=0,t=0;i<(AK?30:m==='maine'?26:13)&&t<900;t++){const a=R()*6.283,q=Math.sqrt(R())*LAKE.r*1.3,x=LAKE.x+Math.cos(a)*q,z=LAKE.z+Math.sin(a)*q,d=depthAt(x,z),k=kinds[i%kinds.length];const ok=k==='pads'?d>.35&&d<1.5:k==='reeds'?d>.05&&d<.7:k==='timber'?d>.9&&d<4.5:d>1.2&&d<8;if(!ok||STRUCT.some(s=>Math.hypot(s.x-x,s.z-z)<14)||DECKS.some(s=>Math.hypot(s.x+s.dx*s.L/2-x,s.z+s.dz*s.L/2-z)<13))continue;STRUCT.push({k,x,z,r:k==='pads'?7+R()*6:k==='reeds'?5+R()*4:3.5,seed:sd});i++}
  for(const s of STREAMS)for(let k=20;k<s.P.length-30;k+=24){const p=s.P[k],a=R()*6.283,w=s.w[k]*.6;if(s.pool[k]>.5)STRUCT.push({k:R()<.5?'rocks':'timber',x:p[0]+Math.cos(a)*w,z:p[1]+Math.sin(a)*w,r:2.2,seed:sd,s:1})}}
 // The fishing cabin: near the main dock, on dry level ground, porch to the water. x,z its middle, ry its turn, dx,dz the way the porch faces
 export const LODGE={x:0,z:0,ry:0,dx:0,dz:1,y:0};
@@ -113,6 +128,12 @@ export function generate(m='maine'){
  // cover: R canopy density, G conifer share, B grass, A road
  for(let j=0;j<1024;j++)for(let i=0;i<1024;i++){const x=(i+.5)*CELL-HALF,z=(j+.5)*CELL-HALF,h=H[j*N+i],o=(j*1024+i)*4,rd=roadD[j*N+i]+(hash2(i,j)-.5)*.8;
   const cut=cutAt(x,z),wet=1-smooth(WL+.2,WL+2.2,h);let den=(1-cut)*(1-wet)*smooth(3.6,7,rd)*(.62+.6*fbm(x/60,z/60,2,50));
+  if(AK){ // spruce and gold birch in stands with open tundra between them, thinning out up the slopes. Gravel bars along the river
+   const ed=edgeD[j*N+i]+(hash2(j,i)-.5)*.8,line=1-smooth(58,98,h+16*(noise2(x/40,z/40,92)-.5)),stand=smooth(.40,.60,fbm(x/118,z/118,3,50)),bar=ed<26?8*smooth(.42,.66,fbm(x/44+7,z/44,2,95)):0,
+    gr=Math.max(1-smooth(1.9,3.3,rd),1-smooth(bar-.1,bar+1.6,ed),(1-smooth(WL-.1,WL+1.1+.8*noise2(x/20,z/20,96),h)));
+   den=(1-cut)*(1-wet)*smooth(3.6,7,rd)*(.10+.88*stand)*(.75+.4*noise2(x/17,z/17,97))*line*smooth(bar+2,bar+7,ed);
+   const mead=smooth(.40,.60,fbm(x/52,z/52,3,98)),low=1-smooth(52,86,h);
+   COVER[o]=clamp(den)*255;COVER[o+1]=smooth(.10,.42,den)*255;COVER[o+2]=clamp((cut*(.10+.85*mead)*(.35+.65*low)+.14*low*mead*(1-den)+.7*wet+.6*(1-smooth(bar+2,bar+10,ed)))*(1-gr)*smooth(1.6,3.6,rd))*255;COVER[o+3]=gr*255;continue}
   const con=clamp(smooth(.40,.62,fbm(x/210,z/210,3,60)+(h>86?.12:0)+(h<27?.13:0)));
   const ed=edgeD[j*N+i]+(hash2(j,i)-.5)*.8;den*=smooth(1.6,5.5,ed);COVER[o]=clamp(den)*255;COVER[o+1]=con*255;COVER[o+2]=clamp((cut*(1-wet)+.35*(1-smooth(4,10,rd))+.25*wet+.7*(1-smooth(3,9,ed)))*smooth(.2,1.6,ed))*255;COVER[o+3]=Math.max(1-smooth(1.9,3.3,rd),1-smooth(-.1,.9,ed))*255}
  decks(m);lodge()}
@@ -144,16 +165,30 @@ export const coverAt=(x,z,k)=>{const i=clamp((x+HALF)/CELL|0,0,1023),j=clamp((z+
 // March a ray to the ground. Returns distance or null.
 export function rayGround(o,d,max=1500){let t=0,p=0;while(t<max){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t,h=y-heightAt(x,z);if(h<0){let a=p,b=t;for(let k=0;k<12;k++){const m=(a+b)/2;if(o.y+d.y*m-heightAt(o.x+d.x*m,o.z+d.z*m)<0)b=m;else a=m}return b}p=t;t+=Math.max(.4,Math.min(h*.6,t*.02+3))}return null}
 
-const CH=64,NC=32;
+const CH=64,NC=32,RSZ=13000;
+// Alaska ground: heath of blueberry and dwarf birch, duff under the spruce, gravel by water and on the high slopes, bare rock where it is steep
+const AKW=`float alp=vWP.y+34.*(nA-.5)+16.*(nB-.5); w[0]=(1.-grass)*(1.-con)*(1.02+.4*(nB-.5)); w[1]=(1.-grass)*(.55*con+.34)*(.55+.9*smoothstep(.40,.66,nA*.6+nC*.4)); w[2]=(1.-grass)*con*(1.0+.5*(nA-.5)); w[3]=grass*(1.15+.4*(nB-.5));
+ w[4]=max(road*2.4,shore*2.2)+smoothstep(84.,122.,alp)*(.55+.9*nC)*1.15; slope=smoothstep(.86,.70,n0.y+(nB-.5)*.16); w[5]=(slope*2.8+smoothstep(104.,140.,alp)*(.5+.9*nB))*(1.-road)+smoothstep(.86,.95,nB*.6+nC*.4)*.8*(1.-road)*(1.-grass)*(1.-con);`;
+// Beyond the map: spruce valleys, red and gold tundra above them, then scree, rock and snow. Slopes come from the baked picture
+const AKFAR=`float mk=smoothstep(1150.,1700.,max(abs(P.x),abs(P.y))); vec3 rt=texture2D(rT,P/${RSZ.toFixed(1)}+.5).xyz; vec2 rn=rt.xy*2.-1.;
+ float r1=vt(P*.021),r2=vt(P*.057+9.),r3=vt(P*.13+3.),e1=.9; vec2 dn=vec2(vt((P+vec2(6.,0.))*.045)-vt((P-vec2(6.,0.))*.045),vt((P+vec2(0.,6.))*.045)-vt((P-vec2(0.,6.))*.045));
+ vec3 mn=normalize(vec3(rn.x-dn.x*.34,sqrt(max(.04,1.-dot(rn,rn))),rn.y-dn.y*.34)); n0=normalize(mix(n0,mn,mk));
+ float mel=vWP.y+(rt.z-.5)*210.*mk+70.*(r1-.5)+34.*(r2-.5),st=n0.y;
+ vec3 fo=mix(vec3(.018,.030,.021),vec3(.034,.050,.030),r3),bi=vec3(.20,.125,.025),tu=mix(vec3(.105,.050,.026),vec3(.115,.090,.040),smoothstep(.35,.65,r2)),rk=mix(vec3(.085,.085,.090),vec3(.155,.148,.140),r2*.6+r3*.5);
+ fo=mix(fo,bi,smoothstep(.60,.72,r1*.6+r3*.45)*.75); vec3 canopy=mix(fo*(.7+.6*r3),tu,smoothstep(95.,190.,mel+60.*(r3-.5)));
+ canopy=mix(canopy,rk,max(smoothstep(230.,390.,mel),smoothstep(.80,.66,st)*smoothstep(130.,230.,mel)));
+ float sn=smoothstep(400.,590.,mel+150.*(st-.75))*smoothstep(.50,.66,st+.10*(r3-.5)); canopy=mix(canopy,vec3(.66,.72,.80),sn);`;
+// A first dusting of snow up high. It lies on the level and in the hollows between stones, and leaves steep rock bare
+const AKSNOW=`{float lum=dot(g,vec3(.35,.5,.15)),f=smoothstep(122.,190.,vWP.y+40.*(nA-.5)+18.*(nB-.5))*smoothstep(.66,.90,n0.y)*(1.-far); f=smoothstep(.36,.62,f*1.05+(.16-lum)*1.1+(nC-.5)*.28*step(.001,f)); g=mix(g,vec3(.66,.72,.79)*(.82+.24*nB),f*.94); nn.xy*=1.-.7*f;}`;
 export class Terrain{
- constructor(tex){
+ constructor(tex){this.tex=tex;
   this.group=new THREE.Group();const cov=new THREE.DataTexture(COVER,1024,1024,THREE.RGBAFormat);cov.magFilter=cov.minFilter=THREE.LinearFilter;cov.needsUpdate=true;this.cover=cov;
-  this.mat=patch(new THREE.MeshLambertMaterial({color:0xffffff}),'terrain3'+(TEX?'t':SAV?'s':''),s=>{
-   Object.assign(s.uniforms,{gA:{value:tex.ground},gN:{value:tex.groundN},cov:{value:cov}});
+  this.mat=patch(new THREE.MeshLambertMaterial({color:0xffffff}),'terrain3'+(TEX?'t':SAV?'s':AK?'a':''),s=>{
+   Object.assign(s.uniforms,{gA:{value:tex.ground},gN:{value:tex.groundN},cov:{value:cov}});if(AK)s.uniforms.rT={value:tex.rangeT};
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vN3;').replace('#include <begin_vertex>','#include <begin_vertex>\nvN3=normal;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 #include <packing>
-precision highp sampler2DArray; uniform sampler2DArray gA,gN; uniform sampler2D cov; varying vec3 vN3;`)
+precision highp sampler2DArray; uniform sampler2DArray gA,gN; uniform sampler2D cov; varying vec3 vN3;${AK?' uniform sampler2D rT;':''}`)
    .replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+DAPPLE+`\nvec3 gNrm; float gCan; const float HM[6]=float[6](${SAV?'.48,.29,.33,.77,.67,.48':'.57,.43,.28,.70,.21,.47'});`)
    .replace('#include <map_fragment>',`
  vec2 P=vWP.xz; vec4 cv=texture2D(cov,(P+(vt2(P*1.1)-.5)*2.6+1024.)/2048.); vec3 n0=normalize(vN3);
@@ -167,6 +202,7 @@ precision highp sampler2DArray; uniform sampler2DArray gA,gN; uniform sampler2D 
  w[3]=grass*(1.1+.4*(nB-.5)); w[1]+=grass*smoothstep(.50,.72,nA*.7+nB*.3)*1.25; w[4]=max(road*2.4,shore*2.2)+.0; w[5]=slope*2.6*(1.-road)+smoothstep(.80,.92,nB*.6+nC*.4)*.9*(1.-road)*(1.-grass);
  ${SAV?`w[0]=(1.-grass)*(.55+.5*(nB-.5))+cv.r*.75; w[1]=(1.-grass)*1.15+.30*smoothstep(.45,.75,nA); w[2]=smoothstep(.75,1.,con)*(1.-smoothstep(.10,.35,grass))*2.6+shore*1.5; w[3]=grass*(1.05+.5*(nB-.5)); w[4]=road*2.4; w[5]=slope*3.6*(1.-road);`:''}
  ${TEX?'w[5]+=smoothstep(41.,47.,vWP.y)*(1.-road)*smoothstep(.45,.75,nB*.7+nC*.3)*1.5*(1.-grass*.6)+smoothstep(.93,.82,n0.y)*2.2*(1.-road);':''}
+ ${AK?AKW:''}
  int a=0,b=1; float wa=-1.,wb=-1.; for(int i=0;i<6;i++){ if(w[i]>wa){b=a;wb=wa;a=i;wa=w[i];}else if(w[i]>wb){b=i;wb=w[i];} }
  vec2 u1=P*.52, u2=mat2(.8,-.6,.6,.8)*P*.41+.37; vec2 dx1=dFdx(u1),dy1=dFdy(u1),dx2=dFdx(u2),dy2=dFdy(u2); dx1*=uE[10].w;dy1*=uE[10].w;dx2*=uE[10].w;dy2*=uE[10].w;
  float m2=smoothstep(.40,.60,nq.y*.8+nC*.2); float nk=(1.-smoothstep(30.,140.,dist))*(1.-far)*1.15;
@@ -177,8 +213,9 @@ precision highp sampler2DArray; uniform sampler2DArray gA,gN; uniform sampler2D 
  g*=.72+.42*nA+.16*(nB-.5); g=mix(g,g*vec3(1.05,.97,.84),nB*.6);
  float wet=max(uE[3].w,shore*.8); g*=1.-.45*wet;
  // beyond the map: autumn canopy seen from above
- if(far>0.){ float c1=vt(P*.05+.5),c2=vt(P*.17+5.),c3=vt(P*.013+2.); ${TEX?'vec3 canopy=mix(vec3(.17,.145,.085),vec3(.062,.074,.038),smoothstep(.40,.58,c1*.55+c2*.5))*(.75+.5*c3);':SAV?'vec3 canopy=mix(vec3(.21,.155,.075),vec3(.085,.085,.045),smoothstep(.52,.66,c1*.55+c2*.5))*(.75+.5*c3);':'vec3 canopy=mix(mix(vec3(.030,.044,.024),vec3(.15,.078,.022),smoothstep(.42,.62,c1*.6+c3*.55)),vec3(.19,.12,.03),smoothstep(.6,.8,c2)*.6)*(.55+.9*c2);'}
+ if(far>0.){ ${AK?AKFAR:''} float c1=vt(P*.05+.5),c2=vt(P*.17+5.),c3=vt(P*.013+2.); ${TEX?'vec3 canopy=mix(vec3(.17,.145,.085),vec3(.062,.074,.038),smoothstep(.40,.58,c1*.55+c2*.5))*(.75+.5*c3);':SAV?'vec3 canopy=mix(vec3(.21,.155,.075),vec3(.085,.085,.045),smoothstep(.52,.66,c1*.55+c2*.5))*(.75+.5*c3);':AK?'':'vec3 canopy=mix(mix(vec3(.030,.044,.024),vec3(.15,.078,.022),smoothstep(.42,.62,c1*.6+c3*.55)),vec3(.19,.12,.03),smoothstep(.6,.8,c2)*.6)*(.55+.9*c2);'}
  g=mix(g,canopy,far); }
+ ${AK?AKSNOW:''}
  diffuseColor.rgb=g; gCan=cv.r*(1.-far); 
  gNrm=normalize(n0+vec3(nn.x*nk,0.,-nn.y*nk));
  diffuseColor.rgb*=1.-.38*gCan;
@@ -195,13 +232,21 @@ ${SAV?'':` // sunlight that finds its way through the leaves, drawn out along th
  }
  mesh(c){if(c.m)return c.m;const s=c.k,n=33,W=n+2,p=new Float32Array(W*W*3),q=new Int8Array(W*W*4);let k=0,lo=1e9,hi=-1e9;for(let j=-1;j<=n;j++)for(let i=-1;i<=n;i++,k++){const ii=clamp(i,0,n-1),jj=clamp(j,0,n-1),sk=i!==ii||j!==jj,gx=c.cx*32+ii*s,gz=c.cz*32+jj*s,h=at(gx,gz)-(sk?1.2*s:0);lo=Math.min(lo,h);hi=Math.max(hi,h);p[k*3]=gx*CELL-HALF;p[k*3+1]=h;p[k*3+2]=gz*CELL-HALF;const a=at(gx+1,gz)-at(gx-1,gz),b=at(gx,gz+1)-at(gx,gz-1),l=Math.hypot(a,b,4);q[k*4]=-a/l*127;q[k*4+1]=4/l*127;q[k*4+2]=-b/l*127}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,4,true));g.setIndex(this.index(1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(c.x+c.w/2,(lo+hi)/2,c.z+c.w/2),Math.hypot(c.w*.71,(hi-lo)/2+2));const m=c.m=new THREE.Mesh(g,this.mat);m.matrixAutoUpdate=false;m.receiveShadow=true;m.visible=false;this.group.add(m);return m}
- update(cam,zoom,dir){const need={2:150,4:420,8:800},on=[];let left=this.on.length?3:1e9;const dl=dir?Math.hypot(dir.x,dir.z)||1:1,fx=dir?dir.x/dl:0,fz=dir?dir.z/dl:0;
+ update(cam,zoom,dir){const need={2:84,4:230,8:560},on=[];let left=this.on.length?4:1e9;const dl=dir?Math.hypot(dir.x,dir.z)||1:1,fx=dir?dir.x/dl:0,fz=dir?dir.z/dl:0;
+  // ready: this piece can be drawn now, itself or through its parts. Counting a split piece as missing once used up the whole allowance every frame, and ground away from camp never sharpened
+  const ready=n=>!!n.m||!!n.kids&&n.kids.every(ready);
   const go=n=>{if(n.k>1){const h=n.w/2-32,dx=Math.max(0,Math.abs(n.x+n.w/2-cam.x)-h),dz=Math.max(0,Math.abs(n.z+n.w/2-cam.z)-h),d=Math.max(0,Math.hypot(dx,dz)-40);let z=zoom;if(zoom>1.3&&dir){const ox=n.x+n.w/2-cam.x,oz=n.z+n.w/2-cam.z,o=Math.hypot(ox,oz),r=n.w*.75;if(o>r&&(ox*fx+oz*fz)/o<.86-r/o)z=1}
-    if(d/z<need[n.k]){const miss=n.kids.filter(c=>!c.m).length;if(miss<=left||!n.m){left-=miss;n.kids.forEach(go);return}}}this.mesh(n);on.push(n)};
+    if(d/z<need[n.k]){const miss=n.kids.filter(c=>!ready(c)).length;if(!miss||left>0){left-=miss;n.kids.forEach(go);return}}}this.mesh(n);on.push(n)};
   this.roots.forEach(go);const S=new Set(on);for(const n of this.on)if(!S.has(n))n.m.visible=false;for(const n of on)n.m.visible=true;this.on=on}
- outer(){ // rolling hills to the horizon
+ outer(){if(AK)return this.range(); // rolling hills to the horizon
   const p=[],n=[],ix=[],rings=26,seg=128;for(let r=0;r<=rings;r++){const R=960+Math.pow(r/rings,1.7)*5200;for(let a=0;a<seg;a++){let x=Math.cos(a/seg*6.28318)*R,z=Math.sin(a/seg*6.28318)*R;const m=Math.max(Math.abs(x),Math.abs(z));if(r<3){const k=(1018+r*40)/m;x*=k;z*=k}else if(m<1160){const k=(1160+r*8)/m;x*=k;z*=k}
    const f=(x,z)=>{const h=rawH(x,z),d=Math.max(Math.abs(x),Math.abs(z))-1024;return h+(d>0?smooth(0,130,d)*(SAV?3:10)+smooth(700,4000,d)*((TEX?55:SAV?80:120)*fbm(x/1500+3,z/1500,3,77)-10):-1.5)};const h=f(x,z);p.push(x,h,z);const e=22,A=f(x+e,z)-f(x-e,z),B=f(x,z+e)-f(x,z-e),l=Math.hypot(A,B,2*e);n.push(-A/l,2*e/l,-B/l)}}
   for(let r=0;r<rings;r++)for(let a=0;a<seg;a++){const b=(a+1)%seg,o=r*seg,q=o+seg;ix.push(o+a,o+b,q+a,q+a,o+b,q+b)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setIndex(ix);const m=new THREE.Mesh(g,this.mat);m.frustumCulled=false;this.group.add(m);this.outerMesh=m}
+ // Alaska: a range grown with a river-erosion model and baked to a height table and a picture of its slopes. Eight wedges, so only the ones in view are drawn
+ range(){const T=this.tex.rangeH,M=257,S=RSZ,cell=S*(1-1/1024)/(M-1),x0=-S/2+S/2048,g=(i,j)=>T[clamp(j,0,M-1)*M+clamp(i,0,M-1)]*.1,mt=(x,z)=>{const u=(x-x0)/cell,v=(z-x0)/cell,i=Math.floor(u),j=Math.floor(v),f=u-i,q=v-j;return(g(i,j)*(1-f)+g(i+1,j)*f)*(1-q)+(g(i,j+1)*(1-f)+g(i+1,j+1)*f)*q};
+  const f=(x,z)=>{const d=Math.max(Math.abs(x),Math.abs(z))-1024;return lerp(rawH(x,z),40,smooth(300,1500,d))+(d>0?mt(x,z)+smooth(0,130,d)*6:-1.5)};
+  const seg=320,rings=50,P=[],Q=[];for(let r=0;r<=rings;r++){const R=960+Math.pow(r/rings,1.45)*5300;for(let a=0;a<seg;a++){let x=Math.cos(a/seg*6.2831853)*R,z=Math.sin(a/seg*6.2831853)*R;const m=Math.max(Math.abs(x),Math.abs(z));if(r<3){const k=(1018+r*40)/m;x*=k;z*=k}else if(m<1160){const k=(1160+r*8)/m;x*=k;z*=k}const e=22,A=f(x+e,z)-f(x-e,z),B=f(x,z+e)-f(x,z-e),l=Math.hypot(A,B,2*e);P.push(x,f(x,z),z);Q.push(-A/l,2*e/l,-B/l)}}
+  this.outerMesh=[];const W=8,n=seg/W;for(let w=0;w<W;w++){const p=[],q=[],ix=[];for(let r=0;r<=rings;r++)for(let a=0;a<=n;a++){const o=(r*seg+(w*n+a)%seg)*3;p.push(P[o],P[o+1],P[o+2]);q.push(Q[o],Q[o+1],Q[o+2])}for(let r=0;r<rings;r++)for(let a=0;a<n;a++){const o=r*(n+1)+a,b=o+n+1;ix.push(o,o+1,b,b,o+1,b+1)}
+   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(q,3));G.setIndex(ix);G.computeBoundingSphere();const m=new THREE.Mesh(G,this.mat);m.matrixAutoUpdate=false;this.group.add(m);this.outerMesh.push(m)}}
 }

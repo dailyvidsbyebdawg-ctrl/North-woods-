@@ -21,6 +21,13 @@ const Z={deer:{k:1,amp:.36,lie:.205,yc:.07,hm:1,die:1,ear:1},moose:{k:1.9,amp:.6
  g('axis','deer',1.0,[1.7,4.6],{run:{flex:.13,pitch:.17}});z('axis','deer',1.0,1,{dip:.10});g('pronghorn','deer',.93,[1.7,4.8],{run:{len:5.0,bob:.13,pitch:.12,flex:.13,off:[.52,.62,.02,.10],duty:.21,lift:.24}});z('pronghorn','deer',.93,.93,{dip:.10});
  g('javelina','bear',.47,[.95,2.6],{trot:{len:.72,lift:.055,bob:.012,off:[.5,0,0,.5],duty:.44,pitch:.012},run:{len:1.55,bob:.05,pitch:.14,flex:.26,off:[.50,.62,.02,.12],duty:.27,lift:.09}});z('javelina','bear',.52,.54,{lie:.13,die:.8,dip:.10});
  g('bobcat','fox',1.15,[1.05,3.3]);z('bobcat','fox',1.15,.54,{ear:3});g('jackrabbit','scrub',1.06,[.75,3.2],{run:{flex:.17}});z('jackrabbit','scrub',1.0,.27,{dip:.10})}
+G.akmoose=grow('moose',1.05,G.moose.v.map(v=>v*1.05)); Z.akmoose={...Z.moose,hm:0,k:2.02,amp:Z.moose.amp*1.05,lie:Z.moose.lie*1.05,yc:Z.moose.yc*1.05};
+G.caribou=grow('axis',1.27,G.axis.v.map(v=>v*1.27)); Z.caribou={...Z.axis,hm:0,k:1.28,amp:Z.axis.amp*1.27,lie:Z.axis.lie*1.27,yc:Z.axis.yc*1.27};
+G.dall=grow('pronghorn',0.99,G.pronghorn.v.map(v=>v*0.99)); Z.dall={...Z.pronghorn,hm:0,k:0.95,amp:Z.pronghorn.amp*0.99,lie:Z.pronghorn.lie*0.99,yc:Z.pronghorn.yc*0.99};
+G.grizzly=grow('bear',1.19,G.bear.v.map(v=>v*1.19)); Z.grizzly={...Z.bear,hm:0,k:1.29,amp:Z.bear.amp*1.19,lie:Z.bear.lie*1.19,yc:Z.bear.yc*1.19};
+G.wolf=grow('coyote',1.27,G.coyote.v.map(v=>v*1.27)); Z.wolf={...Z.coyote,hm:0,k:0.83,amp:Z.coyote.amp*1.27,lie:Z.coyote.lie*1.27,yc:Z.coyote.yc*1.27};
+G.arcticfox=grow('fox',0.73,G.fox.v.map(v=>v*0.73)); Z.arcticfox={...Z.fox,hm:0,k:0.31,amp:Z.fox.amp*0.73,lie:Z.fox.lie*0.73,yc:Z.fox.yc*0.73};
+G.bison=grow('buffalo',1.12,G.buffalo.v.map(v=>v*1.12)); Z.bison={...Z.buffalo,hm:0,k:1.82,amp:Z.buffalo.amp*1.12,lie:Z.buffalo.lie*1.12,yc:Z.buffalo.yc*1.12};
 const LEG=[['Front','L',0],['Front','R',1],['Rear','L',2],['Rear','R',3]],B2={x:0,y:0};
 export class Rig{
  constructor(species,scale){this.sp=species;this.g=G[species];this.Z=Z[species];this.sc=scale;this.ph=Math.random();this.mix=0;this.s={neck:0,head:0,yaw:0,tail:0,lie:0,crouch:0,flex:0};this.limp=[0,0,0,0];this.t=Math.random()*99;this.dead=0;this.fallT=0;this.fall=null;this.ear=[0,0];this.gy=[0,0,0,0];this.shake=0;this.sg=[0,0,0,0];this.pend=[0,1,2,3].map(()=>[0,0,0,0]);this.im={p:0,pv:0,r:0,rv:0,f:0,fv:0,d:0,dv:0};this.w={hunch:0,swoon:0,drag:0,plow:0,low:0,tilt:0};this.act=null;this.seed0=Math.random()}
@@ -88,7 +95,7 @@ export class Rig{
 }
 
 // Ground birds: two-jointed legs, a neck that leads the stride, pecking, and wings that open for flight.
-const BZ={turkey:{k:1,len:.62,v:2.2,lift:.09,yc:.02,die:.6,flap:4.6,span:1.75},guinea:{k:.48,len:.32,v:1.5,lift:.045,yc:.01,die:.5,flap:8.5,span:1.7},bobwhite:{k:.22,len:.15,v:.84,lift:.019,yc:.005,die:.45,flap:13,span:1.65}};
+const BZ={ptarmigan:{k:.34,len:.22,v:1.11,lift:.028,yc:.008,die:.5,flap:10,span:1.7},turkey:{k:1,len:.62,v:2.2,lift:.09,yc:.02,die:.6,flap:4.6,span:1.75},guinea:{k:.48,len:.32,v:1.5,lift:.045,yc:.01,die:.5,flap:8.5,span:1.7},bobwhite:{k:.22,len:.15,v:.84,lift:.019,yc:.005,die:.45,flap:13,span:1.65}};
 export class BirdRig{
  constructor(species,scale){this.sp=species;this.Z=BZ[species];this.sc=scale;this.ph=Math.random();this.s={neck:0,head:0,yaw:0,lie:0,fly:0};this.limp=[0,0,0,0];this.t=Math.random()*99;this.dead=0;this.fall=null;this.shake=0;this.bird=1}
  bind(root){const b=this.b={};root.traverse(o=>{if(o.isBone){b[o.name.replace(/[.]/g,'')]=o;o.rotation.order='YZX'}});b.WingL.rotation.order=b.WingR.rotation.order='XYZ';if(!this.P){const P=this.P={},w=o=>{let x=0,y=0,z=0;while(o&&o.isBone){x+=o.position.x;y+=o.position.y;z+=o.position.z;o=o.parent}return[x,y,z]};for(const n in b)P[n]=w(b[n]);const hx=(P.FootL[0]+P.FootR[0])/2;this.L=['L','R'].map((s,i)=>{const T=P['Thigh'+s],S=P['Shank'+s],F=P['Foot'+s];return{s,i,T,S,F,lu:Math.hypot(S[0]-T[0],S[1]-T[1]),ll:Math.hypot(F[0]-S[0],F[1]-S[1]),au:Math.atan2(S[1]-T[1],S[0]-T[0]),al:Math.atan2(F[1]-S[1],F[0]-S[0]),home:hx+(T[0]-(P.ThighL[0]+P.ThighR[0])/2)}});this.hipx=(P.ThighL[0]+P.ThighR[0])/2;this.yc=(P.Chest[1]+P.Pelvis[1])/2-this.Z.yc;this.base={};for(const n in b)this.base[n]=b[n].position.toArray()}}

@@ -1,6 +1,6 @@
 # Sportsman's World
 
-A first-person 3D hunting and fishing game for phones and desktop. Three places: the Maine woods, the South Texas brush country and an African savanna. Real rifles and factory loads, simulated bullet flight, anatomy-level terminal performance, 21 animals, and 27 freshwater fish with real tackle, drag and catch limits.
+A first-person 3D hunting and fishing game for phones and desktop. Four places: the Maine woods, the South Texas brush country, an African savanna and the Alaska Range. Real rifles and factory loads, simulated bullet flight, anatomy-level terminal performance, 29 animals, and 36 freshwater fish with real tackle, drag and catch limits.
 
 It is plain HTML, CSS and JavaScript modules with Three.js. There is no build step.
 

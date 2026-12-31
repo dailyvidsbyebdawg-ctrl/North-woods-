@@ -1,13 +1,14 @@
 // Magazine limits for hunting, by place and animal, as the real rules have them.
 // Maine, Title 12 section 11214: a semi-auto used for hunting may hold no more than 5 in the magazine. .22 rimfire is exempt, and so is anything worked by hand.
 // Texas: no limit on what a legal gun holds for game animals or upland birds. Migratory birds anywhere in the US: a shotgun holds 3 in all, plugged.
+// Alaska: no magazine limit we know of, but big game may not be taken with a rimfire rifle (5 AAC 92.085). over() answers -1 for that
 // South Africa sets no magazine limit for rifles.
 import {SPECIES} from './species.js';
-const PLACE={maine:'Maine',texas:'Texas',savanna:'Africa'};
+const PLACE={maine:'Maine',texas:'Texas',savanna:'Africa',alaska:'Alaska'},BIG=/^(akmoose|caribou|dall|grizzly|wolf|bison)$/,RIM=/^22LR$/;
 // Returns the most rounds the magazine may hold for this animal here, or 0 for no limit. Give a bird mig:1 and the three-shell rule applies to it
 export function magMax(map,sp,r){let m=0;if(map==='maine'&&r.act==='semi'&&r.c!=='22LR')m=5;if(r.c==='12'&&SPECIES[sp]?.mig&&map!=='savanna')m=2;return m}
-export const over=(map,sp,r)=>{const m=magMax(map,sp,r);return m&&r.cap>m?m:0};
+export const over=(map,sp,r)=>{if(map==='alaska'&&BIG.test(sp)&&RIM.test(r.c))return-1;const m=magMax(map,sp,r);return m&&r.cap>m?m:0};
 export const fine=fee=>Math.max(150,Math.round(fee*.6/10)*10);
 // One line for the workbench and the hunt screen
-export function legal(map,r){const bad=Object.keys(SPECIES).filter(s=>(SPECIES[s].map===map||SPECIES[s].also===map)&&over(map,s,r));if(!bad.length)return'';const all=Object.keys(SPECIES).filter(s=>SPECIES[s].map===map||SPECIES[s].also===map);const m=magMax(map,bad[0],r);return bad.length===all.length?`${PLACE[map]} allows ${m} rounds in a semi-auto for hunting. This one holds ${r.cap}, so every animal costs a fine and the pay.`:`This gun holds ${r.cap}. ${bad.map(s=>SPECIES[s].n).join(', ')}: ${m} in the magazine at most here, or you pay a fine.`}
-export const where=r=>{const no=Object.keys(PLACE).filter(m=>legal(m,r)),ok=Object.keys(PLACE).filter(m=>!legal(m,r)).map(m=>PLACE[m]);return no.length?`Fine for hunting in ${ok.join(' and ')}. In ${no.map(m=>PLACE[m]).join(' and ')} it is over the limit and tagging an animal brings a fine.`:'No limit on it anywhere you hunt.'};
+export function legal(map,r){const bad=Object.keys(SPECIES).filter(s=>(SPECIES[s].map===map||SPECIES[s].also===map)&&over(map,s,r));if(!bad.length)return'';if(over(map,bad[0],r)<0)return'Alaska big game takes a centerfire rifle. A .22 is fine for fox and ptarmigan, but moose, caribou, sheep, bear, wolf or bison with it costs a fine and the pay.';const all=Object.keys(SPECIES).filter(s=>SPECIES[s].map===map||SPECIES[s].also===map);const m=magMax(map,bad[0],r);return bad.length===all.length?`${PLACE[map]} allows ${m} rounds in a semi-auto for hunting. This one holds ${r.cap}, so every animal costs a fine and the pay.`:`This gun holds ${r.cap}. ${bad.map(s=>SPECIES[s].n).join(', ')}: ${m} in the magazine at most here, or you pay a fine.`}
+export const where=r=>{const no=Object.keys(PLACE).filter(m=>legal(m,r)),ok=Object.keys(PLACE).filter(m=>!legal(m,r)).map(m=>PLACE[m]);return no.length?`Fine for hunting in ${ok.join(' and ')}. In ${no.map(m=>PLACE[m]).join(' and ')} it breaks a rule for some animals there, and tagging one brings a fine.`:'No limit on it anywhere you hunt.'};

@@ -13,6 +13,15 @@ const small = (file, population, biome, shoulder, length, width, overall, mature
   bone: "Head",
 });
 export const profiles = {
+  akmoose: {"file": "AlaskaMoose", "population": "akmoose", "biome": "Alaska", "shoulder": 2.02, "length": 3.1583, "width": 0.866, "overall": 2.0216, "mature": 8, "endAge": 18, "adult": 3, "bone": "Head", "rack": "scaled", "crown": "beam"},
+  caribou: {"file": "Caribou", "population": "caribou", "biome": "Alaska", "shoulder": 1.28, "length": 2.4468, "width": 0.5459, "overall": 1.3516, "mature": 6, "endAge": 15, "adult": 3, "bone": "Head", "rack": "scaled", "crown": "beam"},
+  dall: {"file": "DallSheep", "population": "dall", "biome": "Alaska", "shoulder": 0.95, "length": 1.4136, "width": 0.3688, "overall": 1.0266, "mature": 9, "endAge": 16, "adult": 3, "bone": "Head", "rack": "scaled", "crown": "horn"},
+  grizzly: {"file": "AlaskaGrizzly", "population": "grizzly", "biome": "Alaska", "shoulder": 1.29, "length": 2.0157, "width": 0.6545, "overall": 1.3062, "mature": 12, "endAge": 27, "adult": 3, "bone": "Head"},
+  wolf: {"file": "GrayWolf", "population": "wolf", "biome": "Alaska", "shoulder": 0.83, "length": 1.4017, "width": 0.2723, "overall": 0.9346, "mature": 5, "endAge": 12, "adult": 3, "bone": "Head"},
+  arcticfox: {"file": "ArcticFox", "population": "arcticfox", "biome": "Alaska", "shoulder": 0.31, "length": 0.5449, "width": 0.1243, "overall": 0.3398, "mature": 3, "endAge": 8, "adult": 2, "bone": "Head"},
+  ptarmigan: {"file": "WillowPtarmigan", "population": "ptarmigan", "biome": "Alaska", "shoulder": 0.222, "length": 0.4368, "width": 0.1491, "overall": 0.3028, "mature": 2, "endAge": 6, "adult": 1, "bone": "Head"},
+  bison: {"file": "PlainsBison", "population": "bison", "biome": "Alaska", "shoulder": 1.82, "length": 2.7678, "width": 0.8525, "overall": 1.8415, "mature": 8, "endAge": 22, "adult": 3, "bone": "Head", "rack": "scaled", "crown": "horn"},
+
   rhino: { ...small("WhiteRhino", "rhino", "Savanna", 1.8, 3.674, 1.072, 1.8, 16, 44), rack: "scaled", adult: 7, crown: "horn" },
   coyote: small("EasternCoyote", "coyote", "Maine", 0.64, 1.196, 0.207, 0.7453, 4, 13),
   hog: { ...small("FeralHog", "hog", "Texas", 0.88, 1.556, 0.41, 0.8909, 6, 15), rack: "scaled", adult: 2, crown: "tusk" },
@@ -134,6 +143,15 @@ export function random(seed, stream) {
 // Tier frequencies and live-weight curves are gameplay choices. See README.
 export const odds = [0.08, 0.15, 0.22, 0.21, 0.15, 0.1, 0.06, 0.024, 0.005, 0.001];
 export const populations = {
+  akmoose: {"reference": 1350, "bounds": [820, 1730], "centers": [873.0, 992.25, 1111.5, 1230.75, 1350.0, 1419.16, 1488.32, 1557.48, 1626.64, 1695.8], "coats": {"chocolate": 54, "espresso": 24, "grizzled": 16, "dark": 6}},
+  caribou: {"reference": 365, "bounds": [205, 575], "centers": [221.0, 257.0, 293.0, 329.0, 365.0, 403.22, 441.44, 479.66, 517.88, 556.1], "coats": {"autumn": 54, "tawny": 24, "smoke": 16, "dark": 6}},
+  dall: {"reference": 189, "bounds": [125, 250], "centers": [131.4, 145.8, 160.2, 174.6, 189.0, 200.102, 211.204, 222.306, 233.408, 244.51], "coats": {"pearl": 54, "sand": 24, "silver": 16, "stone": 6}},
+  grizzly: {"reference": 560, "bounds": [280, 1030], "centers": [308.0, 371.0, 434.0, 497.0, 560.0, 645.54, 731.08, 816.62, 902.16, 987.7], "coats": {"chocolate": 46, "grizzled": 38, "dark": 16}},
+  wolf: {"reference": 104, "bounds": [64, 163], "centers": [68.0, 77.0, 86.0, 95.0, 104.0, 114.738, 125.476, 136.214, 146.952, 157.69], "coats": {"agouti": 54, "silver": 24, "dark": 16, "tawny": 6}},
+  arcticfox: {"reference": 9, "bounds": [5, 18], "centers": [5.4, 6.3, 7.2, 8.1, 9.0, 10.638, 12.276, 13.914, 15.552, 17.19], "coats": {"pearl": 54, "silver": 24, "stone": 16, "smoky": 6}},
+  ptarmigan: {"reference": 1.37, "bounds": [0.84, 1.88], "centers": [0.893, 1.0123, 1.1315, 1.2508, 1.37, 1.4628, 1.5556, 1.6485, 1.7413, 1.8341], "coats": {"bronze": 54, "umber": 24, "sepia": 16, "stone": 6}},
+  bison: {"reference": 1650, "bounds": [1010, 2290], "centers": [1074.0, 1218.0, 1362.0, 1506.0, 1650.0, 1766.48, 1882.96, 1999.44, 2115.92, 2232.4], "coats": {"chocolate": 54, "espresso": 24, "copper": 16, "dark": 6}},
+
   rhino: {"reference": 4900, "bounds": [3400, 7100], "centers": [3580.0, 3910.0, 4240.0, 4570.0, 4900.0, 5296.0, 5692.0, 6088.0, 6484.0, 6880.0], "coats": {"slate": 54, "granite": 24, "ochre": 16, "wet": 6}},
   coyote: {"reference": 38, "bounds": [23, 57], "centers": [24.8, 28.1, 31.4, 34.7, 38.0, 41.42, 44.84, 48.26, 51.68, 55.1], "coats": {"agouti": 54, "gray": 24, "tawny": 16, "dark": 6}},
   hog: {"reference": 205, "bounds": [90, 410], "centers": [103.8, 129.1, 154.4, 179.7, 205.0, 241.9, 278.8, 315.7, 352.6, 389.5], "coats": {"chocolate": 54, "coal": 24, "copper": 16, "grizzled": 6}},

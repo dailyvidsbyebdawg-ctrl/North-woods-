@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {clamp,lerp,smooth,TAU,noise2} from '../core/util.js';
 import {E,setE} from '../core/env.js';
-import {WL,SAV,TEX} from './terrain.js';
+import {WL,AK,SAV,TEX} from './terrain.js';
 const K=[[5.4,'dawn',2,.20,0,[1,.6,.4]],[6.7,'sunrise',3,.42,1.1,[1,.50,.26]],[8.3,'morning',19,.80,8.5,[1,.84,.64]],[10,'mid_morning',34,1,12,[1,.93,.83]],[12,'noon',42,1.05,13,[1,.95,.88]],[14,'afternoon',35,1,12,[1,.93,.83]],[15.8,'late_afternoon',18,.80,8.8,[1,.80,.56]],[17.1,'sunset',5,.42,2.6,[1,.50,.24]],[18,'dusk_1',2,.16,0,[.8,.6,.6]],[19,'dusk_1',1,.07,0,[.7,.6,.7]]];
 export const WEATHER={clear:{n:'Clear',sun:1,sky:1,fog:.00042,mist:.012,cloud:0,wind:1},partly:{n:'Broken cloud',sun:.92,sky:1.05,fog:.0005,mist:.008,cloud:1,wind:1.35},overcast:{n:'Overcast',sun:.10,sky:.80,fog:.0011,mist:.006,cloud:2,wind:1.15},fog:{n:'Ground fog',sun:.22,sky:.85,fog:.0045,mist:.045,cloud:3,wind:.35},rain:{n:'Light rain',sun:.04,sky:.58,fog:.0024,mist:.012,cloud:2,wind:1.5,wet:1}};
 export class Sky{
@@ -23,13 +23,13 @@ export class Sky{
  update(dt,cam,zoom,focus){const t=clamp(this.time,5.4,19),W=WEATHER[this.weather];let i=0;while(i<K.length-2&&K[i+1][0]<=t)i++;const A=K[i],B=K[i+1],f=clamp((t-A[0])/(B[0]-A[0]));
   const na=this.name(A,W.cloud),nb=this.name(B,W.cloud),ta=this.load(na),tb=this.load(nb);if(!ta.t||!tb.t){if(!this.u.a.value)return}else{this.u.a.value=ta.t;this.u.b.value=tb.t;this.u.m.value=smooth(.1,.9,f)}
   const ma=this.meta[na],mb=this.meta[nb],lum=m=>m.avg[0]*.21+m.avg[1]*.72+m.avg[2]*.07;const La=A[3]*W.sky,Lb=B[3]*W.sky;const ga=La/lum(ma),gb=Lb/lum(mb),m=this.u.m.value;this.u.ga.value=ga*ma.max;this.u.gb.value=gb*mb.max;
-  const el=(SAV?Math.min(66,lerp(A[2],B[2],f)*(TEX?1.12:1.55)):lerp(A[2],B[2],f))*Math.PI/180,az=lerp(-1.25,1.35,(t-5.4)/13.6)+Math.PI/2;this.dir.set(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az));
+  const el=(SAV?Math.min(66,lerp(A[2],B[2],f)*(TEX?1.12:1.55)):lerp(A[2],B[2],f)*(AK?.80:1))*Math.PI/180,az=lerp(-1.25,1.35,(t-5.4)/13.6)+Math.PI/2;this.dir.set(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az));
   this.u.ya.value=ma.az/360-az/TAU;this.u.yb.value=mb.az/360-az/TAU;
   const I=lerp(A[4],B[4],f)*W.sun,sc=A[5].map((v,j)=>lerp(v,B[5][j],f)),cl=W.cloud===1?.55+.45*smooth(.3,.6,noise2(performance.now()/26000,3)):1;this.sunI=I*cl;this.sun.color.setRGB(...sc);this.sun.intensity=I*cl;
   const mixc=(k)=>[0,1,2].map(j=>lerp(ma[k][j]*ga,mb[k][j]*gb,m));const av=mixc('avg'),hz=mixc('hz');
   const g=av.map((v,j)=>v*.17*[1.15,.95,.7][j]+I*cl*sc[j]*.035*Math.max(.1,Math.sin(el))*[1.2,.9,.6][j]);this.hemi.color.setRGB(...av);this.hemi.groundColor.setRGB(...g);this.hemi.intensity=Math.PI*.86;
-  const fc=hz.map((v,j)=>lerp(v,av[j],.45)*.62);if(TEX){fc[0]*=1.02;fc[2]*=.96}else if(SAV){fc[0]*=1.06;fc[1]*=.98;fc[2]*=.90}const early=TEX?.6*(1-smooth(6,8.4,t)):SAV?.35*(1-smooth(6,8,t)):1-smooth(6.2,10.2,t)+.45*smooth(16.4,18,t);const mist=W.mist*(W.cloud===3?1:early)*.55;
-  setE(0,this.dir.x,this.dir.y,this.dir.z,(E[3]+dt)%4000);setE(1,sc[0]*I*cl*.055,sc[1]*I*cl*.055,sc[2]*I*cl*.055,14);setE(2,...fc,W.fog*(TEX?1.1:SAV?1.35:1));setE(3,mist,WL+4,.085,W.wet||0);setE(4,cam.x,cam.y,cam.z);setE(7,sc[0]*I*cl/Math.PI,sc[1]*I*cl/Math.PI,sc[2]*I*cl/Math.PI,0);setE(8,...av,0);E[39]=zoom;
+  const fc=hz.map((v,j)=>lerp(v,av[j],.45)*.62);if(AK){fc[0]*=.94;fc[2]*=1.05}else if(TEX){fc[0]*=1.02;fc[2]*=.96}else if(SAV){fc[0]*=1.06;fc[1]*=.98;fc[2]*=.90}const early=TEX?.6*(1-smooth(6,8.4,t)):SAV?.35*(1-smooth(6,8,t)):1-smooth(6.2,10.2,t)+.45*smooth(16.4,18,t);const mist=W.mist*(W.cloud===3?1:early)*.55;
+  setE(0,this.dir.x,this.dir.y,this.dir.z,(E[3]+dt)%4000);setE(1,sc[0]*I*cl*.055,sc[1]*I*cl*.055,sc[2]*I*cl*.055,14);setE(2,...fc,W.fog*(AK?(W.cloud<2?.34:.8):TEX?1.1:SAV?1.35:1));setE(3,mist,WL+4,.085,W.wet||0);setE(4,cam.x,cam.y,cam.z);setE(7,sc[0]*I*cl/Math.PI,sc[1]*I*cl/Math.PI,sc[2]*I*cl/Math.PI,0);setE(8,...av,0);E[39]=zoom;
   // auto exposure: eyes adapt, but dusk still feels like dusk
   const bright=lerp(La,Lb,f)*1.0+I*cl*Math.max(.12,Math.sin(el))*.16;this.exposure=.78/Math.pow(bright+.03,.72);
   // Shadow box: how wide, and where. The width goes in steps so a sweep of the scope does not change it every frame

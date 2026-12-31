@@ -10,7 +10,12 @@ import { coatMaterial } from "./coat.mjs";
 export * from "./traits.mjs";
 export { makeAntlers };
 // resting length of each crown in metres
-const HORN = { rhino: 0.56, axis: 0.76, pronghorn: 0.33, hog: 0.085 };
+const HORN = {
+  akmoose: 0.92,
+  caribou: 0.86,
+  dall: 0.91,
+  bison: 0.41,
+ rhino: 0.56, axis: 0.76, pronghorn: 0.33, hog: 0.085 };
 const testMaterial = (m, rx) => (Array.isArray(m) ? m.some((x) => rx.test(x.name)) : rx.test(m.name));
 function freeScene(scene) {
   const resources = new Set();
