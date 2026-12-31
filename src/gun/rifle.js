@@ -3,12 +3,13 @@ import * as THREE from 'three';
 import {gltf,BASE} from '../core/assets.js';
 import {gunMaterial,markDecal,loadGunTex} from './gunmat.js';
 import {byId,OPTICS,CART} from '../sim/data.js';
+import {dress} from './parts.js';
 const cache=new Map;const load=n=>{if(!cache.has(n))cache.set(n,Promise.all([gltf(`guns/${n}.glb`),fetch(BASE+`guns/${n}.json`).then(r=>r.json())]).then(([g,m])=>({g:g.scene,m})));return cache.get(n)};
 const MARK={m94:[-.150,-.0445,-.012,-.030],m1895:[-.170,-.044,-.02,-.030],ar556:[-.205,-.043,-.118,-.026],blk:[-.205,-.043,-.118,-.026],grendel:[-.205,-.043,-.118,-.026],r870:[-.150,-.0445,-.012,-.030]};
 export async function buildRifle(r,opticId,env){await loadGunTex();const {g,m}=await load(r.id),root=new THREE.Group(),parts={};root.userData={meta:m,parts,rifle:r};const cart=CART[r.c].n;
  const dec=r.id==='mosin'?null:markDecal([cart.replace('Winchester','WIN').replace('Remington','REM').replace('Long Rifle','LONG RIFLE').replace('12 gauge','12 GA 3 IN.').toUpperCase()],MARK[r.id]||[.030,-.0048,.150,.0052]);
  if(r.id==='mosin')mosin(g,root,parts,env);else g.children.slice().forEach(o=>{const c=o.clone(true);c.traverse(q=>{if(q.isMesh){q.material=gunMaterial(q.material.name,env,dec);q.castShadow=false;q.frustumCulled=false}});parts[c.name]=c;c.userData.p=c.position.clone();root.add(c)});
- const P=m.pts,O=byId(OPTICS,opticId);root.userData.optic=O;
+ dress(root,parts,r,env);const P=root.userData.meta.pts,O=byId(OPTICS,opticId);root.userData.optic=O;
  if(O&&O.ret!=='iron'){if(parts.sight&&r.act!=='lever'&&r.id!=='cz550'&&r.id!=='guide'&&r.id!=='r870')parts.sight.visible=false;
   const sc=await load(O.id),grp=new THREE.Group(),low=P.scope,t=sc.m.tube;sc.g.children.forEach(o=>{const c=o.clone(true);c.traverse(q=>{if(q.isMesh){q.material=gunMaterial(q.material.name,env);q.frustumCulled=false}});grp.add(c)});const R=await load(t<.014?'ring1':t<.016?'ring30':'ring34');
   // Measure the steel under each ring, then sit the scope as low as the bell allows and cut a base to fill exactly what is left

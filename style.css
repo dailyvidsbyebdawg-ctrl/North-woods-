@@ -74,3 +74,5 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background
 @media(orientation:landscape) and (max-height:480px){#show figcaption{left:auto;right:calc(var(--sr) + 28px);bottom:calc(var(--sb) + 24px);max-width:min(44vw,17em);text-align:right}#title.load .in{max-width:46vw}}
 @media(prefers-reduced-motion:reduce){#show img{animation:none}}
 @media(orientation:portrait){#show img{object-position:36% 50%}}
+.mod{color:#d9c08c;font-size:14.5px}.spec dd s{color:var(--dm);opacity:.75;font-weight:400;margin-right:4px}.spec dd.gd{color:#a9d6a0}.spec dd.bd{color:#ff9d86}
+#bench{position:relative}.delta{position:absolute;left:10px;right:10px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;pointer-events:none;font-size:14.5px}.delta span{color:var(--tx,#efe6d2);font-weight:600}.delta i{font-style:normal;font-weight:400;color:var(--dm);margin-right:5px}.delta .gd{color:#a9d6a0}.delta .bd{color:#ff9d86}

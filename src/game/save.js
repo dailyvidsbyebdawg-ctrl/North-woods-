@@ -3,6 +3,7 @@ import {describe} from '../wildlife/traits.mjs';
 import {SPECIES,ofMap} from '../sim/species.js';
 import {fromLog,reach} from './level.js';
 import {LOADS,RIFLES,OPTICS,byId,CART} from '../sim/data.js';
+import {build} from '../sim/build.js';
 const KEY='north-woods-hunt-1';
 export const PACE={action:{n:'Action',d:'Plenty of game, calmer animals, steadier hands.',herd:170,sense:.45,flee:60,find:16,calls:26,charge:.25,maul:.5,sway:.55,clock:5},balanced:{n:'Balanced',d:'Wind, noise and patience matter. Something is usually within a short walk.',herd:124,sense:.75,flee:95,find:34,calls:48,charge:.4,maul:.7,sway:1,clock:4},real:{n:'True to life',d:'Few animals, sharp senses, real wobble, no aiming help.',herd:62,sense:1.15,flee:150,find:110,calls:130,charge:.4,maul:.85,sway:1.35,clock:2.5}};
 export const TAGS=Object.fromEntries(Object.entries(SPECIES).map(([k,s])=>[k,s.tag])),NAMES=Object.fromEntries(Object.entries(SPECIES).map(([k,s])=>[k,s.n]));
@@ -22,4 +23,4 @@ const JOBS=[()=>({t:'Tom turkey',d:'Take a turkey with a clean head or neck hit.
 const fits=j=>!j.sp||SPECIES[j.sp].map===S.map&&reach(j.sp);
 export function ensureJobs(){S.jobs=S.jobs.filter(j=>{const f=JOBS.map(f=>f()).find(q=>q.t===j.t);return f&&fits(f)});while(S.jobs.length<3){const j=JOBS[Math.random()*JOBS.length|0]();if(!fits(j))continue;if(!S.jobs.some(q=>q.t===j.t))S.jobs.push({t:j.t})}return S.jobs.map(j=>({...JOBS.map(f=>f()).find(q=>q.t===j.t)}))}
 export function doneJobs(h){const a=ensureJobs(),o=[];a.forEach(j=>{const k=j.k;if(j.sp&&j.sp!==h.sp)return;if(k.zone&&!k.zone.test(h.zone))return;if(k.pts&&h.pts<k.pts)return;if(k.max&&h.yd>k.max)return;if(k.min&&h.yd<k.min)return;if(k.late&&S.time<k.late)return;if(k.one&&h.shots>1)return;if(k.meat!==undefined&&h.meat>k.meat)return;if(k.lb&&h.lb<k.lb)return;if(k.act&&h.act!==k.act)return;if(k.iron&&h.optic!=='iron')return;if(k.drts&&h.run>6)return;o.push(j)});S.jobs=S.jobs.filter(j=>!o.some(q=>q.t===j.t));ensureJobs();return o}
-export const rifle=()=>byId(RIFLES,S.cur),kit=()=>S.rifles[S.cur],loadNow=()=>byId(LOADS,kit().load),optic=()=>byId(OPTICS,kit().optic);
+export const rifle=()=>build(byId(RIFLES,S.cur),S.rifles[S.cur]?.pt),kit=()=>S.rifles[S.cur],loadNow=()=>byId(LOADS,kit().load),optic=()=>byId(OPTICS,kit().optic);

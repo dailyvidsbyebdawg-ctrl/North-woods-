@@ -8,7 +8,7 @@ const cd=(t,m)=>{m=Math.min(4.98,m)*100;const i=m|0;return t[i]+(t[i+1]-t[i])*(m
 // Air from temperature (C), pressure (hPa at site), humidity 0..1
 export function air({t=8,p=1005,h=.6}={}){const K=t+273.15,pv=h*6.1078*Math.pow(10,7.5*t/(t+237.3));return{rho:(p-pv)*100/(287.058*K)+pv*100/(461.495*K),c:331.3*Math.sqrt(K/273.15)*(1+.0016*h),t,p}}
 export const STD=air({t:15,p:1013.25,h:0});
-export function muzzleVel(load,rifle,tempC=8,rnd=0){const c=CART[load.c];return(load.mv+(rifle.bbl-c.barrel)*c.fpi+(tempC-21)*1.1+rnd*load.sd)*FPS}
+export function muzzleVel(load,rifle,tempC=8,rnd=0){const c=CART[load.c];return(load.mv+(rifle.bbl-(load.bb||c.barrel))*c.fpi+(tempC-21)*1.1+rnd*load.sd)*FPS}
 // Miller stability
 export function stability(load,rifle,v,a){if(!rifle.tw)return 1.5;const c=dia(load),L=load.len/c,t=rifle.tw/c;let s=30*load.gr/(t*t*Math.pow(c,3)*L*(1+L*L));s*=Math.cbrt(v/FPS/2800);return s*(STD.rho/a.rho)}
 export class Bullet{

@@ -16,6 +16,9 @@ export const BUILD={
  aframe:{n:'Bonded partition',vm:1650,vf:2250,e:1.95,keep:.95,dl:.004,ol:.04,brk:.12},
  subx:{n:'Subsonic expanding',vm:850,vf:1040,e:1.75,keep:.95,dl:.012,ol:.06,brk:.1},
  match:{n:'Match open-tip',vm:1700,vf:2300,e:2.25,keep:.36,dl:.045,ol:.035,brk:1.7,erratic:1},
+ tmk:{n:'Tipped match',vm:1550,vf:2200,e:2.2,keep:.32,dl:.018,ol:.028,brk:1.8},
+ varm:{n:'Tipped varmint, breaks up',vm:1750,vf:2350,e:2.2,keep:.16,dl:.004,ol:.018,brk:2.6,burst:.068},
+ jhp:{n:'Light hollow point',vm:1400,vf:2050,e:2.05,keep:.46,dl:.002,ol:.025,brk:1.5,burst:.075},
  fmj:{n:'Full metal jacket',vm:9999,vf:9999,e:1,keep:1,dl:.13,ol:.12,brk:.2,yaw:1},
  hard:{n:'Hard cast flat nose',vm:9999,vf:9999,e:1.06,keep:.97,dl:0,ol:.05,brk:.05,mep:.74},
  lrn:{n:'Plated lead round nose',vm:9999,vf:9999,e:1.02,keep:.99,dl:0,ol:.05,brk:.05,mep:1.3,sph:1},
@@ -64,15 +67,15 @@ export function shoot(body,o,d,load,v0,opt={}){
   if(will&&open>0&&neck===null)neck=depth;
   if(B.yaw){const y=smooth(B.dl*.8,B.dl+B.ol,depth*(T.bone?2:1)+blast);yaw=Math.max(yaw,y);if(yaw>.5&&v0/FPS>2650&&load.gr<70&&!tumble){tumble=true;frags.push({depth,n:14});m*=.62;events.push({depth,k:'frag',t:'Jacket broke at the cannelure while tumbling'})}}
   soft+=ds*wet;
-  const lose=shed*m0*(ds*wet/.11)*smooth(1500,2700,v/FPS)*(open>.15?1:0);if(lose>0&&m>m0*(1-shed)*.98){m-=lose;blast=Math.min(1,blast+lose/m0*2.2)}
-  if(T.bone&&will&&B.brk>.2){m-=m0*.0022*B.brk*(ds/.002)*smooth(1200,2600,v/FPS)*(T.bone===2?1.4:1)}m=Math.max(m,m0*.18);
+  const lose=shed*m0*(ds*wet/(B.burst?B.burst*Math.cbrt(m0/3.6e-3):.11))*smooth(B.burst?1200:1500,B.burst?2300:2700,v/FPS)*(open>.15?1:0);if(lose>0&&m>m0*(1-shed)*.98){m-=lose;blast=Math.min(1,blast+lose/m0*2.2)}
+  if(T.bone&&will&&B.brk>.2){m-=m0*.0022*B.brk*(ds/.002)*smooth(1200,2600,v/FPS)*(T.bone===2?1.4:1)}m=Math.max(m,m0*(B.burst?.13:.18));
   dmax=B.yaw?d0*(1+yaw*(1-Math.abs(((depth-B.dl-B.ol)%.36)/.18-.6))*Math.min(2.3,load.len*IN/d0*.55)):d0*(1+(emax-1)*open)*Math.pow(clamp(m/(m0*.62),.45,1),.33);
   const face=B.yaw?dmax*(.36+.64*yaw):open>.05?d0*(B.mep||.34)+(dmax-d0*(B.mep||.34))*Math.min(1,open*1.25):d0*(B.mep||.34),A=Math.PI*face*face/4,Cd=.425;
   const F=A*(B.sph?1+Math.pow(.0052/d0,2.1)*.20:1)*(.5*T.rho*Cd*v*v+T.s*(B.sph?1:1)*(tn==='hide'&&left<hideT&&depth>.05?1.15:1));let dE=F*ds,K=.5*m*v*v;
   if(dE>=K){dE=K;v=0}else v=Math.sqrt(2*(K-dE)/m);
   // cavities
   const Ep=dE/ds*(1+blast*.55),tc=Math.min(.24,Math.sqrt(Ep/(Math.PI*(TIS[tn].bone?TIS.muscle.el:T.el)))),vk=tn==='liver'||tn==='brain'||tn==='heart'||tn==='lung'?smooth(190,560,v):smooth(420,820,v);
-  const fr=blast*smooth(400,800,v)*(tn==='lung'?.030:.018);let pc=dmax*.5*(T.bone?1.15:.92)+tc*(T.bone?TIS.muscle.tear:T.tear)*vk+fr+(lastBone!==null&&depth-lastBone<.09?.010*sizeK*(1-(depth-lastBone)/.09)*smooth(300,700,v):0);if(tn==='hide')pc=Math.min(pc,.5*dmax+.012);
+  const fr=blast*smooth(400,800,v)*(tn==='lung'?.030:.018)*(B.burst?1.35:1);let pc=dmax*.5*(T.bone?1.15:.92)+tc*(T.bone?TIS.muscle.tear:T.tear)*vk+fr+(lastBone!==null&&depth-lastBone<.09?.010*sizeK*(1-(depth-lastBone)/.09)*smooth(300,700,v):0);if(tn==='hide')pc=Math.min(pc,.5*dmax+.012);
   if(!T.bone&&tn!=='hide'){maxTC=Math.max(maxTC,tc);maxPC=Math.max(maxPC,pc)}Epeak=Math.max(Epeak,Ep);
   if(part){const q=rec(part,Math.PI*pc*pc*ds,ds,pc,dE);q.direct=1;if(part!==inPart)events.push({depth,k:T.bone?'bone':'organ',t:part.n,v:v/FPS})}else rec({n:ft?'Fat':sk?'Hide':'Muscle',t:tn},Math.PI*pc*pc*ds,ds,pc,dE);inPart=part;
   // nerves and vessels beside the track

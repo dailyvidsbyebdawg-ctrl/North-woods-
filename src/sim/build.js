@@ -1,0 +1,49 @@
+// What is bolted to a rifle: barrels, muzzle devices, bipods, triggers, stocks and slings, and what each one really changes.
+import {CART,RIFLES,byId} from './data.js';
+import {GR,JFT,FPS} from './ballistics.js';
+const sporter=r=>r.act==='bolt'&&r.id!=='mosin',scoped=r=>sporter(r)&&r.id!=='cz457'&&r.id!=='cz550'&&r.id!=='guide',ar=r=>r.act==='semi',f1=v=>+v.toFixed(2);
+const inch=v=>(Math.round(v*10)/10)+' in.';
+// n name, d what it does, lv level, p price, fit which rifles take it, m how it changes the numbers. Lengths in inches, weights in lb
+export const SLOTS={barrel:'Barrel',muzzle:'Muzzle',trigger:'Trigger',stock:'Stock',bipod:'Bipod',sling:'Sling'};
+export const PARTS={
+ barrel:[
+  {id:'short',n:r=>`Short barrel, ${inch(r.bbl-4)}`,d:'Quicker in the brush, a little slower at the muzzle.',lv:2,p:190,fit:r=>scoped(r),m:o=>{o.bbl-=4;o.lb-=.35}},
+  {id:'long',n:r=>`${r.act==='lever'?'Rifle-length barrel':'Long barrel'}, ${inch(r.bbl+(r.act==='lever'||ar(r)?4:3))}`,d:'More speed from every load. Longer to swing.',lv:3,p:240,fit:r=>scoped(r)||ar(r)||r.act==='lever',m:(o,r)=>{o.bbl+=r.act==='lever'||ar(r)?4:3;o.lb+=.35}},
+  {id:'heavy',n:r=>`Heavy barrel, ${inch(r.bbl)}`,d:'Thick and stiff. Tighter groups and it hangs steady, but you carry it all day.',lv:4,p:360,fit:r=>scoped(r)||ar(r),m:o=>{o.lb+=1.5;o.moa*=.74}},
+  {id:'carbon',n:r=>`Carbon-wrapped barrel, ${inch(r.bbl)}`,d:'Heavy-barrel accuracy at close to factory weight.',lv:8,p:820,fit:r=>scoped(r)||ar(r),m:o=>{o.lb+=.15;o.moa*=.76}},
+  {id:'slug',n:()=>'Rifled slug barrel, 20 in.',d:'Rifling that spins a slug and doubles its useful range. Throws shot patterns wide open.',lv:3,p:260,fit:r=>r.id==='r870',m:o=>{o.bbl=20;o.lb-=.2;o.rifled=1}}],
+ muzzle:[
+  {id:'bare',n:()=>'Thread protector',d:'Takes the brake off. Quieter for you and the game, but it kicks.',lv:1,p:0,fit:r=>!!r.brake,m:o=>{o.brake=0;o.lb-=.1}},
+  {id:'brake',n:r=>r.id==='mosin'?'Clamp-on muzzle brake':'Muzzle brake',d:'Cuts recoil by nearly half. Loud, and game hears it farther.',lv:3,p:165,fit:r=>!r.brake&&(sporter(r)&&r.id!=='cz457'||ar(r)||r.id==='mosin'||r.id==='m1895'),m:o=>{o.brake=1;o.lb+=.15}},
+  {id:'can',n:r=>r.c==='22LR'?'Rimfire suppressor':'Suppressor',d:'Takes the edge off the blast and some of the kick. Game has a hard time telling where you are, and subsonic loads are barely heard.',lv:r=>r.c==='22LR'?2:6,p:r=>r.c==='22LR'?390:890,fit:r=>sporter(r)||ar(r)||r.id==='m1895',m:(o,r)=>{o.brake=0;o.can=1;o.lb+=r.c==='22LR'?.28:.95}},
+  {id:'mod',n:()=>'Modified choke',d:'A wider pattern for birds and hares inside 30 yards.',lv:1,p:35,fit:r=>r.id==='r870',m:o=>{o.choke=1.32}},
+  {id:'xfull',n:()=>'Turkey choke, extra full',d:'Packs the pattern tight for heads at 45 yards. Easy to miss with up close.',lv:2,p:55,fit:r=>r.id==='r870',m:o=>{o.choke=.74}}],
+ trigger:[
+  {id:'tuned',n:r=>`Tuned trigger, ${r.id==='mosin'?3:2.5} lb`,d:'Clean and lighter. Pulls the shot off line much less.',lv:2,p:120,fit:r=>r.trig>=3.5&&r.act!=='pump',m:(o,r)=>{o.trig=r.id==='mosin'?3:2.5}},
+  {id:'match',n:()=>'Match trigger, 1.5 lb',d:'Breaks like glass. For careful shooting from a rest.',lv:6,p:250,fit:r=>sporter(r)||ar(r),m:o=>{o.trig=1.5}}],
+ stock:[
+  {id:'syn',n:()=>'Synthetic stock',d:'Light, tough and dull. Shaves half a pound.',lv:2,p:140,fit:r=>/^(m70|r700|cz550|cz457|r870|guide)$/.test(r.id),m:(o,r)=>{o.lb-=r.id==='cz457'?.35:.55}},
+  {id:'lam',n:()=>'Laminated stock, bedded',d:'Layered hardwood glued solid. Heavier, steadier and shoots a little tighter.',lv:4,p:260,fit:r=>sporter(r)&&r.id!=='guide',m:o=>{o.lb+=.6;o.moa*=.9;o.kick*=.97}},
+  {id:'carb',n:()=>'Carbon fiber stock',d:'Stiff as steel and almost weightless. Kicks harder for it.',lv:9,p:940,fit:r=>scoped(r)||r.id==='guide',m:(o,r)=>{o.lb-=/walnut|lam/.test(r.wood||'')?.95:.75;o.moa*=.88}},
+  {id:'prec',n:r=>ar(r)?'Adjustable precision stock':'Precision stock',d:'Raised cheekpiece and a flat, wide fore-end. Your eye lands in the scope every time.',lv:7,p:520,fit:r=>scoped(r)||ar(r),m:o=>{o.lb+=1.05;o.moa*=.85;o.steady*=.88;o.kick*=.92}}],
+ bipod:[
+  {id:'fold',n:()=>'Folding bipod, 9 in.',d:'Lie down and it takes the weight. More than halves the wobble when prone.',lv:3,p:110,fit:r=>sporter(r)||ar(r),m:o=>{o.lb+=.85;o.rest=.42}},
+  {id:'light',n:()=>'Carbon bipod, 9 in.',d:'Same job, half the weight, and it plants more firmly.',lv:7,p:340,fit:r=>sporter(r)||ar(r),m:o=>{o.lb+=.45;o.rest=.34}}],
+ sling:[
+  {id:'leather',n:()=>'Leather shooting sling',d:'Wrap an arm in it to steady a standing or kneeling shot. Easier on a run.',lv:1,p:38,fit:()=>true,m:o=>{o.lb+=.3;o.loop=.82;o.carry=.8}},
+  {id:'pad',n:()=>'Padded nylon sling',d:'Spreads the weight. You tire far more slowly at a run.',lv:1,p:52,fit:()=>true,m:o=>{o.lb+=.25;o.loop=.92;o.carry=.58}}]};
+export const partOf=(slot,id)=>PARTS[slot].find(p=>p.id===id);
+export const val=(v,r)=>typeof v==='function'?v(r):v;
+export const partsFor=(slot,r)=>PARTS[slot].filter(p=>p.fit(r));
+export const stockName=(slot,r)=>({barrel:`Factory barrel, ${inch(r.bbl)}`,muzzle:r.id==='r870'?'Full choke':r.brake?'Factory brake':ar(r)?'Flash hider':'Plain crown',trigger:`Factory trigger, ${r.trig} lb`,stock:'Factory stock',bipod:'None',sling:'None'})[slot];
+const made=new Map;
+// The rifle as it stands with its parts on. Same shape as an entry in RIFLES, so everything that reads a rifle works with it
+export function build(r,pt){const L=Object.entries(pt||{}).filter(([s,id])=>id&&PARTS[s]?.some(p=>p.id===id&&p.fit(r)));const key=r.id+L.map(q=>q.join('.')).sort().join('-');let o=made.get(key);if(o)return o;o={...r,key,pt:Object.fromEntries(L),base:r,kick:1,steady:1,rest:0,loop:1,carry:1,choke:1};for(const s in SLOTS)if(o.pt[s])partOf(s,o.pt[s]).m(o,r);o.lb=f1(o.lb);o.moa=f1(o.moa);o.bbl=f1(o.bbl);if(o.rifled)o.tw=35;made.set(key,o);return o}
+export const speed=(l,r)=>(l.mv+(r.bbl-(l.bb||CART[l.c].barrel))*CART[l.c].fpi);
+// Free recoil in ft-lb. lb = rifle and scope. A brake turns the powder gas sideways, a suppressor slows it down
+export function recoil(l,r,lb){const m=l.gr*(l.pel?l.pel.n:1)*GR,ch=m*(l.mv>2500?.36:l.c==='22LR'||l.mv<1060?.06:.20),p=m*speed(l,r)*FPS+ch*1400*(r.brake?.12:r.can?.55:1);return p*p/(2*lb*.4536)*JFT*(r.brake?.84:1)*(r.kick||1)}
+// How much farther or nearer the shot seems to game, as a multiple of the real distance. Above 1 is quieter
+export const hush=(l,r)=>{const sub=l.mv<1125&&!l.pel;let k=sub?3:l.c==='22LR'?2.2:1;if(r.can)k*=sub?2.4:l.c==='22LR'?1.7:2.4;if(r.brake)k*=.8;return k};
+// Pattern spread and slug accuracy depend on what the shotgun is wearing
+export function shellFor(l,r){if(l.c!=='12')return l;if(l.pel){const k=(r.choke||1)*(r.rifled?2.1:1);return k===1?l:{...l,pel:{...l.pel,s:l.pel.s*k}}}return r.rifled?{...l,moa:.6}:r.choke<1?{...l,moa:l.moa*1.3}:l}
+export const plain=id=>byId(RIFLES,id);
