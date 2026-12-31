@@ -35,15 +35,16 @@ export const TIS={
 const PRI={cord:9,brain:9,heart:7,aorta:8,artery:8,vein:7,kidney:6,skull:5,spine:6,legbone:6,scapula:6,rib:6,bone:6,liver:4,airway:5,lung:3,gut:3};
 // Ray against a triangle soup. Calls hit(t, entering) for each crossing.
 export function castTris(P,I,i0,ic,o,d,hit,tmax){const ox=o.x,oy=o.y,oz=o.z,dx=d.x,dy=d.y,dz=d.z;for(let i=i0;i<i0+ic;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ax=P[a],ay=P[a+1],az=P[a+2],e1x=P[b]-ax,e1y=P[b+1]-ay,e1z=P[b+2]-az,e2x=P[c]-ax,e2y=P[c+1]-ay,e2z=P[c+2]-az;const px=dy*e2z-dz*e2y,py=dz*e2x-dx*e2z,pz=dx*e2y-dy*e2x,det=e1x*px+e1y*py+e1z*pz;if(det>-1e-14&&det<1e-14)continue;const inv=1/det,tx=ox-ax,ty=oy-ay,tz=oz-az,u=(tx*px+ty*py+tz*pz)*inv;if(u<0||u>1)continue;const qx=ty*e1z-tz*e1y,qy=tz*e1x-tx*e1z,qz=tx*e1y-ty*e1x,v=(dx*qx+dy*qy+dz*qz)*inv;if(v<0||u+v>1)continue;const t=(e2x*qx+e2y*qy+e2z*qz)*inv;if(t>-1e-6&&t<tmax)hit(t,det>0,i,u,v)}}
-// Collapse raw crossings to in/out spans; tolerant of odd counts at seams
-const spans=h=>{h.sort((a,b)=>a.t-b.t);const o=[];let depth=0,s=0;for(const x of h){if(x.e){if(depth++===0)s=x.t}else if(depth>0){if(--depth===0)o.push([s,x.t])}else if(!o.length)o.push([0,x.t])}if(depth>0&&h.length)o.push([s,s+.02]);return o};
+// Collapse raw crossings to in/out spans. Where a seam hides one side, the span runs to the crossing that was seen
+// inside: the ray starts within the body, so begin at the number of walls still to leave (a leg nested in the chest counts twice)
+const spans=(h,inside)=>{h.sort((a,b)=>a.t-b.t);const o=[];let depth=inside?Math.max(0,h.reduce((n,x)=>n+(x.e?-1:1),0)):0,s=0;for(const x of h){if(x.e){if(depth++===0)s=x.t}else if(depth>0){if(--depth===0)o.push([s,x.t])}else if(!o.length)o.push([0,x.t]);else o.at(-1)[1]=x.t}if(depth>0&&h.length)o.push([s,Math.max(s+.02,h.at(-1).t)]);return o};
 // body = {hide:{P,I}, an:{P,I,parts}, lb, species, scale} in world space (metres). Returns null on a clean miss.
 export function shoot(body,o,d,load,v0,opt={}){
  const rnd=opt.rnd||Math.random,C=CART[load.c],B=BUILD[load.k],d0=calib(load)*IN,m0=load.gr*GR,vm=(load.vm||B.vm)*FPS,vfull=Math.max((load.vm||B.vm)+550,B.vf-(load.vm?(B.vm-load.vm):0))*FPS;
  const D={x:d.x,y:d.y,z:d.z},P={x:o.x,y:o.y,z:o.z},sizeK=Math.cbrt(body.lb/195);const {hide,an}=body;let cur=null;
- const cast=()=>{const hh=[];castTris(hide.P,hide.I,0,hide.I.length,P,D,(t,e,i,u,v)=>hh.push({t,e,i,u,v}),14);const H=spans(hh.slice()),parts=[];for(const p of an.parts){const h=[];castTris(an.P,an.I,p.i0,p.ic,P,D,(t,e)=>h.push({t,e}),14);if(h.length)parts.push({p,s:spans(h)})}return{H,parts,raw:hh}};
+ const cast=inside=>{const hh=[];castTris(hide.P,hide.I,0,hide.I.length,P,D,(t,e,i,u,v)=>hh.push({t,e,i,u,v}),14);const H=spans(hh.slice(),inside),parts=[];for(const p of an.parts){const h=[];castTris(an.P,an.I,p.i0,p.ic,P,D,(t,e)=>h.push({t,e}),14);if(h.length)parts.push({p,s:spans(h,inside)})}return{H,parts,raw:hh}};
  cur=cast();if(!cur.H.length)return null;
- const first=cur.raw.sort((a,b)=>a.t-b.t).find(x=>x.e)||cur.raw[0];const t0=first.t;P.x+=D.x*t0;P.y+=D.y*t0;P.z+=D.z*t0;const entry={x:P.x,y:P.y,z:P.z,tri:first.i,u:first.u,v:first.v};cur=cast();
+ const first=cur.raw.sort((a,b)=>a.t-b.t).find(x=>x.e)||cur.raw[0];const t0=first.t;P.x+=D.x*t0;P.y+=D.y*t0;P.z+=D.z*t0;const entry={x:P.x,y:P.y,z:P.z,tri:first.i,u:first.u,v:first.v};cur=cast(true);
  let v=v0,m=m0,dia=d0*(B.mep||.34),dmax=d0,open=0,depth=0,soft=0,yaw=0,inPart=null,exit=null,stopAt=null,off=0,tumble=false;const E0=.5*m*v*v,vi=v;
  const path=[],org=new Map,bones=[],events=[],frags=[];let Ethor=0,Epeak=0,maxTC=0,maxPC=0,neck=null;
  const vf=v0/FPS,ek=Math.pow(clamp((v0-vm)/(vfull-vm)),.55),will=v0>vm,erratic=B.erratic?(.55+.9*rnd()):1,emax=1+(B.e-1)*ek*(B.erratic?.6+.5*rnd():1),shed=will?(1-B.keep)*clamp(.25+.75*smooth(1900,3000,vf))*Math.min(1.15,ek+.15):0;
@@ -86,10 +87,7 @@ export function shoot(body,o,d,load,v0,opt={}){
   if(v<=(left<hideT*2?62:18)){stopAt={x:P.x,y:P.y,z:P.z,skin:left<hideT*2.5};break}
   // deflection
   const wob=(T.bone?.016*Math.sqrt(T.bone):.0009)*(open<.3&&!B.mep?1.3:1)*(d0*.0117/m0*1.0)*(420/Math.max(120,v))*(1+yaw*2);const g=()=>(rnd()+rnd()+rnd()-1.5)*wob;D.x+=g();D.y+=g();D.z+=g();const n=Math.hypot(D.x,D.y,D.z);D.x/=n;D.y/=n;D.z/=n;
-  if((T.bone&&off-lastRe>.012)||off-lastRe>.05){cur=cast();off=0;lastRe=0;if(!cur.H.length||cur.H[0][0]>.004){if(!cur.H.length){exit={x:P.x,y:P.y,z:P.z};break}}else{const b=1e-3;off=b}
-   // stay inside: when recast begins inside the body the first crossing is an exit
-   if(cur.H.length&&cur.H[0][0]>1e-3){const r=cur.raw.slice().sort((a,b)=>a.t-b.t);if(r.length&&!r[0].e)cur.H.unshift([0,r[0].t])}
-   for(const q of cur.parts){const h=[];castTris(an.P,an.I,q.p.i0,q.p.ic,P,D,(t,e)=>h.push({t,e}),14);h.sort((a,b)=>a.t-b.t);if(h.length&&!h[0].e)q.s=[[0,h[0].t],...q.s.filter(s=>s[0]>h[0].t)]}
+  if((T.bone&&off-lastRe>.012)||off-lastRe>.05){cur=cast(true);off=0;lastRe=0;if(!cur.H.length||cur.H[0][0]>.004){if(!cur.H.length){exit={x:P.x,y:P.y,z:P.z};break}}else{const b=1e-3;off=b}
    off=0}
  }
  const Eout=exit?.5*m*v*v:0;

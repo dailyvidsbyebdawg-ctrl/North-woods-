@@ -13,6 +13,15 @@ const small = (file, population, biome, shoulder, length, width, overall, mature
   bone: "Head",
 });
 export const profiles = {
+  rhino: { ...small("WhiteRhino", "rhino", "Savanna", 1.8, 3.674, 1.072, 1.8, 16, 44), rack: "scaled", adult: 7, crown: "horn" },
+  coyote: small("EasternCoyote", "coyote", "Maine", 0.64, 1.196, 0.207, 0.7453, 4, 13),
+  hog: { ...small("FeralHog", "hog", "Texas", 0.88, 1.556, 0.41, 0.8909, 6, 15), rack: "scaled", adult: 2, crown: "tusk" },
+  axis: { ...small("AxisStag", "axis", "Texas", 0.945, 1.547, 0.347, 1.5203, 6, 15), rack: "scaled", adult: 2, crown: "beam" },
+  pronghorn: { ...small("Pronghorn", "pronghorn", "Texas", 0.91, 1.308, 0.298, 1.2347, 5, 13), rack: "scaled", adult: 2, crown: "prong" },
+  javelina: small("CollaredPeccary", "javelina", "Texas", 0.545, 0.872, 0.207, 0.5571, 5, 13),
+  bobcat: small("Bobcat", "bobcat", "Texas", 0.54, 1.072, 0.207, 0.6402, 4, 13),
+  jackrabbit: small("BlacktailJackrabbit", "jackrabbit", "Texas", 0.24, 0.52, 0.14, 0.4042, 2, 6),
+  bobwhite: small("NorthernBobwhite", "bobwhite", "Texas", 0.154, 0.204, 0.07, 0.1569, 2, 5),
   snowshoe: small("SnowshoeHare", "snowshoe", "Maine", 0.218, 0.495, 0.148, 0.345, 2, 6),
   fox: small("RedFox", "fox", "Maine", 0.412, 0.826, 0.15, 0.535, 3, 8),
   turkey: small("WildTurkey", "turkey", "Maine", 0.631, 1.11, 0.39, 0.745, 3, 8),
@@ -125,6 +134,15 @@ export function random(seed, stream) {
 // Tier frequencies and live-weight curves are gameplay choices. See README.
 export const odds = [0.08, 0.15, 0.22, 0.21, 0.15, 0.1, 0.06, 0.024, 0.005, 0.001];
 export const populations = {
+  rhino: {"reference": 4900, "bounds": [3400, 7100], "centers": [3580.0, 3910.0, 4240.0, 4570.0, 4900.0, 5296.0, 5692.0, 6088.0, 6484.0, 6880.0], "coats": {"slate": 54, "granite": 24, "ochre": 16, "wet": 6}},
+  coyote: {"reference": 38, "bounds": [23, 57], "centers": [24.8, 28.1, 31.4, 34.7, 38.0, 41.42, 44.84, 48.26, 51.68, 55.1], "coats": {"agouti": 54, "gray": 24, "tawny": 16, "dark": 6}},
+  hog: {"reference": 205, "bounds": [90, 410], "centers": [103.8, 129.1, 154.4, 179.7, 205.0, 241.9, 278.8, 315.7, 352.6, 389.5], "coats": {"chocolate": 54, "coal": 24, "copper": 16, "grizzled": 6}},
+  axis: {"reference": 173, "bounds": [115, 245], "centers": [121.96, 134.72, 147.48, 160.24, 173.0, 185.96, 198.92, 211.88, 224.84, 237.8], "coats": {"chestnut": 54, "tawny": 24, "smoke": 16, "russet": 6}},
+  pronghorn: {"reference": 122, "bounds": [87, 162], "centers": [91.2, 98.9, 106.6, 114.3, 122.0, 129.2, 136.4, 143.6, 150.8, 158.0], "coats": {"fawn": 54, "sand": 24, "smoke": 16, "tawny": 6}},
+  javelina: {"reference": 48, "bounds": [32, 68], "centers": [33.92, 37.44, 40.96, 44.48, 48.0, 51.6, 55.2, 58.8, 62.4, 66.0], "coats": {"agouti": 54, "coal": 24, "umber": 16, "ash": 6}},
+  bobcat: {"reference": 24, "bounds": [14, 39], "centers": [15.2, 17.4, 19.6, 21.8, 24.0, 26.7, 29.4, 32.1, 34.8, 37.5], "coats": {"agouti": 54, "sand": 24, "gray": 16, "russet": 6}},
+  jackrabbit: {"reference": 5.7, "bounds": [3.5, 8.2], "centers": [3.764, 4.248, 4.732, 5.216, 5.7, 6.15, 6.6, 7.05, 7.5, 7.95], "coats": {"agouti": 54, "honey": 24, "stone": 16, "bark": 6}},
+  bobwhite: {"reference": 0.36, "bounds": [0.28, 0.47], "centers": [0.29, 0.307, 0.325, 0.342, 0.36, 0.38, 0.4, 0.419, 0.439, 0.459], "coats": {"bronze": 54, "umber": 24, "sepia": 16, "smoky": 6}},
   snowshoe: {
     reference: 3.4,
     centers: [2.72, 2.91, 3.09, 3.27, 3.44, 3.59, 3.77, 3.95, 4.14, 4.32],

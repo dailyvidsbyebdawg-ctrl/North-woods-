@@ -9,6 +9,8 @@ import { makeAntlers, shadeBone } from "./antlers.mjs";
 import { coatMaterial } from "./coat.mjs";
 export * from "./traits.mjs";
 export { makeAntlers };
+// resting length of each crown in metres
+const HORN = { rhino: 0.56, axis: 0.76, pronghorn: 0.33, hog: 0.085 };
 const testMaterial = (m, rx) => (Array.isArray(m) ? m.some((x) => rx.test(x.name)) : rx.test(m.name));
 function freeScene(scene) {
   const resources = new Set();
@@ -169,6 +171,24 @@ class Animal {
     }
     const mode = this.traits.record.rack.mode;
     for (const obj of this.original) obj.visible = mode === "stock";
+    if (profiles[this.record.species].rack === "scaled") {
+      // Horns, tusks and beams are part of the model. Their bones stretch to the animal's own trait values, so they match at every detail level
+      const r = this.traits.rack, sp = this.record.species;
+      this.spreadM = null;
+      this.hornM = 0;
+      this.body.traverse((o) => {
+        if (!o.isBone || !o.name.startsWith("Crown")) return;
+        const first = /L$|Front$/.test(o.name), wear = r ? (first ? r.left : r.right) : 1;
+        const extent = mode === "none" ? 0 : r ? r.growth * wear * (0.54 + 0.49 * r.length) : 1;
+        const girth = r ? 0.67 + 0.35 * r.thickness : 1;
+        const h = Math.max(0.0001, extent * (1 + (first ? 1 : -1) * (r?.asymmetry ?? 0) * 0.4));
+        const spread = sp === "rhino" ? 1 : (r?.spread ?? 1);
+        o.scale.set(h ** 0.74 * girth, h, h ** 0.56 * girth * spread);
+        o.rotation.z = ((r?.curve ?? 1) - 1) * 0.22;
+        this.hornM = Math.max(this.hornM, h * (HORN[sp] || 0) * this.traits.scale[1]);
+      });
+      return;
+    }
     const geometry = makeAntlers(this.traits, this.lod);
     this.spreadM = geometry?.userData.spreadM ?? (mode === "stock" ? null : 0);
     if (!geometry) return;

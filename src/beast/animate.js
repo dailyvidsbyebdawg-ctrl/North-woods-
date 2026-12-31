@@ -14,6 +14,13 @@ G.fox={walk:{off:[.25,.75,0,.5],duty:.60,len:.55,lift:.045,bob:.005,pitch:.010},
 {const hop=(len,duty,bob,pitch,flex,lift)=>({off:[.50,.56,0,.03],duty,len,lift,bob,pitch,flex,hop:1});G.snowshoe={walk:hop(.34,.50,.012,.11,.12,.03),trot:hop(.85,.34,.040,.17,.20,.05),run:hop(1.9,.24,.085,.20,.28,.07),v:[.75,3.2]};G.scrub={...G.snowshoe,run:hop(2.2,.24,.095,.20,.28,.08)}}
 // k size of small offsets, amp longest reach of a step, lie height of the chest when bedded, low body centre, die = how slowly it falls, ear = how far ears fold
 const Z={deer:{k:1,amp:.36,lie:.205,yc:.07,hm:1,die:1,ear:1},moose:{k:1.9,amp:.62,lie:.40,yc:.14,hm:1.6,die:1.25,ear:1},bear:{k:1.05,amp:.36,lie:.205,yc:.07,hm:1,die:1,ear:1},kudu:{k:1.47,amp:.46,lie:.31,yc:.10,die:1.15,ear:1},duiker:{k:.56,amp:.20,lie:.115,yc:.04,die:.8,ear:1},buffalo:{k:1.45,amp:.50,lie:.40,yc:.13,die:1.25,ear:1},elephant:{k:2.7,amp:.66,lie:.95,yc:.25,die:1.7,ear:0},fox:{k:.42,amp:.17,lie:.095,yc:.03,die:.7,ear:4},snowshoe:{k:.22,amp:.085,lie:.085,yc:.014,die:.55,ear:9},scrub:{k:.26,amp:.085,lie:.105,yc:.018,die:.55,ear:9}};
+// Wildlife expansion: timings borrowed from the nearest relative, resized to each animal's own legs
+{const g=(n,t,h,v,o)=>{G[n]=grow(t,h,v,o)},z=(n,t,h,k,o={})=>{const a=Z[t];Z[n]={...a,hm:0,k,amp:a.amp*h,lie:a.lie*h,yc:a.yc*h,...o}};
+ g('rhino','buffalo',1.16,[2.0,5.4],{run:{len:4.6,bob:.13,lift:.30,pitch:.07,flex:.10,off:[.50,.62,.02,.14],duty:.32}});z('rhino','buffalo',1.16,1.9,{lie:.50,die:1.45,dip:.05});
+ g('coyote','fox',1.38,[1.15,3.7],{run:{flex:.20,pitch:.17}});z('coyote','fox',1.38,.63,{ear:3,dip:.08});g('hog','bear',.80,[1.4,3.6],{trot:{len:1.15,lift:.10,bob:.022,off:[.5,0,0,.5],duty:.44,pitch:.012},run:{len:2.5,bob:.075,pitch:.12,flex:.24,off:[.50,.62,.02,.12],duty:.28,lift:.15}});z('hog','bear',.86,.87,{lie:.20,dip:.10});
+ g('axis','deer',1.0,[1.7,4.6],{run:{flex:.13,pitch:.17}});z('axis','deer',1.0,1,{dip:.10});g('pronghorn','deer',.93,[1.7,4.8],{run:{len:5.0,bob:.13,pitch:.12,flex:.13,off:[.52,.62,.02,.10],duty:.21,lift:.24}});z('pronghorn','deer',.93,.93,{dip:.10});
+ g('javelina','bear',.47,[.95,2.6],{trot:{len:.72,lift:.055,bob:.012,off:[.5,0,0,.5],duty:.44,pitch:.012},run:{len:1.55,bob:.05,pitch:.14,flex:.26,off:[.50,.62,.02,.12],duty:.27,lift:.09}});z('javelina','bear',.52,.54,{lie:.13,die:.8,dip:.10});
+ g('bobcat','fox',1.15,[1.05,3.3]);z('bobcat','fox',1.15,.54,{ear:3});g('jackrabbit','scrub',1.06,[.75,3.2],{run:{flex:.17}});z('jackrabbit','scrub',1.0,.27,{dip:.10})}
 const LEG=[['Front','L',0],['Front','R',1],['Rear','L',2],['Rear','R',3]],B2={x:0,y:0};
 export class Rig{
  constructor(species,scale){this.sp=species;this.g=G[species];this.Z=Z[species];this.sc=scale;this.ph=Math.random();this.mix=0;this.s={neck:0,head:0,yaw:0,tail:0,lie:0,crouch:0,flex:0};this.limp=[0,0,0,0];this.t=Math.random()*99;this.dead=0;this.fallT=0;this.fall=null;this.ear=[0,0];this.gy=[0,0,0,0];this.shake=0;this.sg=[0,0,0,0];this.pend=[0,1,2,3].map(()=>[0,0,0,0]);this.im={p:0,pv:0,r:0,rv:0,f:0,fv:0,d:0,dv:0};this.w={hunch:0,swoon:0,drag:0,plow:0,low:0,tilt:0};this.act=null;this.seed0=Math.random()}
@@ -33,7 +40,7 @@ export class Rig{
   // trunk
   const run=clamp(this.mix-1),stag=want.stagger||0;const limpS=Math.max(...this.limp);
   const bob=mv*(q('bob')*(this.mix<1.4&&!hop?Math.cos(ph*2+.6):Math.sin(ph+.9)))-mv*.018*k-stag*.05*k*(1+.5*Math.sin(t*5))-(lf+lr)*mv*.045*k-m.d*k-W.low*.06*k-W.swoon*(.05+.025*Math.sin(t*2.6))*k-buck*.16*k+kickA*.05*k;
-  const pitch=mv*q('pitch')*(this.mix<1.4&&!hop?Math.sin(ph*2):Math.sin(ph+2.5))+(want.pitch||0)+stag*.03*Math.sin(t*4.1)+mv*(lf-lr)*.055+m.p+kickA*.20+buck*.10+W.swoon*.04*Math.sin(t*1.9)+(W.plow*.58-W.drag*.60),flex=mv*q('flex')*Math.sin(ph+.55)*(hop?1:run)+m.f+W.hunch*.42+humpA*.62;
+  const pitch=mv*q('pitch')*(this.mix<1.4&&!hop?Math.sin(ph*2):Math.sin(ph+2.5))+(want.pitch||0)+stag*.03*Math.sin(t*4.1)+mv*(lf-lr)*.055+m.p+kickA*.20+buck*.10+W.swoon*.04*Math.sin(t*1.9)+(W.plow*.58-W.drag*.60)+(this.Z.dip||0)*clamp(S.neck-.3,0,1)*(1-mv)*(1-lie),flex=mv*q('flex')*Math.sin(ph+.55)*(hop?1:run)+m.f+W.hunch*.42+humpA*.62;
   const breath=Math.sin(t*(want.effort?5.5:1.6))*.006*Math.min(1.6,k)*(1+2*(want.effort||0));const drop=lie*(P.FrontUpperL[1]-this.Z.lie)*.98;
   const px=.16*k,py=P.Pelvis[1],cp=Math.cos(pitch),sp=Math.sin(pitch);let x=px+(P.Pelvis[0]-px)*cp,y=py+(P.Pelvis[0]-px)*sp+bob*k-drop+breath*.3+(W.hunch*.05+humpA*.08)*k-(W.drag+W.plow)*.30*P.Pelvis[1];const roll=clamp(m.r+lsd*mv*.05+stag*.045*Math.sin(t*2.3)+W.swoon*.07*Math.sin(t*1.7),-.22,.22);const dg=this.dg||0;
   b.Pelvis.position.set(x,y,0);let a=pitch-flex*.5;this.rot('Pelvis',a,-S.turn*.10,roll);const hip={x,y,a};
@@ -81,7 +88,7 @@ export class Rig{
 }
 
 // Ground birds: two-jointed legs, a neck that leads the stride, pecking, and wings that open for flight.
-const BZ={turkey:{k:1,len:.62,v:2.2,lift:.09,yc:.02,die:.6,flap:4.6,span:1.75},guinea:{k:.48,len:.32,v:1.5,lift:.045,yc:.01,die:.5,flap:8.5,span:1.7}};
+const BZ={turkey:{k:1,len:.62,v:2.2,lift:.09,yc:.02,die:.6,flap:4.6,span:1.75},guinea:{k:.48,len:.32,v:1.5,lift:.045,yc:.01,die:.5,flap:8.5,span:1.7},bobwhite:{k:.22,len:.15,v:.84,lift:.019,yc:.005,die:.45,flap:13,span:1.65}};
 export class BirdRig{
  constructor(species,scale){this.sp=species;this.Z=BZ[species];this.sc=scale;this.ph=Math.random();this.s={neck:0,head:0,yaw:0,lie:0,fly:0};this.limp=[0,0,0,0];this.t=Math.random()*99;this.dead=0;this.fall=null;this.shake=0;this.bird=1}
  bind(root){const b=this.b={};root.traverse(o=>{if(o.isBone){b[o.name.replace(/[.]/g,'')]=o;o.rotation.order='YZX'}});b.WingL.rotation.order=b.WingR.rotation.order='XYZ';if(!this.P){const P=this.P={},w=o=>{let x=0,y=0,z=0;while(o&&o.isBone){x+=o.position.x;y+=o.position.y;z+=o.position.z;o=o.parent}return[x,y,z]};for(const n in b)P[n]=w(b[n]);const hx=(P.FootL[0]+P.FootR[0])/2;this.L=['L','R'].map((s,i)=>{const T=P['Thigh'+s],S=P['Shank'+s],F=P['Foot'+s];return{s,i,T,S,F,lu:Math.hypot(S[0]-T[0],S[1]-T[1]),ll:Math.hypot(F[0]-S[0],F[1]-S[1]),au:Math.atan2(S[1]-T[1],S[0]-T[0]),al:Math.atan2(F[1]-S[1],F[0]-S[0]),home:hx+(T[0]-(P.ThighL[0]+P.ThighR[0])/2)}});this.hipx=(P.ThighL[0]+P.ThighR[0])/2;this.yc=(P.Chest[1]+P.Pelvis[1])/2-this.Z.yc;this.base={};for(const n in b)this.base[n]=b[n].position.toArray()}}

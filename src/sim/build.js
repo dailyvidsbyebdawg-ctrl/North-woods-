@@ -1,10 +1,12 @@
 // What is bolted to a rifle: barrels, muzzle devices, bipods, triggers, stocks and slings, and what each one really changes.
 import {CART,RIFLES,byId} from './data.js';
 import {GR,JFT,FPS} from './ballistics.js';
+// a magazine of n rounds: capacity, and the weight of the bigger box and what is in it
+const RW={'22LR':.0075,'223':.027,'300BLK':.035,'65G':.038,'308':.053,'65CM':.052,'12':.11},holds=(n,box=.12)=>(o,r)=>{o.lb+=(n-r.cap)*(RW[r.c]||.05)+(n>r.cap?box:0);o.cap=n};
 const sporter=r=>r.act==='bolt'&&r.id!=='mosin',scoped=r=>sporter(r)&&r.id!=='cz457'&&r.id!=='cz550'&&r.id!=='guide',ar=r=>r.act==='semi',f1=v=>+v.toFixed(2);
 const inch=v=>(Math.round(v*10)/10)+' in.';
 // n name, d what it does, lv level, p price, fit which rifles take it, m how it changes the numbers. Lengths in inches, weights in lb
-export const SLOTS={barrel:'Barrel',muzzle:'Muzzle',trigger:'Trigger',stock:'Stock',bipod:'Bipod',sling:'Sling'};
+export const SLOTS={barrel:'Barrel',muzzle:'Muzzle',trigger:'Trigger',stock:'Stock',bipod:'Bipod',mag:'Magazine',sling:'Sling'};
 export const PARTS={
  barrel:[
   {id:'short',n:r=>`Short barrel, ${inch(r.bbl-4)}`,d:'Quicker in the brush, a little slower at the muzzle.',lv:2,p:190,fit:r=>scoped(r),m:o=>{o.bbl-=4;o.lb-=.35}},
@@ -29,13 +31,21 @@ export const PARTS={
  bipod:[
   {id:'fold',n:()=>'Folding bipod, 9 in.',d:'Lie down and it takes the weight. More than halves the wobble when prone.',lv:3,p:110,fit:r=>sporter(r)||ar(r),m:o=>{o.lb+=.85;o.rest=.42}},
   {id:'light',n:()=>'Carbon bipod, 9 in.',d:'Same job, half the weight, and it plants more firmly.',lv:7,p:340,fit:r=>sporter(r)||ar(r),m:o=>{o.lb+=.45;o.rest=.34}}],
+ mag:[
+  {id:'m5',n:()=>'5-round magazine',d:'The longer factory box. Two more than the flush one.',lv:1,p:75,fit:r=>r.id==='tikka',m:holds(5,.05)},
+  {id:'m10',n:r=>ar(r)||r.id==='cz457'?'10-round magazine':'10-round magazine and bottom metal',d:r=>ar(r)?'Short enough to shoot prone.':r.id==='cz457'?'The factory polymer ten.':'New bottom metal that takes AICS-pattern boxes.',lv:r=>r.id==='cz457'?1:2,p:r=>r.id==='cz457'?35:ar(r)?18:165,fit:r=>ar(r)||/^(cz457|american|tikka)$/.test(r.id),m:holds(10)},
+  {id:'m20',n:()=>'20-round magazine',d:'Straight, and still clears the ground from a bipod.',lv:2,p:22,fit:r=>/^(ar556|blk)$/.test(r.id),m:holds(20,.2)},
+  {id:'m25',n:()=>'25-round magazine',d:r=>r.id==='cz457'?'A whole afternoon of rabbits.':'A steel box with a steep curve for the fat Grendel case.',lv:r=>r.id==='cz457'?2:3,p:r=>r.id==='cz457'?42:34,fit:r=>/^(cz457|grendel)$/.test(r.id),m:holds(25,.2)},
+  {id:'m30',n:()=>'30-round magazine',d:'For a sounder of hogs. Long, and heavy when full.',lv:3,p:28,fit:r=>/^(ar556|blk)$/.test(r.id),m:holds(30,.25)},
+  {id:'plug',n:()=>'Magazine plug, 2 shells',d:'A dowel in the tube. Three shots in all, the rule for ducks, doves and geese.',lv:1,p:6,fit:r=>r.id==='r870',m:o=>{o.cap=2;o.lb+=.02}},
+  {id:'ext',n:()=>'Tube extension, 7 shells',d:'Three more in the tube, out near the muzzle.',lv:3,p:70,fit:r=>r.id==='r870',m:holds(7,.25)}],
  sling:[
   {id:'leather',n:()=>'Leather shooting sling',d:'Wrap an arm in it to steady a standing or kneeling shot. Easier on a run.',lv:1,p:38,fit:()=>true,m:o=>{o.lb+=.3;o.loop=.82;o.carry=.8}},
   {id:'pad',n:()=>'Padded nylon sling',d:'Spreads the weight. You tire far more slowly at a run.',lv:1,p:52,fit:()=>true,m:o=>{o.lb+=.25;o.loop=.92;o.carry=.58}}]};
 export const partOf=(slot,id)=>PARTS[slot].find(p=>p.id===id);
 export const val=(v,r)=>typeof v==='function'?v(r):v;
 export const partsFor=(slot,r)=>PARTS[slot].filter(p=>p.fit(r));
-export const stockName=(slot,r)=>({barrel:`Factory barrel, ${inch(r.bbl)}`,muzzle:r.id==='r870'?'Full choke':r.brake?'Factory brake':ar(r)?'Flash hider':'Plain crown',trigger:`Factory trigger, ${r.trig} lb`,stock:'Factory stock',bipod:'None',sling:'None'})[slot];
+export const stockName=(slot,r)=>({barrel:`Factory barrel, ${inch(r.bbl)}`,muzzle:r.id==='r870'?'Full choke':r.brake?'Factory brake':ar(r)?'Flash hider':'Plain crown',trigger:`Factory trigger, ${r.trig} lb`,stock:'Factory stock',bipod:'None',mag:r.id==='r870'?'Factory tube, 4 shells':/^(m94|m1895)$/.test(r.id)?`Tube, ${r.cap} rounds`:`Factory magazine, ${r.cap} rounds`,sling:'None'})[slot];
 const made=new Map;
 // The rifle as it stands with its parts on. Same shape as an entry in RIFLES, so everything that reads a rifle works with it
 export function build(r,pt){const L=Object.entries(pt||{}).filter(([s,id])=>id&&PARTS[s]?.some(p=>p.id===id&&p.fit(r)));const key=r.id+L.map(q=>q.join('.')).sort().join('-');let o=made.get(key);if(o)return o;o={...r,key,pt:Object.fromEntries(L),base:r,kick:1,steady:1,rest:0,loop:1,carry:1,choke:1};for(const s in SLOTS)if(o.pt[s])partOf(s,o.pt[s]).m(o,r);o.lb=f1(o.lb);o.moa=f1(o.moa);o.bbl=f1(o.bbl);if(o.rifled)o.tw=35;made.set(key,o);return o}
