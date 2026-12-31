@@ -12,7 +12,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i
 // The same soft noise read from a small table instead of worked out from scratch: one lookup in place of four hashes. .rg are two independent noises
 const NT=(()=>{const n=256,d=new Uint8Array(n*n*4);let s=9176;for(let i=0;i<d.length;i++){s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x9e3779b9|0;let t=Math.imul(s^s>>>12,0x297a2d39);d[i]=(t^t>>>15)>>>9&255}const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
 // Shared by every scenery shader: the noise table and the wide tree shadow (see farshadow.js). fsC = centre and reach, fsP = softness, strength
-export const FS={nzT:{value:NT},fsT:{value:null},fsM:{value:new THREE.Matrix4},fsC:{value:new THREE.Vector4(0,0,0,1)},fsP:{value:new THREE.Vector4}};
+export const FS={nzT:{value:NT},fsT:{value:null},fsM:{value:new THREE.Matrix4},fsC:{value:new THREE.Vector4(0,0,0,1)},fsP:{value:new THREE.Vector4},tmT:{value:null},tmC:{value:new THREE.Vector4}};
 export const TNOISE=NOISE+`
 uniform sampler2D nzT;
 vec2 vt2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(nzT,(i+f+.5)/256.,0.).rg;}
@@ -53,6 +53,10 @@ export const VPARS=`
 #define HAS_UE
 uniform vec4 uE[12];
 #endif
+#ifndef HAS_TM
+#define HAS_TM
+uniform sampler2D tmT; uniform vec4 tmC;
+#endif
 `;
 // Dappled canopy light outside the shadow map. f = canopy cover 0..1
 export const DAPPLE=TNOISE+`
@@ -89,3 +93,11 @@ float farSun(){return 1.;}
 #endif
 `+C.lights_pars_begin;C.lights_fragment_begin=C.lights_fragment_begin.replace(/directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap\[ i \][^;]*);/,'if(directLight.visible&&receiveShadow){float kN=nearEnd(); if(kN<1.)gSun=$1; if(kN>0.)gSun=mix(gSun,farSun(),kN);} directLight.color*=gSun;');
 export const shadeSun=(s,expr)=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>',C.lights_fragment_begin.replace(/directLight\.color\*=gSun;/,m=>m+`\n directLight.color*=${expr};`))};
+// Leaf shadows stir a little with the wind. The shadow picture itself stands still; the place it is read from moves
+C.shadowmap_pars_vertex=`#ifndef HAS_UE
+#define HAS_UE
+uniform vec4 uE[12];
+#endif
+`+C.shadowmap_pars_vertex;
+{const a=C.shadowmap_vertex,b=a.replace(/shadowWorldPosition = worldPosition \+ ([^;]*directionalLightShadows?\[ i \][^;]*);/,(m)=>m+`
+ { float ph=worldPosition.x*.21+worldPosition.z*.27,tt=uE[0].w; shadowWorldPosition.xz+=uE[5].xy*(sin(tt*.9+ph)+.5*sin(tt*2.1+ph*1.7))*.022*uE[5].z; }`);if(a===b)console.warn('shadow sway not applied');C.shadowmap_vertex=b}

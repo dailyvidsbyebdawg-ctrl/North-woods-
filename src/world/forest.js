@@ -66,7 +66,9 @@ const GROW=`
  if(aD.z<-1.5){ float Rk=floor(-aD.z),Ro=Rk*(Rk<40.?uE[11].x:uE[11].w),Ri=fract(-aD.z)*1000.*uE[11].x; vec2 ic=instanceMatrix[3].xz; float dc=distance(ic,uE[4].xz),g=1.-smoothstep(.74*Ro,Ro,dc); if(Ri>1.)g*=smoothstep(Ri*.70,Ri*.98,dc);
   transformed*=g;
   // brush leans away and down around the hunter, so running through it never puts leaves in the lens
-  vec3 iq=instanceMatrix[3].xyz; vec2 aw=ic-uE[4].xz; float ad=length(aw),pu=(1.-smoothstep(.30,1.60,ad))*(1.-smoothstep(2.,3.,uE[4].y-iq.y)); if(pu>0.){ mat3 im=mat3(instanceMatrix); float yy=max(transformed.y,0.); transformed+=transpose(im)*vec3(aw.x,0.,aw.y)/max(ad,.08)*pu*.85*yy/length(im[1]); transformed.y*=1.-.55*pu; } }`;
+  vec3 iq=instanceMatrix[3].xyz; vec2 aw=ic-uE[4].xz; float ad=length(aw),pu=(1.-smoothstep(.30,1.60,ad))*(1.-smoothstep(2.,3.,uE[4].y-iq.y)); if(pu>0.){ mat3 im=mat3(instanceMatrix); float yy=max(transformed.y,0.); transformed+=transpose(im)*vec3(aw.x,0.,aw.y)/max(ad,.08)*pu*.85*yy/length(im[1]); transformed.y*=1.-.55*pu; }
+  // grass an animal has run through lies down the way it went
+  if(tmC.w>.5&&(Rk<40.||Rk>70.||TALL)){ vec4 tm=textureLod(tmT,(iq.xz-tmC.xy)*tmC.z+.5,0.); if(tm.b>.03){ mat3 im=mat3(instanceMatrix); float yy=max(transformed.y,0.); transformed+=transpose(im)*vec3(tm.r*2.-1.,0.,tm.g*2.-1.)/dot(im[1],im[1])*tm.b*yy*length(im[1])*.95; transformed.y*=1.-.80*tm.b; } } }`.replace('TALL',SAV?'(Rk>51.&&Rk<53.)':'false');
 const LEAFPARS=VPARS+`attribute vec3 aD; varying vec3 vAD; varying float vDsT; varying vec3 vTint;`;
 const WIND=`
  { vec3 ip=vec3(0.); float sc=1.;
@@ -97,7 +99,7 @@ export function foliageMaterials(tex){
   return m};
  const depth=calm=>{
   const dep=new THREE.MeshDepthMaterial({map:tex.foliage,side:THREE.DoubleSide});patch(dep,'fold2'+calm,s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VPARS+'attribute vec3 aD; varying float vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=aD.z;'+GROW+(calm<1?WIND.replace('w=uE[5].z','w=uE[5].z*'+calm.toFixed(2)):WIND));
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vL;').replace('#include <alphatest_fragment>','if(vL<-.5&&diffuseColor.a<.42)discard; diffuseColor.a=1.;')});return dep};const dep=depth(1),depS=depth(.45);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vL;').replace('#include <alphatest_fragment>','if(vL<-.5&&diffuseColor.a<.42)discard; diffuseColor.a=1.;')});return dep};const dep=depth(1),depS=depth(0);
  return{leaf:mk(true,'near'),bark:mk(false,'near'),leafM:mk(true,'mid'),barkM:mk(false,'mid'),leafU:mk(true,'under'),barkU:mk(false,'under'),dep,depS}}
 // split bark (layer>=0) and foliage into two groups
 function groups(g){const d=g.attributes.aD.array,ix=g.index.array,a=[],b=[];for(let i=0;i<ix.length;i+=3)(d[ix[i]*3+2]>=0?a:b).push(ix[i],ix[i+1],ix[i+2]);g.setIndex([...a,...b]);g.clearGroups();g.addGroup(0,a.length,0);g.addGroup(a.length,b.length,1);g.userData.tris=[a.length/3,b.length/3];return g}

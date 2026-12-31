@@ -35,7 +35,7 @@ export class Sky{
   // Shadow box: how wide, and where. The width goes in steps so a sweep of the scope does not change it every frame
   let R=44;if(focus){const w=clamp(24+focus.d*.15,28,64),S=[28,35,44,54,64];R=this.R&&w<this.R*1.16&&w>this.R*.78&&S.includes(this.R)?this.R:S.reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a)}const Rw=this.R!==R;this.R=R;
   // Through a scope the box stays put until the crosshair has wandered a good part of its width, so breathing and sway never move it
-  let c={x:cam.x,y:cam.y-1.6,z:cam.z};if(focus){const h=this.hc;if(!h||Rw||Math.hypot(focus.x-h.x,focus.z-h.z)>R*.4||Math.abs(focus.y-h.y)>R*.3)this.hc={x:focus.x,y:focus.y,z:focus.z};c=this.hc}else this.hc=null;const sh=this.sun.shadow.camera;if(sh.right!==R){sh.left=-R;sh.right=R;sh.top=R;sh.bottom=-R;sh.updateProjectionMatrix()}
-  let sd=this.dir.clone();if(sd.y<.16){sd.y=.16;sd.normalize()}this.sd=sd;this.shade=this.sun.shadow.intensity=smooth(.15,1.1,this.sunI);let p=new THREE.Vector3(c.x,c.y,c.z);if(this.trees)[p,sd]=this.trees.place(p,sd,R,this.sun.shadow.mapSize.x);this.sun.position.copy(p).addScaledVector(sd,130);this.sun.target.position.copy(p);setE(6,p.x,p.y,p.z,R);
+  let c={x:cam.x,y:cam.y-1.6,z:cam.z};if(focus){const h=this.hc;if(!h||Rw||Math.hypot(focus.x-h.x,focus.z-h.z)>R*.4||Math.abs(focus.y-h.y)>R*.3)this.hc={x:focus.x,y:focus.y,z:focus.z};c=this.hc}else this.hc=null;const sh=this.sun.shadow.camera;const Rm=R+4;if(sh.right!==Rm){sh.left=-Rm;sh.right=Rm;sh.top=Rm;sh.bottom=-Rm;sh.updateProjectionMatrix()}
+  let sd=this.dir.clone();if(sd.y<.16){sd.y=.16;sd.normalize()}this.sd=sd;this.shade=this.sun.shadow.intensity=smooth(.15,1.1,this.sunI);let p=new THREE.Vector3(c.x,c.y,c.z);if(this.trees)[p,sd]=this.trees.place(p,sd,Rm,this.sun.shadow.mapSize.x);this.sun.position.copy(p).addScaledVector(sd,130);this.sun.target.position.copy(p);setE(6,c.x,c.y,c.z,R);
  }
 }
