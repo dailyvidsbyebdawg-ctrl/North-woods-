@@ -6,7 +6,7 @@ export const BASE=new URL('../../assets/',import.meta.url).href;
 export function imgLoader(l){l.register(p=>{p.textureLoader=new THREE.TextureLoader(p.options.manager);return{name:'IMG_TEXTURES'}});return l}
 const TL=new THREE.TextureLoader(),GL=imgLoader(new GLTFLoader());
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('Could not load '+u.split('/').pop()));i.src=u});
-export const gltf=n=>GL.loadAsync(BASE+n);
+export const gltf=n=>GL.loadAsync(BASE+n),gltfFrom=buf=>GL.parseAsync(buf,'');
 async function layers(urls,w,h,two){const im=await Promise.all(urls.map(u=>img(BASE+u))),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true}),N=w*h,d=new Uint8Array(N*(two?2:4)*im.length);im.forEach((q,i)=>{x.clearRect(0,0,w,h);x.drawImage(q,0,0,w,h);const p=x.getImageData(0,0,w,h).data;if(!two)d.set(p,N*4*i);else for(let k=0,o=N*2*i;k<N;k++){d[o++]=p[k*4];d[o++]=p[k*4+1]}});c.width=c.height=0;return d}
 // The pixels are let go once the graphics chip has them. again() fetches them back if the phone throws the chip's copy away
 export async function texArray(urls,w,h,srgb){const two=!srgb,t=new THREE.DataArrayTexture(await layers(urls,w,h,two),w,h,urls.length);t.format=two?THREE.RGFormat:THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;if(srgb)t.colorSpace=THREE.SRGBColorSpace;const arm=()=>{t.needsUpdate=true;t.onUpdate=()=>{t.image.data=null;t.onUpdate=null}};arm();t.userData.again=async()=>{t.image.data=await layers(urls,w,h,two);arm()};return t}

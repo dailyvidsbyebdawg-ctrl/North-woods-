@@ -1,7 +1,7 @@
 // The fish themselves: where they hold, what they notice, whether they follow, and how they look under the surface.
 import * as THREE from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {gltf} from '../core/assets.js';
+import {gltf,gltfFrom,BASE} from '../core/assets.js';
 import {upload} from '../core/warm.js';
 import {patch,DAPPLE} from '../core/env.js';
 import {clamp,lerp,damp,smooth,wrap,TAU} from '../core/util.js';
@@ -14,7 +14,9 @@ const v3=v=>`vec3(${v.map(x=>x.toFixed(4)).join()})`;
 function skin(src,tint,pale){const C=CLARITY(),m=patch(new THREE.MeshLambertMaterial({map:src.map,color:new THREE.Color().fromArray(tint),transparent:true}),'fish1'+SAV+TEX+(src.map?1:0),s=>{s.uniforms.surf=m.userData.surf;s.fragmentShader=s.fragmentShader.replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\nuniform float surf;').replace('#include <opaque_fragment>',`#include <opaque_fragment>
  {float d=surf-vWP.y; if(d>0.){vec3 v=normalize(vWP-uE[4].xyz); float cs=max(.30,-v.y/.82); vec3 T=exp(-${v3(C.k)}*d*(1.+.75/cs)); float fr=.02+.98*pow(1.-clamp(-v.y,0.,1.),5.); gl_FragColor.rgb=mix(${v3(C.deep)}*(uE[8].rgb+uE[7].rgb*.25),gl_FragColor.rgb,T); gl_FragColor.a=dot(T,vec3(.34))*(1.-fr)*smoothstep(-.02,.06,d+.02);}
  else {vec3 v=normalize(vWP-uE[4].xyz),r=reflect(v,normal); gl_FragColor.rgb+=uE[7].rgb*.10*pow(max(dot(normalize(uE[0].xyz-v),normalize((vec4(normal,0.)*viewMatrix).xyz)),0.),48.);}}`)});m.userData.surf={value:WL};if(pale)m.emissive.setRGB(.10,.09,.075);return m}
-export const model=(sp,l)=>{const k=FISH[sp].file+'_'+l;if(!cache.has(k))cache.set(k,gltf(`fish/${k}.glb`));return cache.get(k)};
+export const model=(sp,l)=>{const k=FISH[sp].file+'_'+l;if(!cache.has(k))cache.set(k,l==='far'?farOne(sp):gltf(`fish/${k}.glb`));return cache.get(k)};
+// The simplest shapes of all the fish on a map come in one file
+const farPack={},farOne=async sp=>{const {file,map}=FISH[sp],p=await(farPack[map]??=fetch(BASE+`fish/far_${map}.bin`).then(r=>{if(!r.ok)throw Error('Could not load the fish');return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true);return{b,o:4+n,ix:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)))}})),[a,n]=p.ix[file];return gltfFrom(p.b.slice(p.o+a,p.o+a+n))};
 // A fish body for the world. s: the individual from roll()
 export async function body(s,lod,raw){const src=await model(s.sp,lod);if(!raw)await upload(src);const o=clone(src.scene),k=s.cm/FISH[s.sp].cm[1];o.scale.set(k,k*Math.sqrt(s.build),k*s.build);const surf={value:WL},mats=[];o.traverse(q=>{if(!q.isMesh)return;q.frustumCulled=false;if(!raw){q.material=skin(q.material,/Cornea/.test(q.material.name)?[1,1,1]:TINT[s.coat],s.coat==='leucistic');q.material.userData.surf=surf;q.renderOrder=2;mats.push(q.material)}else{q.material=q.material.clone();if(!/Cornea/.test(q.material.name)){q.material.color.fromArray(TINT[s.coat]);if(s.coat==='leucistic')q.material.emissive.setRGB(.33,.29,.24)}mats.push(q.material)}});const mix=new THREE.AnimationMixer(o);let cur=null,nm='';const g=new THREE.Group();g.add(o);
  return{g,o,mix,surf,lod,play(n,f=.2,sp=1){if(nm!==n){nm=n;const c=src.animations.find(a=>a.name===n);if(!c)return;const a=mix.clipAction(c);cur?.fadeOut(f);a.reset().fadeIn(f).play();a.time=Math.random()*c.duration;cur=a}if(cur)cur.timeScale=sp},drop(){g.removeFromParent();mix.stopAllAction();mix.uncacheRoot(o);o.traverse(q=>q.skeleton?.dispose());mats.forEach(m=>m.dispose())}}}
