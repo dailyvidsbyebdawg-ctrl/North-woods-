@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Wildlife,describe,profiles} from '../wildlife/index.mjs';
 import {rigFor} from './animate.js';
-import {BASE} from '../core/assets.js';
+import {BASE,unpack} from '../core/assets.js';
 import {heightAt,normalAt} from '../world/terrain.js';
 import {shoot,Vitals,pattern} from '../sim/terminal.js';
 import {clamp,lerp,damp,smooth,gauss} from '../core/util.js';
@@ -12,7 +12,7 @@ import {upload,forget,compile,isLive} from '../core/warm.js';
 import {Ragdoll} from './ragdoll.js';
 import {Insides,fetchSet,pictures} from './insides.js';
 export const lib=new Wildlife({baseURL:BASE+'animals/'});const AN={};
-export async function loadAnatomy(sp){return AN[sp]??=(async()=>{const f=await fetch(BASE+`animals/body_${sp}.bin`).then(r=>{if(!r.ok)throw Error('Could not load '+sp);return r.arrayBuffer()}),jl=new DataView(f).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(f,4,jl))),b=f.slice(4+jl);const n=j.verts,pos=new Float32Array(b,0,n*3),w=new Uint8Array(b,n*12,n*4),ji=new Uint8Array(b,n*16,n*4),I=new Uint16Array(b,n*20,j.idx);
+export async function loadAnatomy(sp){return AN[sp]??=(async()=>{const f=await fetch(BASE+`animals/body_${sp}.bin`).then(r=>{if(!r.ok)throw Error('Could not load '+sp);return r.arrayBuffer().then(unpack)}),jl=new DataView(f).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(f,4,jl))),b=f.slice(4+jl);const n=j.verts,pos=new Float32Array(b,0,n*3),w=new Uint8Array(b,n*12,n*4),ji=new Uint8Array(b,n*16,n*4),I=new Uint16Array(b,n*20,j.idx);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('skinWeight',new THREE.BufferAttribute(w,4,true));g.setAttribute('skinIndex',new THREE.BufferAttribute(ji,4));const lung=[],rest=[];for(const p of j.parts){const a=/lung|airsac/.test(p.t)?lung:rest;for(let i=p.i0;i<p.i0+p.ic;i++)a.push(I[i])}g.setIndex([...rest,...lung]);g.addGroup(0,rest.length,0);g.addGroup(rest.length,lung.length,1);g.computeVertexNormals();
  const c=new Float32Array(n*3),k=new THREE.Color;for(const p of j.parts){k.set(COL[p.t]||0xffffff);for(let v=p.v0;v<p.v0+p.vn;v++)k.toArray(c,v*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));return{j,geo:g,pos,w,ji,I,parts:j.parts}})()}
 // Close-up animals are the biggest pictures in the game, up to 50 MB each on the graphics chip. Only the few kinds being looked at stay there

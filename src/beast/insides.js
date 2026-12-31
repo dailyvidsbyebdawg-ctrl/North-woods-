@@ -1,12 +1,12 @@
 // The real insides: skeleton, organs and muscle as detailed models on the animal's own bones, with the damage of every shot worked into the tissue.
 // Each set is one file. Pictures are only on the graphics chip while someone is looking.
 import * as THREE from 'three';
-import {BASE} from '../core/assets.js';
+import {BASE,unpack} from '../core/assets.js';
 import {upload,compile,isLive} from '../core/warm.js';
 import {clamp,smooth} from '../core/util.js';
 const V=THREE.Vector3,SETS={},HITS=3,COLS=96;
 /* ---------- files */
-const read=n=>fetch(BASE+`anat/${n}.bin`).then(r=>{if(!r.ok)throw Error('No insides for '+n);return r.arrayBuffer()}).then(f=>{const hl=new DataView(f).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(f,4,hl))),o=4+hl;return{f,h,o,at:(T,a)=>new T(f,o+a[0],a[1]/T.BYTES_PER_ELEMENT)}});
+const read=n=>fetch(BASE+`anat/${n}.bin`).then(r=>{if(!r.ok)throw Error('No insides for '+n);return r.arrayBuffer().then(unpack)}).then(f=>{const hl=new DataView(f).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(f,4,hl))),o=4+hl;return{f,h,o,at:(T,a)=>new T(f,o+a[0],a[1]/T.BYTES_PER_ELEMENT)}});
 // Eight sets hold the pictures and the build of every part. Each animal has its own shape of one of them
 const SRC={},src=n=>SRC[n]??=read(n).catch(e=>{delete SRC[n];throw e}),PICS={};
 const kind=t=>/rib|bone|spine|scapula|skull|legbone/.test(t)?1:/lung|airsac/.test(t)?2:t==='gut'?3:/liver|spleen|kidney/.test(t)?4:0;

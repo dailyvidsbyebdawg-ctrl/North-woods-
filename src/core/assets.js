@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 export const BASE=new URL('../../assets/',import.meta.url).href;
 // Decode model textures through <img>: hosts that block fetch() of blob: URLs would otherwise leave them blank.
-export function imgLoader(l){l.register(p=>{p.textureLoader=new THREE.TextureLoader(p.options.manager);return{name:'IMG_TEXTURES'}});return l}
+// Shape files are shipped packed; anything that starts like a gzip file is opened up first
+export const unpack=async b=>{const u=new Uint8Array(b,0,Math.min(2,b.byteLength));if(u[0]!==31||u[1]!==139)return b;if(!window.DecompressionStream)throw Error('This phone needs iOS 16.4 or newer');return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
+export function imgLoader(l){const open=l.parse.bind(l);l.parse=(d,path,ok,no)=>{if(d instanceof ArrayBuffer&&new Uint8Array(d,0,1)[0]===31)unpack(d).then(b=>open(b,path,ok,no)).catch(e=>no?.(e));else open(d,path,ok,no)};l.register(p=>{p.textureLoader=new THREE.TextureLoader(p.options.manager);return{name:'IMG_TEXTURES'}});return l}
 const TL=new THREE.TextureLoader(),GL=imgLoader(new GLTFLoader());
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('Could not load '+u.split('/').pop()));i.src=u});
 export const gltf=n=>GL.loadAsync(BASE+n),gltfFrom=buf=>GL.parseAsync(buf,'');

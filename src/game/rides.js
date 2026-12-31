@@ -13,7 +13,7 @@ import {cur,rideOf,used,room,tidyBox} from './garage.js';
 import * as A from '../core/audio.js';
 const V=THREE.Vector3,Q=THREE.Quaternion,EU=THREE.Euler,packs=new Map;
 // One file holds a light model and a full one. The light one is ready at once, the full one when you walk up
-const file=id=>{if(!packs.has(id)){const p=fetch(BASE+`rides/${id}.bin`).then(r=>{if(!r.ok)throw Error('Could not load the '+id);return r.arrayBuffer()});p.catch(()=>packs.delete(id));packs.set(id,p)}return packs.get(id)};
+const file=id=>{if(!packs.has(id)){const p=fetch(BASE+`rides/${id}.bin`).then(r=>{if(!r.ok)throw Error('Could not load the '+id);return r.arrayBuffer().then(unpack)});p.catch(()=>packs.delete(id));packs.set(id,p)}return packs.get(id)};
 const part=async(id,hi)=>{const b=await file(id),n=new DataView(b).getUint32(0,true);return gltfFrom(hi?b.slice(4+n):b.slice(4,4+n))};
 const GEO={Timber:{len:3.38,w:.94,ax:[-1.01,1.0],hw:.68,wb:2.02,r:.37},Talon:{len:3.5,w:.97,ax:[-1.17,1.15],hw:.78,wb:2.32,r:.405},Summit:{len:4.16,w:.94,ax:[-1.01,1.78],hw:.68,wb:2.8,r:.382},Reed:{len:4.68,w:.91},Kennebec:{len:5.58,w:1.09},Tempest:{len:6.34,w:1.2}};
 const PITCH={Timber:.92,Talon:1.12,Summit:.84,Reed:1.14,Kennebec:1,Tempest:.89};
