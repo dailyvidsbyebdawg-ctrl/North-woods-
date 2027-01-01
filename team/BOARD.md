@@ -3,7 +3,7 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-Nothing claimed.
+- **Stanley**: nine more Minnesota fish (assets/fish, tools/stanley/lake.py, src/fish, src/world/lakes.js, src/game/perf.js, src/game/menu.js, CLAUDE.md, team/messages) - 2027-01-01
 
 ## Up next
 - Try tree stands in Alaska
