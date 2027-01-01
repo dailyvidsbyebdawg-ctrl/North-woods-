@@ -1,7 +1,7 @@
 // Trees: generated meshes with scanned bark and foliage, near/mid/impostor detail, trunk collision.
 import * as THREE from 'three';
 import {clamp,lerp,smooth,rng,hash2,noise2,fbm,TAU} from '../core/util.js';
-import {patch,DAPPLE,shadeSun,VPARS,NOISE,E} from '../core/env.js';
+import {bloodVP,bloodV,bloodF,bloodHi,BLOODC,patch,DAPPLE,shadeSun,VPARS,NOISE,E} from '../core/env.js';
 import {AK,edgeD,SAV,TEX,heightAt,coverAt,HALF,CABIN,LODGE,rawH,LAKE,RIVER,LIMIT,WL} from './terrain.js';
 const V=THREE.Vector3;
 // atlas rects [u0,v0,u1,v1] with stem at bottom centre (v0)
@@ -116,15 +116,15 @@ const WIND=`
 export function foliageMaterials(tex){
  const mk=(leaf,extra='',depth=false)=>{
   const m=leaf?new THREE.MeshLambertMaterial({map:tex.foliage,side:THREE.DoubleSide,alphaTest:.33}):new THREE.MeshLambertMaterial({color:0xffffff});
-  patch(m,'fol'+leaf+extra+SAV,s=>{Object.assign(s.uniforms,{bA:{value:tex.bark},bN:{value:tex.barkN}});
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+LEAFPARS).replace('#include <begin_vertex>','#include <begin_vertex>\nvAD=aD;'+(extra==='under'?GROW():'')+WIND+`
+  patch(m,'fol1'+leaf+extra+SAV,s=>{Object.assign(s.uniforms,{bA:{value:tex.bark},bN:{value:tex.barkN}});
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+LEAFPARS+bloodVP).replace('#include <begin_vertex>','#include <begin_vertex>\nvAD=aD;'+bloodV(extra==='under'?'.45':'.5')+(extra==='under'?GROW():'')+WIND+`
  { vec3 ip=instanceMatrix[3].xyz; vDsT=distance(ip.xz,uE[4].xz)/max(uE[4].w,1.); float k=fract(sin(dot(ip.xz,vec2(12.98,78.23)))*43758.5); vTint=vec3(.86+.28*k,.88+.22*fract(k*7.),.86+.2*fract(k*13.)); ${extra==='near'?'if(vDsT>.42)transformed*=0.;':extra==='mid'?'if(vDsT<.36||vDsT>1.)transformed*=0.;':''} }`);
    if(!leaf)s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvUvB=uv;').replace('#include <common>','#include <common>\nvarying vec2 vUvB;');
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n#include <packing>\nvarying vec3 vAD; varying float vDsT; varying vec3 vTint;'+(leaf?'':'varying vec2 vUvB; precision highp sampler2DArray; uniform sampler2DArray bA,bN; vec3 bn;'))
-   .replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+NOISE)
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n#include <packing>\nvarying vec4 vBx; varying vec3 vAD; varying float vDsT; varying vec3 vTint;'+(leaf?'':'varying vec2 vUvB; precision highp sampler2DArray; uniform sampler2DArray bA,bN; vec3 bn;'))
+   .replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+NOISE+BLOODC).replace('#include <opaque_fragment>',bloodHi)
    .replace('#include <map_fragment>','float N=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))+uE[10].z);\n'+(extra==='near'?'if(vDsT>.42*(.86+.14*N))discard;\n':extra==='mid'?'if(vDsT<.42*(.86+.14*N)||vDsT>.88+.12*N)discard;\n':'')+(leaf?`
- vec4 tx=texture2D(map,vMapUv,log2(uE[10].w)-.85); float lod=length(fwidth(vMapUv))*2048.; tx.a*=1.+clamp(lod-1.,0.,4.)*.13; tx.a=clamp((tx.a-.42)/max(fwidth(tx.a),.08)+.5,0.,1.); if(tx.a<.10+.82*N)discard; float vd=1./gl_FragCoord.w; if(vd<1.1&&N>smoothstep(.40,1.1,vd))discard; vec3 fc=tx.rgb*vTint*vAD.x; `+(extra==='under'?'if(vMapUv.y<.25&&vMapUv.x<.5){float g=dot(fc,vec3(.3,.6,.1)); fc=mix(vec3(g)*'+(AK?'vec3(1.24,1.06,.70)':'vec3(1.36,1.07,.60)')+',fc,'+(TEX?'.34)*1.06':SAV?'.80)*1.12':'.42)*1.02')+';}':'')+` diffuseColor=vec4(fc,1.);`:`
- vec3 bu=vec3(vUvB,floor(vAD.z+.5)); diffuseColor.rgb=texture(bA,bu).rgb*mix(.62,1.,vAD.x); bn=texture(bN,bu).xyz*2.-1.;`));
+ vec4 tx=texture2D(map,vMapUv,log2(uE[10].w)-.85); float lod=length(fwidth(vMapUv))*2048.; tx.a*=1.+clamp(lod-1.,0.,4.)*.13; tx.a=clamp((tx.a-.42)/max(fwidth(tx.a),.08)+.5,0.,1.); if(tx.a<.10+.82*N)discard; float vd=1./gl_FragCoord.w; if(vd<1.1&&N>smoothstep(.40,1.1,vd))discard; vec3 fc=tx.rgb*vTint*vAD.x; `+(extra==='under'?'if(vMapUv.y<.25&&vMapUv.x<.5){float g=dot(fc,vec3(.3,.6,.1)); fc=mix(vec3(g)*'+(AK?'vec3(1.24,1.06,.70)':'vec3(1.36,1.07,.60)')+',fc,'+(TEX?'.34)*1.06':SAV?'.80)*1.12':'.42)*1.02')+';}':'')+` diffuseColor=vec4(fc,1.);`+bloodF:`
+ vec3 bu=vec3(vUvB,floor(vAD.z+.5)); diffuseColor.rgb=texture(bA,bu).rgb*mix(.62,1.,vAD.x); bn=texture(bN,bu).xyz*2.-1.;`+bloodF));
    if(leaf){s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;')
      .replace('#include <alphatest_fragment>','').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  { vec3 Vw=normalize(vWP-uE[4].xyz); float b=pow(max(dot(Vw,uE[0].xyz),0.),3.); float sh=gSun;

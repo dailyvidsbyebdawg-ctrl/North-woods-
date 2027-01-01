@@ -47,7 +47,38 @@ C.fog_fragment=`#ifdef USE_FOG
  gl_FragColor.rgb=airlight(gl_FragColor.rgb,vWP);
 #endif`;
 // Everything uses its own lighting curve in the final pass.
-export const patch=(m,key,fn)=>{m.defines={...m.defines,FARSH:1};m.customProgramCacheKey=()=>key;m.onBeforeCompile=(s,r)=>{if(!s.uniforms.uE)s.uniforms.uE={value:E};Object.assign(s.uniforms,FS);fn(s,r)};return m};
+// Blood on plants, trunks and rocks is painted onto them by their own shaders: the few spots nearest the eye, each a place, a reach, and how it got there.
+// uBl place, reach | uBk kind, minute it was shed, rain so far then, smear 0..1 plus 2 when picked out | uBt how many, minute now, rain so far, strength of the picking out
+export const NB=10,BL={uBl:{value:Array.from({length:NB},()=>new THREE.Vector4)},uBk:{value:Array.from({length:NB},()=>new THREE.Vector4)},uBt:{value:new THREE.Vector4(0,0,0,0)}};
+export const BLOODC=`
+#ifndef HAS_BL
+#define HAS_BL
+uniform vec4 uBl[${NB}],uBk[${NB}],uBt;
+#endif
+vec3 bloodCol(float kind,float age,float thick){ vec3 c=kind<.5?vec3(.215,.0070,.0030):kind<1.5?vec3(.230,.020,.014):kind<2.5?vec3(.070,.0045,.0032):kind<3.5?vec3(.085,.050,.014):vec3(.145,.0062,.0032);
+ c*=mix(1.30,.50,thick); float dry=smoothstep(3.,45.,age),old=smoothstep(40.,180.,age); c=mix(c,c*vec3(.46,.55,.55)+vec3(.008,.0014,.0008),dry); return mix(c,vec3(.040,.017,.009),old*.85); }
+`;
+export const bloodVP=`
+#ifndef HAS_BL
+#define HAS_BL
+uniform vec4 uBl[${NB}],uBk[${NB}],uBt;
+#endif
+varying vec4 vBx;`;
+// goes right after the resting position is known, before any wind
+export const bloodV=reach=>`
+ vBx=vec4(0.,0.,0.,-1.);
+#ifdef USE_INSTANCING
+ if(uBt.x>.5){ vec3 o_=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz; float b_=${reach}; for(int i=0;i<${NB};i++){ if(float(i)>=uBt.x)break; float d_=distance(o_.xz,uBl[i].xz)-uBl[i].w; if(d_<b_){ b_=d_; vBx.w=float(i); } } if(vBx.w>-.5)vBx.xyz=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz-uBl[int(vBx.w)].xyz; }
+#endif`;
+export const bloodF=`
+ float bA_=0.,bH_=0.;
+ if(vBx.w>-.5){ int i_=int(vBx.w+.5); vec4 B_=uBl[i_],K_=uBk[i_]; float sm_=mod(K_.w,2.); bH_=step(1.5,K_.w)*uBt.w; vec3 w_=vBx.xyz+B_.xyz; float l_=length(vBx.xyz*vec3(1.,mix(.9,vBx.y<0.?.45:1.2,sm_),1.))/B_.w;
+  if(l_<1.25){ float u_=w_.x*.78+w_.z*.63; for(int o=0;o<2;o++){ vec2 c_=vec2(u_,w_.y*.85)*(o==0?52.:118.),d_=floor(c_); float n_=h12(d_+B_.xz+float(o)*9.),m_=h12(d_+27.3); vec2 f_=fract(c_)-.5-(vec2(n_,m_)-.5)*.5; float r_=.10+.34*m_*m_; if(n_<(1.05-l_)*(o==0?.55:.75))bA_=max(bA_,smoothstep(r_,r_-.11,length(f_))); }
+   float s_=vn(vec2(u_*64.,w_.y*9.))*.6+vn(vec2(u_*23.,w_.y*5.))*.4; bA_=max(bA_,sm_*smoothstep(.02,.24,(1.-l_)*1.05+s_-.92)); if(vBx.y<0.)bA_=max(bA_,sm_*smoothstep(.70,.78,vn(vec2(u_*88.,1.7)))*smoothstep(1.2,.5,l_)*.9);
+   bA_*=exp(-max(0.,uBt.z-K_.z)/16.); diffuseColor.rgb=mix(diffuseColor.rgb,bloodCol(K_.x,max(0.,uBt.y-K_.y),.25+.5*s_)*1.15,bA_*.94); } }`;
+export const bloodHi=`outgoingLight+=(diffuseColor.rgb*1.6+vec3(.10,.006,.004))*bA_*bH_*2.4;
+#include <opaque_fragment>`;
+export const patch=(m,key,fn)=>{m.defines={...m.defines,FARSH:1};m.customProgramCacheKey=()=>key;m.onBeforeCompile=(s,r)=>{if(!s.uniforms.uE)s.uniforms.uE={value:E};Object.assign(s.uniforms,FS,BL);fn(s,r)};return m};
 export const VPARS=`
 #ifndef HAS_UE
 #define HAS_UE

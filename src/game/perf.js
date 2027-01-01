@@ -1,7 +1,7 @@
 // Performance recorder: one row per frame plus a list of what the game was doing, saved as a small zip.
 const N=36000,C=['t','raw','late','cpu','sim','env','ground','grass','trees','misc','scene','gun','post','hud','gpu','draws','trisK','textures','uploadKB','shaders','glWait','images','animals','loading','x','z','yaw','flags','pitch','scale','shadow'],W=C.length,ix=Object.fromEntries(C.map((c,i)=>[c,i]));
 let D=null,n=0,on=false,t0=0,mark=0,row=null,gl=null,R=null,Q=[],pt=0,lastTick=0,load=0;const ev=[],cur={tex:0,kb:0,prog:0,wait:0,img:0};const now=()=>performance.now(),sec=()=>((now()-t0)/1000).toFixed(2);
-export const VERSION='2026-12-31k';
+export const VERSION='2026-12-31l';
 const kept=[];export function event(s,keep){if(keep)kept.push(s);if(!on)return;ev.push([sec(),s]);if(ev.length>6000)ev.splice(0,1000)}
 // Count what goes to the graphics chip and how long the driver makes us wait. Installed once, costs nothing until recording
 export function hook(renderer){R=renderer;gl=R.getContext();const w=(k,f)=>{const o=gl[k];if(o)gl[k]=function(...a){if(!on)return o.apply(gl,a);const t=now(),r=o.apply(gl,a),d=now()-t;cur.wait+=d;f&&f(a,d);return r}};
