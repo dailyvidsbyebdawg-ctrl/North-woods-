@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01f` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01g` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -45,7 +45,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 | Rifle models, parts, recovered bullets | `src/gun/` |
 | Animal behavior, movement, ragdoll, anatomy | `src/beast/`; coats, antlers and size variation in `src/wildlife/` |
 | Ducks, geese and doves: flocks, flight, decoys, falling, floating | `src/beast/fowl.js`; the rig is `FowlRig` in `src/beast/animate.js`; models come from `tools/birds/make.py` |
-| Shotgun models | `tools/guns/make.py` writes the `.glb` files and their entries in `assets/guns/guns.json` |
+| Shotguns and mallard | Run `python -B tools/stanley/shotguns.py` and `python -B tools/stanley/mallard.py` after the base generators to restore the upgraded models. Uses NumPy, SciPy and Pillow. Keep Fold.L and Fold.R for FowlRig. |
 | Blood and sign | `src/game/blood.js` |
 | Hit report, X-ray | `src/game/autopsy.js`, `cine.js` |
 | Field dressing, fish cleaning | `src/game/dressing.js`, `knife.js`, `src/fish/clean.js`, `src/game/village.js` |

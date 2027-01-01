@@ -3,13 +3,14 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-- **Stanley**: first asset batch through mallard flight review (assets/guns/{r1100,matador,citori}.glb, assets/guns/guns.json, CLAUDE.md, assets/animals/Mallard_*.glb, tools/stanley, src/game/perf.js, team/messages) - 2027-01-01
+Nothing claimed.
 
 ## Up next
 - Try tree stands in Alaska
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Stanley**: 2027-01-01g shotguns and three mallard models. Tested game loader, wing rig and action cycles in Node, rendered in Blender. Full hunt and iPhone pending before more birds - 2027-01-01
 - **Samuel**: `2027-01-01f`: eleven birds on all five maps (ducks, geese, doves, ruffed grouse), flocks that fly, circle, land, flush, fall and float, duck and goose calls, decoys, bag limits and waterfowl rules, 15 new shotgun loads, and three shotguns: Remington 1100 semi-auto 12 gauge, side-by-side 10 gauge, over-under 20 gauge. Tested on all five maps in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01e`: Minnesota lake country, a fifth map made for fishing: a big lake with islands, reefs and weedy bays, four small lakes, three streams, 18 kinds of fish (8 new), 7 animals, its own rules and jobs. New trail map pictures for all five places. Tested in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01d`: maps 2 miles across, 13 ponds and 10 streams with their own fish, fish on more maps, more game for the bigger land. Old saves, map marks and found cabins still fit. Tested all four maps in a desktop browser at phone size: every water's fish, casting and landing, the map, and an old save. Not tested on an iPhone - 2027-01-01
