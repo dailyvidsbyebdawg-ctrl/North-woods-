@@ -3,7 +3,7 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-Nothing claimed.
+- **Stanley**: first asset batch through mallard flight review (assets/guns/{r1100,matador,citori}.glb, assets/animals/Mallard_*.glb, tools/stanley, src/game/perf.js, team/messages) - 2027-01-01
 
 ## Up next
 - Try tree stands in Alaska
