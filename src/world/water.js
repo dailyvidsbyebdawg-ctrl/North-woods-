@@ -41,7 +41,9 @@ export class Water{
   this.decks=new THREE.Group();this.group.add(this.decks);this.build(A);this.cover(A)}
  // rings on the surface. s: strength
  ring(x,z,s=1){const i=this.rn++%8;this.ripT[i]={x,z,t:0,s}}
- update(dt){const v=(.03+.022*Math.min(5,E[22]))*dt;this.dr.value.x+=E[20]*v;this.dr.value.y+=E[21]*v;for(let i=0;i<8;i++){const r=this.ripT[i];if(!r)continue;r.t+=dt;const l=1.2+r.s*1.4;if(r.t>l){this.ripT[i]=null;this.rip[i].w=0;continue}this.rip[i].set(r.x,r.z,.05+r.t*(.55+.25*r.s),r.s*.55*(1-r.t/l)*Math.min(1,r.t*8))}}
+ // sunken logs, rocks and docks are only drawn where you could make them out
+ near(){const x=E[16],z=E[18],k=Math.max(1,E[39]);for(const[g,r]of[[this.sunk,130],[this.decks,650]])for(const o of g.children)o.visible=Math.hypot(o.position.x-x,o.position.z-z)<r*k}
+ update(dt){if((this.nt=(this.nt||0)-dt)<0){this.nt=.4;this.near()}const v=(.03+.022*Math.min(5,E[22]))*dt;this.dr.value.x+=E[20]*v;this.dr.value.y+=E[21]*v;for(let i=0;i<8;i++){const r=this.ripT[i];if(!r)continue;r.t+=dt;const l=1.2+r.s*1.4;if(r.t>l){this.ripT[i]=null;this.rip[i].w=0;continue}this.rip[i].set(r.x,r.z,.05+r.t*(.55+.25*r.s),r.s*.55*(1-r.t/l)*Math.min(1,r.t*8))}}
  async build(){const map=await tex('tex/plank.webp');map.wrapS=map.wrapT=THREE.RepeatWrapping;const wood=new THREE.MeshLambertMaterial({map,color:SAV&&!TEX?0x9a8770:0xa09a90}),post=new THREE.MeshLambertMaterial({map,color:0x6d6459});const R=rng(9);
   for(const d of DECKS){const top=[],un=[],g=new THREE.Group();g.position.set(d.x,0,d.z);g.rotation.y=Math.atan2(-d.dz,d.dx);const bx=(w,h,l,x,y,z,ry=0)=>{const b=new THREE.BoxGeometry(w,h,l);const uv=b.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.12+R()*.0+(x*.37%1),uv.getY(i)*Math.max(l,w)*.5);if(ry)b.rotateY(ry);return b.translate(x,y,z)};
    const plank=.145,run=(x0,x1,w)=>{for(let x=x0;x<x1;x+=plank+.012){const j=R();top.push(bx(plank,.042,w+(j-.5)*.05,x+plank/2,d.y-.021+(j-.5)*.006,(R()-.5)*.03,(R()-.5)*.010))}};
