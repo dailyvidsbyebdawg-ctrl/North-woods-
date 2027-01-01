@@ -3,7 +3,7 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-Nothing claimed.
+- **Samuel**: new cabins to find and start from, knife steps fitting the screen, slow hints (terrain.js, camp.js, forest.js, under.js, stands.js, map.js, screens.js, knife.js, main.js, save.js) - 2027-01-01
 
 ## Up next
 - Try tree stands in Alaska
