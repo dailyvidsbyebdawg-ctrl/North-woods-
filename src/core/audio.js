@@ -1,12 +1,12 @@
 // Sound. Recorded files in sounds/ are used where they exist (sounds/index.json lists them); anything missing is synthesised.
 import {BASE} from './assets.js';
 import {ofMap} from '../sim/species.js';
-const bank=new Map,loops={};let map='maine',bed='';export const setMap=m=>{map=m};export const near={fire:99,lake:99};
+const bank=new Map,loops={};let map='maine',place='maine',bed='';/* place: the real map. map: whose recordings it uses. Minnesota sounds like the Maine woods, with more loons */export const setMap=m=>{place=m;map=m==='minnesota'?'maine':m};export const near={fire:99,lake:99};
 let idx={};const packs={},grab=async f=>{const p=await(packs[f[0]]??=fetch(new URL('../sounds/'+f[0],BASE)).then(r=>{if(!r.ok)throw Error(f[0]);return r.arrayBuffer()}));return C.decodeAudioData(p.slice(f[1],f[1]+f[2]))};
 const isBed=n=>/^(amb|wind|rain|lake|fire)_/.test(n);
 // Animals that live on more than one map keep their recordings in the pack of the first one, so those few clips, and the calls that bring them, come along
 const CALLS_OF={deer:/^call_(grunt|rattle)/,turkey:/^call_turkey/,fox:/^call_rabbit/,coyote:/^call_rabbit/,bobcat:/^call_rabbit/};
-const visits=n=>ofMap(map).some(k=>n.startsWith(k+'_')||CALLS_OF[k]?.test(n));
+const visits=n=>ofMap(place).some(k=>n.startsWith(k+'_')||CALLS_OF[k]?.test(n));
 async function loadBank(){try{idx=await fetch(new URL('../sounds/index.json',BASE)).then(r=>r.ok?r.json():{});const other=['maine','savanna','texas','alaska'].filter(m=>m!==map).map(m=>m+'.bin');const q=Object.entries(idx).flatMap(([n,f])=>isBed(n)||n.startsWith('ride_')?[]:f.filter(x=>!other.includes(x[0])||visits(n)).map(x=>[n,x])),first=/^(shot|echo|hit|bolt|step|pump|lever|load|dry)/;q.sort((a,b)=>first.test(b[0])-first.test(a[0]));const one=async()=>{let e;while(e=q.shift())try{const b=await grab(e[1]),d=b.getChannelData(0);let i=0;while(i<d.length&&i<4800&&Math.abs(d[i])<.012)i++;b.lead=Math.max(0,i/b.sampleRate-.002);bank.has(e[0])?bank.get(e[0]).push(b):bank.set(e[0],[b])}catch{}};await Promise.all(Array.from({length:10},one));delete packs['core.bin'];delete packs[map+'.bin'];for(const o of other)delete packs[o]}catch{}}
 // Birds. Recordings are used when they are there (mallard_call, goose_flush and so on); until then these are made here.
 // n: mallard, blackduck, yellowbill, pintail, woodduck, teal, canada, snow, egyptian, dove, grouse, or call_duck and call_goose for the ones you blow
@@ -71,7 +71,7 @@ export const ui=()=>play('ui_tap',{g:.3})||click(2100,.06);export const turret=(
 export function whoosh(d){if(play('bullet_flyby',{g:.6}))return;burst({f:300,f2:1500,type:'bandpass',q:1.2,dur:d,g:.25,a:d*.6})}
 export const thud=(p,v=.5,sz=1)=>{if(play('body_fall_'+(sz<.6?'small':sz<1.4?'medium':sz<2.6?'large':'huge'),{g:Math.min(1,v*1.4),p}))return;if(sz<.6)v*=.35;const to=pan(p);tone({f:85,f2:38,dur:.22,g:v,to});burst({f:420,dur:.2,g:v*.5,to})};
 
-export const stats=()=>({map,bank:bank.size,beds:Object.fromEntries(Object.entries(loops).map(([k,l])=>[k,[!!l.s,+l.g.toFixed(2),+(l.v?.gain.value||0).toFixed(3)]]))});
+export const stats=()=>({map:place,bank:bank.size,beds:Object.fromEntries(Object.entries(loops).map(([k,l])=>[k,[!!l.s,+l.g.toFixed(2),+(l.v?.gain.value||0).toFixed(3)]]))});
 // ---------- fishing. Recorded files win where they exist
 export const fish=(n,g=.5,p=0)=>{if(map==='alaska' && n.startsWith('fish_') && bank.has('ak'+n))n='ak'+n;if(!play(n,{g,p,send:.08}))plop(Math.min(1.2,g*1.4),p,1)};
 export function plop(k=.5,p=0,near=1){const g=Math.min(1,.25+k*.6)*near;if(play('lure_plop',{g,p}))return;const o=pan(p);burst({dur:.05+.07*k,f:1500-500*k,f2:380,q:.9,type:'bandpass',g:g*.55,to:o});tone({f:420-160*k,f2:900-300*k,dur:.07+.05*k,g:g*.22,t:.012,to:o});burst({t:.05,dur:.16+.12*k,f:3200,f2:900,q:.6,type:'bandpass',g:g*.12,to:o})}

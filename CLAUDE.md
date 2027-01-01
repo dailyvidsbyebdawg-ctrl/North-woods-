@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01d` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01e` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -20,7 +20,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 
 ## Running and shipping
 - Plain HTML, CSS and ES modules with three.js 0.188 (WebGL). No build step: serve the folder and open it.
-- `index.html#maine` (or `texas`, `savanna`, `alaska`) skips the main menu. Useful for tests.
+- `index.html#maine` (or `minnesota`, `texas`, `savanna`, `alaska`) skips the main menu. Useful for tests.
 - Push to `main` and GitHub Pages serves it a minute or two later. Bump `VERSION` in `src/game/perf.js` every release.
 - `.glb` and `.bin` files here are gzipped without changing their names. `unpack()` reads both packed and plain files, so new assets can be added plain.
 - `window.NW` exposes game internals for tests (player, world, save, `startHunt`, `openCamp`, `fire`, `sit`, `doCall` and more).
@@ -49,7 +49,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 | Field dressing, fish cleaning | `src/game/dressing.js`, `knife.js`, `src/fish/clean.js`, `src/game/village.js` |
 | Fishing | `src/fish/` |
 | Side-by-sides and boats | `src/game/rides.js` |
-| Land, trees, water | `src/world/`; roads, clearings, ponds and small streams of the outer land: `src/world/outland.js` |
+| Land, trees, water | `src/world/`; roads, clearings, ponds and small streams of the outer land: `src/world/outland.js`; the Minnesota lake map: `src/world/lakes.js` and `lakeroads.js` |
 | Sound | `src/core/audio.js`, bundles in `sounds/` |
 | Graphics settings and performance log | `src/game/gfx.js`, `perf.js`, `gputest.js` |
 
@@ -63,6 +63,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
   - Maine in October: none for deer, moose, turkey or bear. Coyote and fox are fine.
   - Texas: fine for the game on that map.
   - Alaska: none for hoofed game, and no salt.
+  - Minnesota: none for deer, and no hunting turkeys over it. Bears are fine.
   - Africa: the game's own landowner rule, not a researched law.
   - A baited illegal animal is taken by the warden with a fine. Action difficulty ignores bait law.
 - **No call on purpose:** kudu, elephant, rhino, Dall sheep, bison and hares.
@@ -71,6 +72,8 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **Animals on several maps:** `map` in `src/sim/species.js` is the first map an animal was made for and `mixes` lists the others with its share there. Ask with `onMap` and `ofMap`, never by comparing `map`. Sounds from another map's bundle come along by name (`visits` in `src/core/audio.js`). Nothing from the other maps fits Africa.
 - **Map size:** 2 miles across (`LIMIT` 1609 m from the middle, land to `HALF` 1664). The old 1.2 mile middle (`OLD`) is the same ground as before, apart from a few new roads and streams near its edge, so saved marks and stands still fit. Grids and hashes there count from `-OLD`; keep that if the size changes again.
 - **Small waters:** `PONDS3` and `BROOKS3` in `src/world/outland.js` say where each one is, how deep, and which fish it holds (`fish`) and how big they grow (`size`). `waterId(x,z)` and `WATERS` match a place to its water. No list means the same fish as the main lake and river. Boats work on the main lake only.
+- **Minnesota lake map:** northeast Minnesota, modelled on Lake Vermilion, and the map for fishing. `MIN` in `src/world/terrain.js` marks it. It uses the Maine woods, weather and recordings on its own land. The big lake is joined basins, narrows, islands and reefs (`BASINS`, `NARROWS`, `ISLES`, `REEFS`) at the one water level boats need. Moose and wolf are left out because the state has no open season on them. Rules are the 2026 ones for that lake, including lengths that must go back (`slot` in `ALSO` and `lim`).
+- **Minnesota fish models:** walleye, muskellunge, black crappie, lake sturgeon, pumpkinseed, rock bass and cisco were reshaped and repainted from related fish already here, and lake whitefish uses the humpback whitefish. All far shapes of that map are in `assets/fish/far_minnesota.bin`, so a new model needs its far shape put in there too.
 - **Fish on several maps:** `ALSO` in `src/fish/data.js`, with the count and the limits there. Ask with `fishOf`, `limOf` and `mixOf`, never by comparing `map`.
 - **Cabins stay as they are:** no new ones on the outer land, so the drive gives people a reason to buy the side by side.
 - **No seasons:** the owner wants regulations and tags, not hunting seasons. Every animal on a map can be hunted there with a tag.

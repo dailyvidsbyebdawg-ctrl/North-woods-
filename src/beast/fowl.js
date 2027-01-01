@@ -85,7 +85,7 @@ class Flock{
 export class Flocks{
  // o: scene, sound(k,b,n), voice(flock,now), decoys(), splash(b,v), herds(): how many animals there is room for
  constructor(W,o){this.W=W;this.o=o;this.L=[];this.t=3;this.pass=12;this.kinds=ofMap(o.map).filter(k=>SPECIES[k].flock);this.ease=1;const a=this.water=[],f=this.field=[];/* still water deep enough to sit on, and short open ground */
-  for(let x=-LIMIT+40;x<LIMIT-40;x+=20)for(let z=-LIMIT+40;z<LIMIT-40;z+=20){const d=depthAt(x,z);if(d>.3){if(Math.hypot(x-CABIN.x,z-CABIN.z)>70&&depthAt(x+7,z)>.2&&depthAt(x-7,z)>.2&&depthAt(x,z+7)>.2&&depthAt(x,z-7)>.2)a.push({x,z,w:1,d})}}
+  for(let x=-LIMIT+40;x<LIMIT-40;x+=20)for(let z=-LIMIT+40;z<LIMIT-40;z+=20){const d=depthAt(x,z);if(d>.3&&(d<3.5||R()<.12)/* bays and shallows, not the middle of a big lake */){if(Math.hypot(x-CABIN.x,z-CABIN.z)>70&&depthAt(x+7,z)>.2&&depthAt(x-7,z)>.2&&depthAt(x,z+7)>.2&&depthAt(x,z-7)>.2)a.push({x,z,w:1,d})}}
   for(const c of CUTS)for(let i=0;i<9;i++){const t=i*2.4,r=.75*Math.sqrt(i/9),x=c.x+Math.cos(t)*(c.a||60)*r,z=c.z+Math.sin(t)*(c.b||60)*r;if(depthAt(x,z)<0&&coverAt(x,z,0)<.25&&Math.hypot(x-CABIN.x,z-CABIN.z)>90)f.push({x,z,w:0})}}
  get on(){return this.kinds.length>0&&(this.water.length>0||this.field.length>0)}
  spots(k){const s=SPECIES[k];return s.goose&&this.field.length?R()<.45?this.field:this.water.length?this.water:this.field:s.water?this.water:R()<.35&&this.water.length?this.water:this.field}
