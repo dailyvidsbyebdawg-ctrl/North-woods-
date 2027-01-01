@@ -40,7 +40,7 @@ class FowlMind extends Mind{
  // dt is this bird's own step
  update(dt,W){this.W=W;const b=this.b,w=b.want,p=W.player;this.t-=dt;if(!b.alive)return;if(b.hits.length){b.vit.tick(dt,b.air?1:.3);if(!b.vit.alive||!b.vit.up){this.kill(W);return}}
   for(const k of['neck','head','yaw','lie','chew','fly','glide','cup','gear','effort','snap','turn'])w[k]=0;w.beat=1;
-  if(W.tick&&!b.air)this.sense(.25,W);
+  if(W.tick&&!b.air&&this.st!=='cripple')this.sense(.25,W);
   if(b.air)this.fly(dt,w);else this.sit(dt,w,W,p);b.step(dt)}
  fly(dt,w){const b=this.b,F=this.F,n=this.nz+=dt,hg=landAt(b.x,b.z);b.air+=dt;let tx,ty,tz,sp=F.sp,drive=.9;
   if(this.st==='fall'){/* a broken wing: it fights it all the way down */b.vy=damp(b.vy,-7.5,2.2,dt);b.vx*=Math.exp(-dt*.5);b.vz*=Math.exp(-dt*.5);b.x+=b.vx*dt;b.z+=b.vz*dt;b.ay+=b.vy*dt;b.h+=dt*1.4*Math.sin(this.nz*.7);b.roll=damp(b.roll,.7*Math.sin(n*3),4,dt);b.pit=damp(b.pit,-.5,3,dt);w.fly=1;w.beat=1.3;w.effort=1;w.neck=-.2;if(b.ay<=hg){b.air=0;b.vy=0;b.v=1;b.pit=b.roll=0;this.st='cripple';this.t=rnd(25,60);b.onSplash?.(b,b.wet()?5:0)}else{b.alt=b.ay-heightAt(b.x,b.z);b.v=Math.hypot(b.vx,b.vz)}w.v=b.v;return}
@@ -104,8 +104,8 @@ export class Flocks{
  size(k){const [a,b]=SPECIES[k].group,act=this.W.pace.maul<.6?1:.8;return Math.max(2,Math.round(rnd(a,Math.min(b,a+6))*act))}
  // a call. Flocks in the air may turn, and one that was out of sight may come over
  call(k,sp,r){let n=0;const p=this.W.player;for(const F of this.L){const w=sp[F.sp_],b=F.alive[0];if(!w||!b)continue;const d=Math.hypot(b.x-p.x,b.z-p.z);if(d>r)continue;n++;F.called=Math.min(3,F.called+.8*w);if(F.st==='fly'&&F.plan!=='land'&&F.plan!=='circle'&&!F.shy&&R()<.5*w){F.goal=[p.x+rnd(-25,25),p.z+rnd(-25,25)];F.hi=Math.max(16,F.hi*.8);F.life=Math.max(F.life,4.1)}if(R()<.7*w)setTimeout(()=>this.o.voice(F,1),rnd(900,2600))}if(!n){const L=this.kinds.filter(q=>sp[q]&&R()<sp[q]);if(L.length)this.pass=Math.min(this.pass,rnd(7,26)),this.next=L[R()*L.length|0]}}
- clear(){for(const F of this.L){F.gone=1;for(const b of F.B)if(b.alive||!b.hits.length){const i=this.W.beasts.indexOf(b);if(i>=0)this.W.beasts.splice(i,1);b.dispose()}}this.L=[];this.t=2;this.pass=rnd(8,20)}
- update(dt,time){if(!this.on)return;const W=this.W,p=W.player,act=W.pace.maul<.6,real=W.pace.maul>.8;this.ease=act?1.5:real?.7:1;for(const F of this.L)F.update(dt,W);this.t-=dt;this.pass-=dt;if(this.t>0)return;this.t=.5;
+ clear(){for(const F of this.L){F.gone=1;for(const b of F.B)if(!b.hits.length){const i=this.W.beasts.indexOf(b);if(i>=0)this.W.beasts.splice(i,1);b.dispose()}}this.L=[];this.t=2;this.pass=rnd(8,20)}
+ update(dt,time){if(!this.on)return;const W=this.W,p=W.player,act=W.pace.maul<.6,real=W.pace.maul>.8;this.ease=act?1.5:real?.7:1;for(const F of this.L){F.update(dt,W);/* they talk among themselves, more on the wing */F.vt=(F.vt??rnd(2,14))-dt;if(F.vt<0){F.vt=F.st==='fly'?rnd(3,9):rnd(14,45);if(F.alive.length)this.o.voice(F)}}this.t-=dt;this.pass-=dt;if(this.t>0)return;this.t=.5;
   // let go of what has flown out of reach
   for(const F of this.L.slice()){F.B=F.B.filter(b=>!b.gone);if(F.wait)continue;const A=F.alive;if(!A.length||A.every(b=>Math.hypot(b.x-p.x,b.z-p.z)>(F.st==='fly'?520:470))&&!A.some(b=>b.hits.length&&Math.hypot(b.x-p.x,b.z-p.z)<700)){F.gone=1;this.L.splice(this.L.indexOf(F),1);for(const b of A){const i=W.beasts.indexOf(b);if(i>=0)W.beasts.splice(i,1);b.dispose()}}}
   const n=this.count(),cap=act?24:real?14:19,rush=Math.max(1-smooth(7.2,9.4,time),smooth(15.2,16.8,time));if(n>cap-6||this.L.some(f=>f.wait))return;

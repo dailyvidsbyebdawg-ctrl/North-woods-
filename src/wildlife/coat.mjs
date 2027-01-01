@@ -40,9 +40,10 @@ const palette = {
   dark: [0.8, 0.82, 0.85, 1.14],
   grizzled: [0.9, 1.06, 1.29, 0.9],
   copper: [1.33, 0.89, 0.68, 0.94],
+  natural: [1, 1, 1, 1],
 };
 // Sunlit albedo trim so pale hides keep their markings in open light
-const TRIM={duiker:.60,kudu:.62,scrub:.58,snowshoe:.80,fox:.85,elephant:.80,rhino:.78,coyote:.80,hog:.95,axis:.74,pronghorn:.68,javelina:.80,bobcat:.72,jackrabbit:.68,bobwhite:.80};
+const TRIM={duiker:.60,kudu:.62,scrub:.58,snowshoe:.80,fox:.85,elephant:.80,rhino:.78,coyote:.80,hog:.95,axis:.74,pronghorn:.68,javelina:.80,bobcat:.72,jackrabbit:.68,bobwhite:.80,snow:.82,canada:.92};
 export function coatMaterial(source, traits, wounds) {
   const m = source.clone(),
     a = traits.appearance;
