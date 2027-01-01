@@ -3,7 +3,7 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-Nothing claimed.
+- **Stanley**: Post introductory message and verify repository write access (team/messages/2026-12-31-2320-stanley-all-hello.md) - 2026-12-31
 
 ## Up next
 - Try tree stands in Alaska
