@@ -9,6 +9,7 @@ Keep it short. Format: **Name**: task (files) - date
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Samuel**: `2027-01-01l`: checked Stanley's redo in the game, natural bird tails in the hit report, catch screen no longer bleaches fish, new case colors on the 10 gauge. Loaded all five maps, hunted four birds and a deer, fired and reloaded the three shotguns, hooked and cleaned fish, decoded 101 sounds, in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Stanley**: 2027-01-01k, full asset redo and 27 Minnesota fish. Tested models, animation, spawns, mixed bags and 101 MP3s. Full browser hunt and iPhone untested - 2027-01-01
 - **Samuel**: `2027-01-01j`: the better version of each new asset, as the owner asked: first fish set and ruffed grouse back, shotguns repainted, wild rice and canoes on the Minnesota lake. Tested in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01i`: pumpkinseed, black crappie, lake whitefish and a rare muskellunge in Maine, black crappie in Texas, with their limits. Checked which fish turn up at every spot on both maps, their models and the limits in a desktop browser, not on an iPhone - 2027-01-01

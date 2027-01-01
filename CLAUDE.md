@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01k` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01l` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -96,12 +96,13 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - Animals slow down uphill by species (`CLIMB` in `src/beast/ai.js`), and hurt ones go around steep faces.
 - Rig code divides by time: never call a bird's `step(0)`, use a few milliseconds.
 - Anything timed in a flock uses `Flock.later`, not `setTimeout`, so that a pause holds it.
+- Feathers and fins are two sheets a hair apart. In the hit report both sides are drawn, so the inside is pushed back in depth (`gl_FragDepth` in `src/wildlife/coat.mjs`), or tails turn flesh pink.
 - Blood must sit on the real ground or plant surface, or it looks like it floats.
 
 ## Not checked yet
 - The newest release was tested in a desktop browser at phone size, not on a real iPhone.
 - Tree stands were tried in Maine only, not in Alaska.
-- Birds, birdshot and the three new shotguns were tested in a desktop browser at phone size only. The newer 01h birds, decoys and fish still need a browser hunt. Field and tackle clips in sounds/field.bin and sounds/tackle.bin have offsets in sounds/index.json. Keep the procedural audio fallbacks. Painted decoys and optional props come from tools/stanley/gear.py.
+- Mallard, snow goose, dove and grouse hunts, the three shotguns and several Minnesota fish were played in a desktop browser at phone size. The other birds, the decoys and real iPhone memory use are still unchecked with the redone models. Field and tackle clips in sounds/field.bin and sounds/tackle.bin have offsets in sounds/index.json. Keep the procedural audio fallbacks. Painted decoys and optional props come from tools/stanley/gear.py.
 - Bait numbers may be generous, above all corn in Texas.
 
 ## History
