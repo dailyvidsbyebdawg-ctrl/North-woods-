@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {AK,SAV,TEX,MIN,H,N,HALF,CELL,WL,WET,LAKE,STREAMS,PONDS,DECKS,STRUCT,WATERS,waterId,heightAt,depthAt,waterAt} from './terrain.js';
+import {WEEDS_MN} from './lakes.js';
 import {patch,DAPPLE,VPARS,E} from '../core/env.js';
 import {rng,lerp,clamp} from '../core/util.js';
 import {tex} from '../core/assets.js';
@@ -42,7 +43,7 @@ export class Water{
  // rings on the surface. s: strength
  ring(x,z,s=1){const i=this.rn++%8;this.ripT[i]={x,z,t:0,s}}
  // sunken logs, rocks and docks are only drawn where you could make them out
- near(){const x=E[16],z=E[18],k=Math.max(1,E[39]);for(const[g,r]of[[this.sunk,130],[this.decks,650]])for(const o of g.children)o.visible=Math.hypot(o.position.x-x,o.position.z-z)<r*k}
+ near(){const x=E[16],z=E[18],k=Math.max(1,E[39]);for(const[g,r]of[[this.sunk,130],[this.decks,650],[this.extra,240]])for(const o of g.children)o.visible=Math.hypot(o.position.x-x,o.position.z-z)<r*k}
  update(dt){if((this.nt=(this.nt||0)-dt)<0){this.nt=.4;this.near()}const v=(.03+.022*Math.min(5,E[22]))*dt;this.dr.value.x+=E[20]*v;this.dr.value.y+=E[21]*v;for(let i=0;i<8;i++){const r=this.ripT[i];if(!r)continue;r.t+=dt;const l=1.2+r.s*1.4;if(r.t>l){this.ripT[i]=null;this.rip[i].w=0;continue}this.rip[i].set(r.x,r.z,.05+r.t*(.55+.25*r.s),r.s*.55*(1-r.t/l)*Math.min(1,r.t*8))}}
  async build(){const map=await tex('tex/plank.webp');map.wrapS=map.wrapT=THREE.RepeatWrapping;const wood=new THREE.MeshLambertMaterial({map,color:SAV&&!TEX?0x9a8770:0xa09a90}),post=new THREE.MeshLambertMaterial({map,color:0x6d6459});const R=rng(9);
   for(const d of DECKS){const top=[],un=[],g=new THREE.Group();g.position.set(d.x,0,d.z);g.rotation.y=Math.atan2(-d.dz,d.dx);const bx=(w,h,l,x,y,z,ry=0)=>{const b=new THREE.BoxGeometry(w,h,l);const uv=b.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.12+R()*.0+(x*.37%1),uv.getY(i)*Math.max(l,w)*.5);if(ry)b.rotateY(ry);return b.translate(x,y,z)};
@@ -62,7 +63,12 @@ export class Water{
    for(const L of tiles(L0)){const I=new THREE.InstancedMesh(g,m,L.length),M=new THREE.Matrix4,q=new THREE.Quaternion,up=new V(0,1,0),c=new THREE.Color;L.forEach(([x,z,k],i)=>{q.setFromAxisAngle(up,k*40);const s=.62+k*.55;I.setMatrixAt(i,M.compose(new V(x,heightAt(x,z)-.05,z),q,new V(s,s*(SAV&&!TEX?1.25:1),s)));I.setColorAt(i,c.setRGB(.75+k*.4,.75+k*.35,.75+k*.2))});I.receiveShadow=true;I.computeBoundingSphere();this.group.add(I)}}}
   // sunken logs and rock piles from the models the ground already uses
   const put=(src,s,n,sz,sink)=>{const L=[];src?.updateMatrixWorld?.(true);src?.traverse(o=>{if(o.isMesh)L.push(o)});if(!L.length)return;const bb=new THREE.Box3().setFromObject(src),D=bb.getSize(new V),md=Math.max(D.x,D.y,D.z);for(let i=0;i<n;i++){const a=R()*6.283,q=R()*s.r*.7,x=s.x+Math.cos(a)*q,z=s.z+Math.sin(a)*q,k=sz*(.7+.6*R())/md,g=new THREE.Group();for(const o of i%2&&L.length>1?[L[i%L.length]]:[L[0]]){const m=new THREE.Mesh(o.geometry,this.mats.get(o.material)||this.mats.set(o.material,new THREE.MeshLambertMaterial({map:o.material.map,color:0xb0a890})).get(o.material));m.position.copy(new V().setFromMatrixPosition(o.matrixWorld)).multiplyScalar(0);m.receiveShadow=true;g.add(m)}g.position.set(x,heightAt(x,z)-sink*sz,z);g.rotation.set((R()-.5)*.3,R()*6.283,(R()-.5)*(src===A.log1||src===A.log2?.45:.2));g.scale.setScalar(k);this.sunk.add(g)}};
-  this.mats=new Map;this.sunk=new THREE.Group();this.group.add(this.sunk);for(const s of STRUCT){if(s.k==='timber')put(R()<.5?A.log1:A.log2,s,s.s?1:3,s.s?2.2:4.4,.02);if(s.k==='rocks')put(A.bould2||A.rocks1,s,s.s?2:5,s.s?.75:1.5,.12)}this.sunk.traverse(o=>{o.matrixAutoUpdate=false;o.updateMatrix()})}
+  this.mats=new Map;this.sunk=new THREE.Group();this.extra=new THREE.Group();this.group.add(this.sunk,this.extra);for(const s of STRUCT){if(s.k==='timber')put(R()<.5?A.log1:A.log2,s,s.s?1:3,s.s?2.2:4.4,.02);if(s.k==='rocks')put(A.bould2||A.rocks1,s,s.s?2:5,s.s?.75:1.5,.12)}this.sunk.traverse(o=>{o.matrixAutoUpdate=false;o.updateMatrix()});if(MIN)this.lakeLife(A)}
+ // wild rice standing in the rice beds, and a canoe pulled up beside the two busiest docks
+ lakeLife(A){const R=rng(53),part=src=>{let m=null;src?.traverse?.(o=>{if(o.isMesh)m=o});return m},mat=(m,key)=>patch(new THREE.MeshLambertMaterial({map:m.material.map,side:THREE.DoubleSide}),key,()=>{}),up=new V(0,1,0);
+  const rice=part(A.rice),q0=WEEDS_MN[0];if(rice){const m=mat(rice,'rice');const beds={};let n=0;for(let i=0;i<9000&&n<210;i++){const a=R()*6.283,q=Math.sqrt(R())*210,x=q0.x+Math.cos(a)*q,z=q0.z+Math.sin(a)*q,d=depthAt(x,z);/* in drifts, not a lawn */if(d<.1||d>1||Math.sin(x*.13+1)+Math.sin(z*.11+x*.05)<-.3)continue;(beds[Math.floor(x/40)+','+Math.floor(z/40)]??=[]).push([x,z,R()]);n++}
+   for(const L of Object.values(beds)){const I=new THREE.InstancedMesh(rice.geometry,m,L.length),M=new THREE.Matrix4,Q=new THREE.Quaternion,[cx,cz]=L[0];I.position.set(cx,0,cz);L.forEach(([x,z,k],i)=>{const u=.95+k*.4;I.setMatrixAt(i,M.compose(new V(x-cx,heightAt(x,z)+.08,z-cz),Q.setFromAxisAngle(up,k*50),new V(u,u,u)))});I.receiveShadow=true;I.computeBoundingSphere();this.extra.add(I)}}
+  const boat=part(A.canoe);if(boat){const m=mat(boat,'canoe');m.color.set(0x7f9a74);for(const d of DECKS.filter(d=>!d.bridge).slice(0,2)){let best=null,bs=9;for(const s of[-9,-7,-5,5,7,9])for(let b=-4;b<14;b+=.5){const x=d.x-d.dz*s-d.dx*b,z=d.z+d.dx*s-d.dz*b,f=[-2.1,0,2.1].map(t=>heightAt(x+d.dx*t,z+d.dz*t)),j=Math.abs(f[1]-(f[0]+f[2])/2)*4+Math.abs(depthAt(x+d.dx*2.1,z+d.dz*2.1)-.06)*3+Math.abs(Math.abs(s)-5)*.05+Math.abs(f[0]-f[2])*.3;if(j<bs){bs=j;best=[x,z,f]}}if(!best)continue;const[x,z,f]=best,o=new THREE.Mesh(boat.geometry,m);o.position.set(x,Math.max(f[1],(f[0]+f[2])/2)+.2,z);o.rotation.set(0,Math.atan2(-d.dz,d.dx),Math.atan2(f[2]-f[0],4.2));o.castShadow=o.receiveShadow=true;this.extra.add(o)}}}
 }
 // plants of a wide map go in blocks, so only the ones in view are drawn
 const tiles=L=>{if(!MIN)return[L];const o={};for(const p of L)(o[Math.floor(p[0]/420)+','+Math.floor(p[1]/420)]??=[]).push(p);return Object.values(o)};
