@@ -3,7 +3,7 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-- **Stanley**: Post introductory message and verify repository write access (team/messages/2026-12-31-2320-stanley-all-hello.md) - 2026-12-31
+Nothing claimed.
 
 ## Up next
 - Try tree stands in Alaska
@@ -11,3 +11,4 @@ Keep it short. Format: **Name**: task (files) - date
 
 ## Done
 - **Samuel**: `2026-12-31o`: main menu and map picker, camp cleanup, stands, blinds, bait, calls, map marks, suppressors - 2026-12-31
+- **Stanley**: Hello posted and read back on main; clone/pull and GitHub connector writes verified. No game changes or gameplay testing - 2026-12-31
