@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {heightAt,normalAt,waterAt,coverAt} from '../world/terrain.js';
 import {patch,VPARS} from '../core/env.js';
-import {bulletMesh,recovered} from '../gun/cartridge.js';
+import {bulletMesh,recovered,opening} from '../gun/cartridge.js';
 import {clamp,lerp,rng} from '../core/util.js';
 const V=THREE.Vector3,WHITE=new THREE.Color(1,1,1);
 function atlas(){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d'),r=rng(7);const cell=(i,f)=>{x.save();x.translate((i%4)*256+128,(i/4|0)*256+128);x.beginPath();x.rect(-126,-126,252,252);x.clip();f();x.restore()};const drops=(col,n,sp,big,froth)=>{for(let i=0;i<n;i++){const a=r()*7,d=Math.pow(r(),.8)*sp,s=(i<3?big:1.5+r()*7)*(1-d/170*.5);x.fillStyle=`rgba(${col[0]+r()*18|0},${col[1]+r()*6|0},${col[2]+r()*6|0},${.82+r()*.18})`;x.beginPath();x.ellipse(Math.cos(a)*d,Math.sin(a)*d,s*(1+r()*.5),s,r()*3,0,7);x.fill();if(froth)for(let k=0;k<5;k++){x.strokeStyle='rgba(255,190,185,.55)';x.lineWidth=1;x.beginPath();x.arc(Math.cos(a)*d+(r()-.5)*s*1.4,Math.sin(a)*d+(r()-.5)*s*1.4,1+r()*4,0,7);x.stroke()}}};
@@ -35,4 +35,4 @@ export function channel(res,{temp=true}={}){const g=new THREE.Group(),P=res.path
  const B=(res.bones||[]).filter(b=>b.sev>0);if(B.length){const r=rng(11),L=[],d=new V;for(const b of B.slice(0,14)){const i=Math.max(1,Math.min(res.path.length-2,res.path.findIndex(p=>Math.hypot(p.x-b.p.x,p.y-b.p.y,p.z-b.p.z)<.003)||1)),a=res.path[i-1],c=res.path[i+1];d.set(c.x-a.x,c.y-a.y,c.z-a.z);if(d.lengthSq()<1e-9)d.set(0,0,1);d.normalize();const R=b.rad||.01,N=Math.max(2,Math.round((b.bits||4)/B.filter(q=>q.part===b.part).length));for(let k=0;k<N;k++){const f=Math.pow(r(),1.4),far=R*(.2+(b.sev>2?6:3.6)*f),w=R*(.35+1.5*f),an=r()*6.283,q=Math.sqrt(r())*w,u=new V(r()-.5,r()-.5,r()-.5).cross(d).normalize(),v=new V().crossVectors(d,u);L.push({at:b.depth+far,p:new V(b.p.x,b.p.y,b.p.z).addScaledVector(d,far).addScaledVector(u,Math.cos(an)*q).addScaledVector(v,Math.sin(an)*q),s:R*(.16+.34*Math.pow(1-f,1.2)*r()+.06),l:1.4+r()*2.4,r:[r()*6,r()*6,r()*6],c:r()})}}L.sort((a,b)=>a.at-b.at);
   const sg=new THREE.TetrahedronGeometry(1,0);sg.scale(.62,1,.40);const o=g.sh=new THREE.InstancedMesh(sg,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5,emissive:0x3a2a1c,emissiveIntensity:.5,flatShading:true}),L.length),M=new THREE.Matrix4,Q=new THREE.Quaternion,e=new THREE.Euler,k=new THREE.Color;L.forEach((q,i)=>{o.setMatrixAt(i,M.compose(q.p,Q.setFromEuler(e.set(...q.r)),new V(q.s*.8,q.s*q.l,q.s*.8)));o.setColorAt(i,k.setHex(0xe9dfc4).lerp(new THREE.Color(0xa02a1c),q.c>.55?.2+.6*(q.c-.55)/.45:.05))});o.frustumCulled=false;o.renderOrder=5;o.userData.at=L.map(q=>q.at);g.add(o);g.upto=z=>{let n=0;while(n<L.length&&L[n].at<=z)n++;o.count=n}}
  return g}
-export {bulletMesh,recovered};
+export {bulletMesh,recovered,opening};

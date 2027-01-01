@@ -130,3 +130,4 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background
 #bFire{background-image:linear-gradient(to top,#ff5a1f88 var(--q,0%),transparent 0)}
 
 #tools button i{display:block;font-style:normal;font-size:15px;opacity:.72}.row u{text-decoration:none;color:#ffc58a;margin-right:8px}#tools button span{min-width:0}
+.bn{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--ln)}.bn h3{margin:0 0 4px;font-size:20px}.bn p{margin:0 0 6px}
