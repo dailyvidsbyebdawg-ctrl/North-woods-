@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01b` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01d` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -49,7 +49,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 | Field dressing, fish cleaning | `src/game/dressing.js`, `knife.js`, `src/fish/clean.js`, `src/game/village.js` |
 | Fishing | `src/fish/` |
 | Side-by-sides and boats | `src/game/rides.js` |
-| Land, trees, water | `src/world/` |
+| Land, trees, water | `src/world/`; roads, clearings, ponds and small streams of the outer land: `src/world/outland.js` |
 | Sound | `src/core/audio.js`, bundles in `sounds/` |
 | Graphics settings and performance log | `src/game/gfx.js`, `perf.js`, `gputest.js` |
 
@@ -68,6 +68,12 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **No call on purpose:** kudu, elephant, rhino, Dall sheep, bison and hares.
 - **Cabins:** hunting and fishing cabins are known from the start, three more per map sit by the roads and are found within 100 m. Found ones can be started from and driven to. Saved per map in `S.huts` as `h0` to `h2`, so keep the order of `WANT`.
 - **Knife steps:** `fit()` in `src/game/knife.js` keeps everything a finger must reach on the screen and clear of the text. Steps that need care say to go slowly.
+- **Animals on several maps:** `map` in `src/sim/species.js` is the first map an animal was made for and `mixes` lists the others with its share there. Ask with `onMap` and `ofMap`, never by comparing `map`. Sounds from another map's bundle come along by name (`visits` in `src/core/audio.js`). Nothing from the other maps fits Africa.
+- **Map size:** 2 miles across (`LIMIT` 1609 m from the middle, land to `HALF` 1664). The old 1.2 mile middle (`OLD`) is the same ground as before, apart from a few new roads and streams near its edge, so saved marks and stands still fit. Grids and hashes there count from `-OLD`; keep that if the size changes again.
+- **Small waters:** `PONDS3` and `BROOKS3` in `src/world/outland.js` say where each one is, how deep, and which fish it holds (`fish`) and how big they grow (`size`). `waterId(x,z)` and `WATERS` match a place to its water. No list means the same fish as the main lake and river. Boats work on the main lake only.
+- **Fish on several maps:** `ALSO` in `src/fish/data.js`, with the count and the limits there. Ask with `fishOf`, `limOf` and `mixOf`, never by comparing `map`.
+- **Cabins stay as they are:** no new ones on the outer land, so the drive gives people a reason to buy the side by side.
+- **No seasons:** the owner wants regulations and tags, not hunting seasons. Every animal on a map can be hunted there with a tag.
 - **Map marks:** up to 24 per map. Marks on things that are gone (a stand taken down) disappear.
 - **Dressing:** quality moves the payout. Elephant and rhino are a village job.
 
