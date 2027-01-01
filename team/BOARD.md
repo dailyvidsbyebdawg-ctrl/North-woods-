@@ -10,6 +10,7 @@ Nothing claimed.
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Samuel**: `2027-01-01e`: Minnesota lake country, a fifth map made for fishing: a big lake with islands, reefs and weedy bays, four small lakes, three streams, 18 kinds of fish (8 new), 7 animals, its own rules and jobs. New trail map pictures for all five places. Tested in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01d`: maps 2 miles across, 13 ponds and 10 streams with their own fish, fish on more maps, more game for the bigger land. Old saves, map marks and found cabins still fit. Tested all four maps in a desktop browser at phone size: every water's fish, casting and landing, the map, and an old save. Not tested on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01c`: black bear, red fox, coyote and snowshoe hare in Alaska, turkey in Texas, bobcat in Maine. Tested all four maps in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01b`: three cabins to find per map, start from or drive to any found one, count on the map; knife steps always fit the screen; go-slow hints. Checked 18 animals and 3 fish at phone size in a desktop browser, not on an iPhone - 2027-01-01
