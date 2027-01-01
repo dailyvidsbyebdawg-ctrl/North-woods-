@@ -3,7 +3,7 @@ import {describe} from '../wildlife/traits.mjs';
 import {SPECIES,ofMap,mixOf,onMap} from '../sim/species.js';
 import {fromLog,reach} from './level.js';
 import {FISH} from '../fish/data.js';
-import {LOADS,RIFLES,OPTICS,byId,CART} from '../sim/data.js';
+import {LOADS,RIFLES,OPTICS,byId,CART,loadsFor} from '../sim/data.js';
 import {build} from '../sim/build.js';
 const KEY='north-woods-hunt-1';
 export const PACE={action:{n:'Action',d:'Plenty of game, calmer animals, steadier hands.',herd:170,sense:.45,flee:60,find:16,calls:26,charge:.25,maul:.5,sway:.55,clock:5},balanced:{n:'Balanced',d:'Wind, noise and patience matter. Something is usually within a short walk.',herd:124,sense:.75,flee:95,find:34,calls:48,charge:.4,maul:.7,sway:1,clock:4},real:{n:'True to life',d:'Few animals, sharp senses, real wobble, no aiming help.',herd:62,sense:1.15,flee:150,find:110,calls:130,charge:.4,maul:.85,sway:1.35,clock:2.5}};
@@ -33,8 +33,27 @@ export function ensureJobs(){S.jobs=S.jobs.filter(j=>{const f=JOBS.map(f=>f()).f
 export function doneJobs(h){const a=ensureJobs(),o=[];a.forEach(j=>{const k=j.k;if(j.fish)return;if(j.sp&&j.sp!==h.sp)return;if(k.zone&&!k.zone.test(h.zone))return;if(k.pts&&h.pts<k.pts)return;if(k.max&&h.yd>k.max)return;if(k.min&&h.yd<k.min)return;if(k.late&&S.time<k.late)return;if(k.one&&h.shots>1)return;if(k.meat!==undefined&&h.meat>k.meat)return;if(k.lb&&h.lb<k.lb)return;if(k.act&&h.act!==k.act)return;if(k.iron&&h.optic!=='iron')return;if(k.drts&&h.run>6)return;o.push(j)});S.jobs=S.jobs.filter(j=>!o.some(q=>q.t===j.t));ensureJobs();return o}
 export const rifle=()=>build(byId(RIFLES,S.cur),S.rifles[S.cur]?.pt),kit=()=>S.rifles[S.cur],loadNow=()=>byId(LOADS,kit().load),optic=()=>byId(OPTICS,kit().optic);
 
-// Out on a hunt you have every round for the load you left the cabin with. Any other load is only what is in the storage box
-export const field={on:false,load:'',have(l){const n=S.ammo[l]||0;return this.on&&l!==this.load?Math.min(n,S.rides.box.ammo[l]||0):n},spend(l){S.ammo[l]=Math.max(0,(S.ammo[l]||0)-1);if(this.on&&l!==this.load){const b=S.rides.box.ammo;b[l]=Math.max(0,(b[l]||0)-1);if(!b[l])delete b[l]}}};
+// What one person really carries on foot, in rounds: pockets, a belt or a spare magazine. Bigger cartridges take more room
+const ROOM={'22LR':100,'223':60,'300BLK':60,'65G':60,'7PRC':20,'300WM':20,'338WM':20,'375':20,'4570':20,'12':25};
+export const pocketRoom=c=>ROOM[c]||30,stepOf=c=>c==='22LR'?25:ROOM[c]===60?10:5;
+// What you leave camp with: your own choice if you made one, or else mostly the load in the rifle and a few of two others
+export function packed(){const k=kit(),c=rifle().c,M=pocketRoom(c),st=stepOf(c),own=loadsFor(c).filter(l=>S.ammo[l.id]>0).map(l=>l.id),main=own.includes(k.load)?k.load:null,o={};
+ if(k.pk){for(const id of own)if(k.pk[id]>0)o[id]=Math.min(S.ammo[id],k.pk[id]);if(main&&!o[main])o[main]=Math.min(S.ammo[main],st)}
+ else{const sp=own.filter(id=>id!==main).slice(0,2);for(const id of sp)o[id]=Math.min(S.ammo[id],st);if(main)o[main]=Math.min(S.ammo[main],M-sp.reduce((a,id)=>a+o[id],0))}
+ let t=total(o);while(t>M){const id=Object.keys(o).sort((a,b)=>(a===main)-(b===main)||o[b]-o[a])[0],q=Math.min(o[id],t-M);o[id]-=q;t-=q;if(!o[id])delete o[id]}return o}
+export const total=o=>Object.values(o).reduce((a,n)=>a+n,0);
+export function packIt(id,d){const k=kit(),c=rifle().c,o=packed(),n=o[id]||0,st=stepOf(c),M=pocketRoom(c);let free=M-total(o);if(d>0&&free<1){/* full: the biggest other pile makes room */const q=Object.keys(o).filter(x=>x!==id&&!(x===k.load&&o[x]<=st)).sort((a,b)=>o[b]-o[a])[0];if(q){const g=Math.min(st,o[q]);o[q]-=g;free+=g;if(!o[q])delete o[q]}}const m=d>0?Math.min(S.ammo[id]||0,n+Math.min(free,st-n%st||st)):Math.max(0,n-(n%st||st));if(m>0)o[id]=m;else delete o[id];k.pk=o}
+// The sights stay where they were set: with other ammunition in the field they are off by the difference. At camp they are set again
+export const sightLoad=()=>{const z=kit().zl,l=loadNow(),q=z&&z!==l.id&&S.pace!=='action'?byId(LOADS,z):null;return q&&q.c===l.c&&!q.pel&&!l.pel?q:null};
+// Out on a hunt you have the rounds in your pockets. The rest stays in camp, or in the storage box of the side-by-side until you walk back to it
+export const field={on:false,pk:{},
+ leave(rod){const b=S.rides.box.ammo;this.pk=rod?{}:packed();for(const id in this.pk)if(b[id]>0){b[id]=Math.min(b[id],Math.max(0,(S.ammo[id]||0)-this.pk[id]));if(!b[id])delete b[id]}},
+ have(l){const n=S.ammo[l]||0;return this.on?Math.min(n,this.pk[l]||0):n},
+ // rounds of this cartridge there is still room for on you
+ left(c){let f=1;for(const id in this.pk)f-=this.pk[id]/pocketRoom(byId(LOADS,id).c);return Math.max(0,Math.floor(f*pocketRoom(c)+1e-6))},
+ take(id,n){const b=S.rides.box.ammo,m=Math.min(n,b[id]||0,this.left(byId(LOADS,id).c));if(m>0){this.pk[id]=(this.pk[id]||0)+m;b[id]-=m;if(!b[id])delete b[id]}return Math.max(0,m)},
+ stow(id,n){const b=S.rides.box.ammo,m=Math.min(n,this.pk[id]||0);if(m>0){b[id]=(b[id]||0)+m;this.pk[id]-=m;if(!this.pk[id])delete this.pk[id]}return m},
+ spend(l){S.ammo[l]=Math.max(0,(S.ammo[l]||0)-1);if(this.on){this.pk[l]=Math.max(0,(this.pk[l]||0)-1);if(!this.pk[l])delete this.pk[l]}}};
 
 // the same for a landed fish. c: {sp,cm,lb,kind,keep}
 export function fishJobs(c){const o=ensureJobs().filter(j=>j.fish===c.sp&&(!j.k.in||c.cm/2.54>=j.k.in)&&(!j.k.lb||c.lb>=j.k.lb)&&(!j.k.one||c.kind===j.k.one)&&(!j.k.keep||c.keep));S.jobs=S.jobs.filter(j=>!o.some(q=>q.t===j.t));ensureJobs();return o}
