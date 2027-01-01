@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2026-12-31o` when this was written). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01a` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -72,6 +72,8 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - Short CSS class names clash (`.mt`, `.cs`, `.ch` are taken). Check `style.css` first.
 - Building shaders during play freezes phones. Warm them up while loading (`src/core/warm.js`).
 - Too much graphics memory freezes the picture on iPhone. Keep shadows and textures lean.
+- Dead bodies: anything that limits how fast a body part moves up must never hold it below the ground, or bodies vanish into steep hills (`src/beast/ragdoll.js`).
+- Animals slow down uphill by species (`CLIMB` in `src/beast/ai.js`), and hurt ones go around steep faces.
 - Blood must sit on the real ground or plant surface, or it looks like it floats.
 
 ## Not checked yet
