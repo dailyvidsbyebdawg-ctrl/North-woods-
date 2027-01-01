@@ -39,7 +39,7 @@ export const PARTS={
   {id:'m20',n:()=>'20-round magazine',d:'Straight, and still clears the ground from a bipod.',lv:2,p:22,fit:r=>/^(ar556|blk)$/.test(r.id),m:holds(20,.2)},
   {id:'m25',n:()=>'25-round magazine',d:r=>r.id==='cz457'?'A whole afternoon of rabbits.':'A steel box with a steep curve for the fat Grendel case.',lv:r=>r.id==='cz457'?2:3,p:r=>r.id==='cz457'?42:34,fit:r=>/^(cz457|grendel)$/.test(r.id),m:holds(25,.2)},
   {id:'m30',n:()=>'30-round magazine',d:'For a sounder of hogs. Long, and heavy when full.',lv:3,p:28,fit:r=>/^(ar556|blk)$/.test(r.id),m:holds(30,.25)},
-  {id:'plug',n:()=>'Magazine plug, 2 shells',d:'A dowel in the tube. Three shots in all, the rule for ducks, doves and geese.',lv:1,p:6,fit:tube,m:o=>{o.cap=2;o.lb+=.02}},
+  {id:'plug',n:()=>'Magazine plug, 3 shells',d:'A dowel in the tube. Three shots in all, the rule for ducks, doves and geese.',lv:1,p:6,fit:tube,m:o=>{o.cap=3;o.lb+=.02}},
   {id:'ext',n:()=>'Tube extension, 7 shells',d:'Three more in the tube, out near the muzzle.',lv:3,p:70,fit:r=>r.id==='r870',m:holds(7,.25)}],
  sling:[
   {id:'leather',n:()=>'Leather shooting sling',d:'Wrap an arm in it to steady a standing or kneeling shot. Easier on a run.',lv:1,p:38,fit:()=>true,m:o=>{o.lb+=.3;o.loop=.82;o.carry=.8}},

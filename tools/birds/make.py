@@ -395,7 +395,18 @@ def insides(name,o,J,T):
     hh['heart']=go(A([h['heart']]),A([0]))[0].tolist();hh['hip']=J['Pelvis'][:2].tolist();hh['elbow']=[float(J['Wing.L'][0]),float(J['Wing.L'][1]*.6)];parts=[]
     for p in h['parts']:
         x=dict(p);x['c']=[round(float(z),4) for z in Q[p['v0']:p['v0']+p['vn']].mean(0)];r=np.ptp(Q[p['v0']:p['v0']+p['vn']],axis=0).prod()/max(1e-12,np.ptp(P[p['v0']:p['v0']+p['vn']],axis=0).prod());x['ml']=round(float(p['ml']*r),2);parts.append(x)
-    hh['parts']=parts;s=json.dumps(hh,separators=(',',':')).encode();s+=b' '*(-len(s)%4);open(AN+f'body_{name}.bin','wb').write(gzip.compress(struct.pack('<I',len(s))+s+Q.astype('<f4').tobytes()+w.tobytes()+mp[j].tobytes()+I,9,mtime=0))
+    # what runs along the neck or a leg takes its weights from the skin beside it, so that it stays inside however the bird bends
+    HP,_,_,HJ,HW,_=build(o,'high')[2].done();HW=np.round(HW*255).astype(int);HW[:,0]+=255-HW.sum(1);HD=A(SI)[np.take_along_axis(HJ,HW.argmax(1)[:,None],1)[:,0]];LG=['Thigh.L','Thigh.R','Shank.L','Shank.R','Foot.L','Foot.R'];NK=['Neck','Neck2']
+    belly=HP[~np.isin(HD,LG)][:,1].min()+.012*o['k']
+    def ride(Q,dom,w,j,bone):
+        w=w.copy();j=j.copy();nx=J['Neck'];hl=np.isin(HD,LG);front=(dom!='Head')&~np.isin(dom,LG)&~np.char.startswith(dom.astype(str),'Wing')&(np.isin(dom,NK)|(Q[:,1]>nx[1]*1.03)&(Q[:,0]<nx[0]*.8))
+        for m_,sel in((front,np.where(~hl)[0]),((np.isin(dom,LG)|(Q[:,1]<belly))&~bone,np.where(hl)[0])):
+            ve=np.where(m_)[0]
+            for v_ in np.array_split(ve,max(1,len(ve)//64)):
+                if len(v_):k_=sel[((Q[v_][:,None]-HP[sel][None])**2).sum(-1).argmin(1)];w[v_]=HW[k_];j[v_]=HJ[k_]
+        return w.astype('u1'),j.astype('u1')
+    bone=np.concatenate([np.full(p['vn'],p['t']=='legbone') for p in h['parts']]);w0,j0=ride(Q,dom,w,mp[j],bone)
+    hh['parts']=parts;s=json.dumps(hh,separators=(',',':')).encode();s+=b' '*(-len(s)%4);open(AN+f'body_{name}.bin','wb').write(gzip.compress(struct.pack('<I',len(s))+s+Q.astype('<f4').tobytes()+w0.tobytes()+j0.tobytes()+I,9,mtime=0))
     # the detailed set
     d=unz(AT+'ptarmigan.bin');n=struct.unpack('<I',d[:4])[0];h=json.loads(d[4:4+n]);b=4+n;out=bytearray();L=[]
     def put(x):
@@ -403,7 +414,9 @@ def insides(name,o,J,T):
         r=[len(out),len(x)];out.extend(x);return r
     for l in h['layers']:
         v=l['v'];lo,hi=A(l['lo']),A(l['hi']);P=lo+np.frombuffer(d,'<u2',v*3,b+l['P'][0]).reshape(-1,3)/65535*(hi-lo);N=np.frombuffer(d,'i1',v*3,b+l['N'][0]).reshape(-1,3)/127.;w=np.frombuffer(d,'u1',v*4,b+l['W'][0]).reshape(-1,4);j=np.frombuffer(d,'u1',v*4,b+l['J'][0]).reshape(-1,4)
-        dom=A(bones)[np.take_along_axis(j,w.argmax(1)[:,None],1)[:,0]];Q_,N_=go(P,grp(dom),N);lo,hi=Q_.min(0),Q_.max(0);L.append({'k':l['k'],'v':v,'lo':lo.tolist(),'hi':hi.tolist(),'P':put(np.round((Q_-lo)/(hi-lo)*65535).astype('<u2').tobytes()),'N':put(np.round(N_*127).astype('i1').tobytes()),'W':put(w.tobytes()),'J':put(mp[j].tobytes())})
+        dom=A(bones)[np.take_along_axis(j,w.argmax(1)[:,None],1)[:,0]];Q_,N_=go(P,grp(dom),N);lo,hi=Q_.min(0),Q_.max(0)
+        w,j=ride(Q_,dom,w,mp[j],np.full(v,l['k']=='skeleton'))
+        L.append({'k':l['k'],'v':v,'lo':lo.tolist(),'hi':hi.tolist(),'P':put(np.round((Q_-lo)/(hi-lo)*65535).astype('<u2').tobytes()),'N':put(np.round(N_*127).astype('i1').tobytes()),'W':put(w.tobytes()),'J':put(j.tobytes())})
     s=json.dumps({'base':h['base'],'layers':L}).encode();s+=b' '*(-len(s)%4);open(AT+f'{name}.bin','wb').write(gzip.compress(struct.pack('<I',len(s))+s+bytes(out),9,mtime=0));return Q,hh
 if __name__=='__main__':
     for name in(sys.argv[1:] or SP):

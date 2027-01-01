@@ -1,18 +1,18 @@
 // Magazine limits for hunting, by place and animal, as the real rules have them.
 // Maine, Title 12 section 11214: a semi-auto used for hunting may hold no more than 5 in the magazine. .22 rimfire is exempt, and so is anything worked by hand.
-// Texas: no limit on what a legal gun holds for game animals or upland birds. Migratory birds anywhere in the US: a shotgun holds 3 in all, plugged.
+// Texas: no limit on what a legal gun holds for game animals or upland birds. Migratory birds anywhere in the US: a shotgun holds 3 in all, plugged (cap here counts every shell in the gun).
 // Alaska: no magazine limit we know of, but big game may not be taken with a rimfire rifle (5 AAC 92.085). over() answers -1 for that
 // South Africa sets no magazine limit for rifles.
 import {SPECIES,ofMap,onMap} from './species.js';
 import {BUILD} from './terminal.js';
 const PLACE={maine:'Maine',texas:'Texas',savanna:'Africa',alaska:'Alaska'},BIG=/^(akmoose|caribou|dall|grizzly|bear|wolf|bison)$/,RIM=/^22LR$/;
 // Returns the most rounds the magazine may hold for this animal here, or 0 for no limit. Give a bird mig:1 and the three-shell rule applies to it
-export function magMax(map,sp,r){let m=0;if(map==='maine'&&/^(semi|auto)$/.test(r.act)&&r.c!=='22LR')m=5;if(SHOT.test(r.c)&&SPECIES[sp]?.mig&&map!=='savanna')m=2;return m}
+export function magMax(map,sp,r){let m=0;if(map==='maine'&&/^(semi|auto)$/.test(r.act)&&r.c!=='22LR')m=5;if(SHOT.test(r.c)&&SPECIES[sp]?.mig&&map!=='savanna')m=3;return m}
 const SHOT=/^(10|12|20)$/;
 export const over=(map,sp,r)=>{if(map==='alaska'&&BIG.test(sp)&&RIM.test(r.c))return-1;const m=magMax(map,sp,r);return m&&r.cap>m?m:0};
 export const fine=fee=>Math.max(150,Math.round(fee*.6/10)*10);
 // One line for the workbench and the hunt screen
-export function legal(map,r){const bad=ofMap(map).filter(s=>over(map,s,r));if(!bad.length)return'';if(over(map,bad[0],r)<0)return'Alaska big game takes a centerfire rifle. A .22 is fine for fox, coyote, hare and ptarmigan, but moose, caribou, sheep, bear, wolf or bison with it costs a fine and the pay.';const all=ofMap(map);const m=magMax(map,bad[0],r);if(bad.every(s=>SPECIES[s].mig))return`This shotgun holds ${r.cap}. Ducks, geese and doves allow ${m} in the magazine and one in the chamber, so fit the plug under Gunsmith or you pay a fine.`;return bad.length===all.length?`${PLACE[map]} allows ${m} rounds in a semi-auto for hunting. This one holds ${r.cap}, so every animal costs a fine and the pay.`:`This gun holds ${r.cap}. ${bad.map(s=>SPECIES[s].n).join(', ')}: ${m} in the magazine at most here, or you pay a fine.`}
+export function legal(map,r,tags){/* with tags, duck and dove rules come up only for someone after ducks and doves */const bad=ofMap(map).filter(s=>over(map,s,r)&&!(tags&&SPECIES[s].mig&&!(tags[s]>0)));if(!bad.length)return'';if(over(map,bad[0],r)<0)return'Alaska big game takes a centerfire rifle. A .22 is fine for fox, coyote, hare and ptarmigan, but moose, caribou, sheep, bear, wolf or bison with it costs a fine and the pay.';const all=ofMap(map);const m=magMax(map,bad[0],r);if(bad.every(s=>SPECIES[s].mig))return`This shotgun holds ${r.cap}. Ducks, geese and doves allow ${m} shells in all, so fit the plug under Gunsmith or you pay a fine.`;return bad.length===all.length?`${PLACE[map]} allows ${m} rounds in a semi-auto for hunting. This one holds ${r.cap}, so every animal costs a fine and the pay.`:`This gun holds ${r.cap}. ${bad.map(s=>SPECIES[s].n).join(', ')}: ${m} loaded at most here, or you pay a fine.`}
 // Migratory birds, 50 CFR 20.21, checked January 2027: a shotgun of 10 gauge or smaller and never a rifle, three shells in all, and no lead on ducks or geese.
 // Returns what is wrong with this gun and load for this bird here, or nothing
 // Bag limits for a day, read from the state and province pages in January 2027. duck: all ducks together

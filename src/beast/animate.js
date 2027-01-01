@@ -116,7 +116,7 @@ export class BirdRig{
 const FZ={mallard:{k:.33,flap:7.2,amp:.62},blackduck:{k:.33,flap:7.2,amp:.62},yellowbill:{k:.32,flap:7.2,amp:.62},pintail:{k:.33,flap:6.8,amp:.62,up:1.5},woodduck:{k:.28,flap:7.8,amp:.62,air:.18},teal:{k:.22,flap:9.5,amp:.62},canada:{k:.54,flap:4.1,amp:.55,up:1.52},snow:{k:.46,flap:4.6,amp:.55,up:1.5},egyptian:{k:.52,flap:4.3,amp:.55,up:1.45},grouse:{k:.31,flap:13,amp:.75,up:1.3},dove:{k:.16,flap:8.5,amp:.8,up:1.2}};
 for(const q in FZ){const z=FZ[q];BZ[q]={len:.62*z.k,v:3.1*z.k,lift:.085*z.k,yc:.02*z.k,die:.5,flap:z.flap,span:1,...z}}
 export class FowlRig extends BirdRig{
- bind(root){super.bind(root);this.open=null;root.traverse(o=>{if(o.isMesh&&/Wings open/.test(o.material.name))this.open=o});const P=this.P,d=(a,b)=>Math.atan2(P[b][1]-P[a][1],P[a][0]-P[b][0]);this.a1=d('Neck','Neck2');this.a2=d('Neck2','Head');this.wings(this.wOut?1:0)}
+ bind(root){super.bind(root);this.open=null;root.traverse(o=>{if(o.isMesh&&/Wings open/.test(o.material.name))this.open=o});const P=this.P,d=(a,b)=>Math.atan2(P[b][1]-P[a][1],P[a][0]-P[b][0]);this.a1=d('Neck','Neck2');this.a2=d('Neck2','Head');/* how far to bend down so that the bill just meets the ground */{const l=(a,b)=>Math.hypot(P[b][1]-P[a][1],P[a][0]-P[b][0]),u=l('Neck','Neck2'),w=l('Neck2','Head'),h=P.Neck[1]-.25*w;let m=.2;while(m<1.45&&u*Math.sin(.68*m)+w*Math.sin(Math.min(1.5,1.18*m))<h-.02*this.Z.k)m+=.05;this.gz=m}this.wings(this.wOut?1:0)}
  // on: spread wings shown, folded ones shrunk away inside the body
  wings(on){this.wOut=!!on;if(this.open)this.open.visible=!!on;for(const n of['FoldL','FoldR']){const o=this.b[n];if(o)o.scale.setScalar(on?.01:1)}}
  // dead on the ground or the water: wings shut, whatever they were doing
@@ -124,7 +124,7 @@ export class FowlRig extends BirdRig{
  update(dt,want){super.update(dt,want);const b=this.b,S=this.s,Z=this.Z,f=S.fly,t=this.t;if(!b)return;const on=f>.04;if(on!==this.wOut)this.wings(on);
   // neck. Each part is aimed from where it lies at rest, less what the body under it has already turned
   const pit=b.Pelvis.rotation.z+b.Chest.rotation.z,nk=S.neck,peck=want.chew?Math.max(0,Math.sin(t*5.2))*Math.max(0,Math.sin(t*.9))*.25:0,limp=this.hang||0;let t1=this.a1,t2=this.a2,th=-.02;
-  if(nk>0){const e=Math.min(1.15,nk/1.6);t1=lerp(t1,-.55-peck,e);t2=lerp(t2,-1.05-peck,e);th=.75*e}else if(nk<0){const e=Math.min(1,-nk/.34);t1=lerp(t1,Z.up||1.4,e);t2=lerp(t2,(Z.up||1.4)+.06,e)}
+  if(nk>0){const e=Math.min(1.15,nk/1.6);t1=lerp(t1,-(.55+peck*.5)*this.gz,e);t2=lerp(t2,-Math.min(1.5,(1.05+peck*.5)*this.gz),e);th=.75*e}else if(nk<0){const e=Math.min(1,-nk/.34);t1=lerp(t1,Z.up||1.4,e);t2=lerp(t2,(Z.up||1.4)+.06,e)}
   const air=Z.air??.04;t1=lerp(t1,air,f);t2=lerp(t2,air*.8,f);th=lerp(th,.02,f);if(limp){t1=lerp(t1,-.9,limp);t2=lerp(t2,-1.3,limp);th=lerp(th,.9,limp)}
   const r1=this.a1-t1,r2=this.a2-t2;b.Neck.rotation.set(0,S.yaw*.3*(1-f),r1-pit);b.Neck2.rotation.set(0,S.yaw*.3*(1-f*.6),r2-r1);b.Head.rotation.set(0,S.yaw*.4,th-r2+(want.head||0)*.4);if(b.Tail)b.Tail.rotation.z=(want.gear||0)*-.35*f;
   // wings: down hard, up with the tip trailing and folded. cup: set for landing, lax: nobody flying it
