@@ -1,0 +1,81 @@
+# Sportsman's World: project memory
+
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2026-12-31o` when this was written). Update this file when something here changes.
+
+## What the owner wants
+- A lifelike first-person hunting and fishing game: real rifles, real ammunition, in-depth ballistics and terminal performance.
+- Free roam plus career. Three difficulties: Action, Balanced, True to life (`action`, `balanced`, `real` in code).
+- Sized and tested for an iPhone 14 Pro Max, mostly played **horizontal**, from the home screen app on the GitHub Pages link. Pages is the version that matters.
+- High visual fidelity with little pop-in or fuzz. More performance, but never by lowering quality.
+- Slow motion only for instant kills (high-energy brain, heart and similar hits).
+- Clues rather than messages. Blood trail comes from real blood loss, spots can be inspected, and there is no exact line on the map. Amount of blood: a middle ground, easy to follow without looking fake.
+- Animals easier to find and harder to spook than real life. The owner will say if it gets too easy.
+- Real gear and real rules: magazine limits, bag limits, licences, bait laws.
+- Level progression starting with the .30-30.
+- X-ray follows the bullet through the animal, with hide and muscle opening as it passes. The flat cutaway version was disliked.
+- Every new map gets its own animals, sounds, hunting cabin and fishing cabin.
+- Asset packs (animals, fish, rifles, anatomy, sounds, pictures) are usually made in ChatGPT from a written list.
+
+## Running and shipping
+- Plain HTML, CSS and ES modules with three.js 0.188 (WebGL). No build step: serve the folder and open it.
+- `index.html#maine` (or `texas`, `savanna`, `alaska`) skips the main menu. Useful for tests.
+- Push to `main` and GitHub Pages serves it a minute or two later. Bump `VERSION` in `src/game/perf.js` every release.
+- `.glb` and `.bin` files here are gzipped without changing their names. `unpack()` reads both packed and plain files, so new assets can be added plain.
+- `window.NW` exposes game internals for tests (player, world, save, `startHunt`, `openCamp`, `fire`, `sit`, `doCall` and more).
+- The repo is public: never commit keys or personal information.
+- Saves live in the browser. Old saves must keep loading: `fresh()` in `src/game/save.js` fills in anything missing.
+
+## Where things are
+| Part | Files |
+|---|---|
+| Boot, main loop, hunt flow, buttons | `src/main.js` |
+| Main menu and map picker | `src/game/menu.js`, pictures in `assets/maps/` |
+| Camp tabs | `src/game/screens.js`; fishing in `src/fish/ui.js`; garage in `src/game/garage.js` |
+| Save | `src/game/save.js`; levels in `src/game/level.js` |
+| Map, and your marks on it and the compass | `src/game/map.js`, `src/game/pins.js` |
+| Tree stands, tripod, blind, bait piles | `src/game/stands.js` |
+| Species, calls (`CALLS`), bait (`BAIT`), stands, maps | `src/sim/species.js` |
+| Hunting rules | `src/sim/law.js` |
+| Rifles, cartridges, loads, scopes | `src/sim/data.js` |
+| Gunsmith parts, recoil, loudness (`hush`) | `src/sim/build.js` |
+| Bullet flight and wounds | `src/sim/ballistics.js`, `drag.js`, `terminal.js` |
+| Rifle models, parts, recovered bullets | `src/gun/` |
+| Animal behavior, movement, ragdoll, anatomy | `src/beast/`; coats, antlers and size variation in `src/wildlife/` |
+| Blood and sign | `src/game/blood.js` |
+| Hit report, X-ray | `src/game/autopsy.js`, `cine.js` |
+| Field dressing, fish cleaning | `src/game/dressing.js`, `knife.js`, `src/fish/clean.js`, `src/game/village.js` |
+| Fishing | `src/fish/` |
+| Side-by-sides and boats | `src/game/rides.js` |
+| Land, trees, water | `src/world/` |
+| Sound | `src/core/audio.js`, bundles in `sounds/` |
+| Graphics settings and performance log | `src/game/gfx.js`, `perf.js`, `gputest.js` |
+
+## Decisions worth knowing
+- **Menus:** map and difficulty are chosen only on the main menu. Camp holds tags, gear, rifles and the rest. "Main menu" saves and reloads the page. Scopes are in the Gunsmith.
+- **Ammo:** several loads can be carried, with limits on foot. Hold reload to switch. Sights stay set for the load you left with. The side-by-side box refills you.
+- **Bullets:** each recovered bullet is modeled by construction (copper petals, bonded mushroom, cup and core, partition and so on).
+- **Muzzle devices:** a brake cuts recoil and is heard farther. A suppressor means game spooks from less than half as far, with **no velocity loss**. Every rifle takes one except the Model 94; the 870 shotgun does not either.
+- **Stands:** one on foot, or as many as you own near the side-by-side. They stay until taken down. A tree stand needs a straight, bare trunk. Up high, animals see and smell you less, but moving shows you. A blind hides movement.
+- **Bait:** two on foot. Game comes over hours, mostly early and late.
+  - Maine in October: none for deer, moose, turkey or bear. Coyote and fox are fine.
+  - Texas: fine for the game on that map.
+  - Alaska: none for hoofed game, and no salt.
+  - Africa: the game's own landowner rule, not a researched law.
+  - A baited illegal animal is taken by the warden with a fine. Action difficulty ignores bait law.
+- **No call on purpose:** kudu, elephant, rhino, Dall sheep, bison and hares.
+- **Map marks:** up to 24 per map. Marks on things that are gone (a stand taken down) disappear.
+- **Dressing:** quality moves the payout. Elephant and rhino are a village job.
+
+## Traps already hit
+- Short CSS class names clash (`.mt`, `.cs`, `.ch` are taken). Check `style.css` first.
+- Building shaders during play freezes phones. Warm them up while loading (`src/core/warm.js`).
+- Too much graphics memory freezes the picture on iPhone. Keep shadows and textures lean.
+- Blood must sit on the real ground or plant surface, or it looks like it floats.
+
+## Not checked yet
+- The newest release was tested in a desktop browser at phone size, not on a real iPhone.
+- Tree stands were tried in Maine only, not in Alaska.
+- Bait numbers may be generous, above all corn in Texas.
+
+## History
+`git log` has one line per release, oldest at the bottom.
