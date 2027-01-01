@@ -12,3 +12,14 @@ export const fine=fee=>Math.max(150,Math.round(fee*.6/10)*10);
 // One line for the workbench and the hunt screen
 export function legal(map,r){const bad=Object.keys(SPECIES).filter(s=>(SPECIES[s].map===map||SPECIES[s].also===map)&&over(map,s,r));if(!bad.length)return'';if(over(map,bad[0],r)<0)return'Alaska big game takes a centerfire rifle. A .22 is fine for fox and ptarmigan, but moose, caribou, sheep, bear, wolf or bison with it costs a fine and the pay.';const all=Object.keys(SPECIES).filter(s=>SPECIES[s].map===map||SPECIES[s].also===map);const m=magMax(map,bad[0],r);return bad.length===all.length?`${PLACE[map]} allows ${m} rounds in a semi-auto for hunting. This one holds ${r.cap}, so every animal costs a fine and the pay.`:`This gun holds ${r.cap}. ${bad.map(s=>SPECIES[s].n).join(', ')}: ${m} in the magazine at most here, or you pay a fine.`}
 export const where=r=>{const no=Object.keys(PLACE).filter(m=>legal(m,r)),ok=Object.keys(PLACE).filter(m=>!legal(m,r)).map(m=>PLACE[m]);return no.length?`Fine for hunting in ${ok.join(' and ')}. In ${no.map(m=>PLACE[m]).join(' and ')} it breaks a rule for some animals there, and tagging one brings a fine.`:'No limit on it anywhere you hunt.'};
+
+// Bait. Checked against the state pages in December 2026.
+// Maine: no deer bait June 1 to December 15, nor hunting from a stand or blind over it; no moose or turkey bait September 1 to December 15; bears may be
+// taken over bait only until late September, and this hunt is in October. Nothing bars it for coyote or fox.
+// Texas: fine for game animals, other animals and upland birds on private land (wild turkey in the East Zone is the exception, and this is South Texas).
+// Alaska: never for hoofed big game, and no artificial salt licks at all. Bears with a bait station permit, and a wolf may be taken there too.
+// Southern Africa: on private land it is up to the landowner, and the camp allows it. This one is the game's own rule
+const NOBAIT={maine:{deer:'no deer bait June 1 to December 15',moose:'no moose bait September 1 to December 15',turkey:'no turkey bait September 1 to December 15',bear:'the season for bears over bait ended in September'},alaska:{akmoose:'no bait for hoofed game',caribou:'no bait for hoofed game',dall:'no bait for hoofed game',bison:'no bait for hoofed game'}};
+export const baitLaw=(map,sp)=>NOBAIT[map]?.[sp]||'';
+export const baitOk=(map,k,B)=>Object.keys(B[k].sp).filter(s=>(SPECIES[s].map===map||SPECIES[s].also===map)&&!baitLaw(map,s)&&!(map==='alaska'&&k==='salt'));
+export const baitBad=(map,k,B)=>Object.keys(B[k].sp).filter(s=>(SPECIES[s].map===map||SPECIES[s].also===map)&&(baitLaw(map,s)||map==='alaska'&&k==='salt'));

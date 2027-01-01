@@ -6,7 +6,7 @@ const RW={'22LR':.0075,'223':.027,'300BLK':.035,'65G':.038,'308':.053,'65CM':.05
 const sporter=r=>r.act==='bolt'&&r.id!=='mosin',scoped=r=>sporter(r)&&r.id!=='cz457'&&r.id!=='cz550'&&r.id!=='guide',ar=r=>r.act==='semi',f1=v=>+v.toFixed(2);
 const inch=v=>(Math.round(v*10)/10)+' in.';
 // n name, d what it does, lv level, p price, fit which rifles take it, m how it changes the numbers. Lengths in inches, weights in lb
-export const SLOTS={barrel:'Barrel',muzzle:'Muzzle',trigger:'Trigger',stock:'Stock',bipod:'Bipod',mag:'Magazine',sling:'Sling'};
+export const SLOTS={barrel:'Barrel',muzzle:'Muzzle',trigger:'Trigger',stock:'Stock',bipod:'Bipod',mag:'Mag',sling:'Sling'};
 export const PARTS={
  barrel:[
   {id:'short',n:r=>`Short barrel, ${inch(r.bbl-4)}`,d:'Quicker in the brush, a little slower at the muzzle.',lv:2,p:190,fit:r=>scoped(r),m:o=>{o.bbl-=4;o.lb-=.35}},
@@ -17,7 +17,7 @@ export const PARTS={
  muzzle:[
   {id:'bare',n:()=>'Thread protector',d:'Takes the brake off. Quieter for you and the game, but it kicks.',lv:1,p:0,fit:r=>!!r.brake,m:o=>{o.brake=0;o.lb-=.1}},
   {id:'brake',n:r=>r.id==='mosin'?'Clamp-on muzzle brake':'Muzzle brake',d:'Cuts recoil by nearly half. Loud, and game hears it farther.',lv:3,p:165,fit:r=>!r.brake&&(sporter(r)&&r.id!=='cz457'||ar(r)||r.id==='mosin'||r.id==='m1895'),m:o=>{o.brake=1;o.lb+=.15}},
-  {id:'can',n:r=>r.c==='22LR'?'Rimfire suppressor':'Suppressor',d:'Takes the edge off the blast and some of the kick. Game has a hard time telling where you are, and subsonic loads are barely heard.',lv:r=>r.c==='22LR'?2:6,p:r=>r.c==='22LR'?390:890,fit:r=>sporter(r)||ar(r)||r.id==='m1895',m:(o,r)=>{o.brake=0;o.can=1;o.lb+=r.c==='22LR'?.28:.95}},
+  {id:'can',n:r=>r.c==='22LR'?'Rimfire suppressor':'Suppressor',d:r=>`The opposite of a brake. Game is spooked from less than half as far off and has a hard time telling where the shot came from. Less kick too, and no loss of speed.${r.c==='300BLK'||r.c==='22LR'?' Subsonic loads are barely heard.':''}`,lv:r=>r.c==='22LR'?1:2,p:r=>r.c==='22LR'?260:540,fit:r=>sporter(r)||ar(r)||r.id==='m1895'||r.id==='mosin',m:(o,r)=>{o.brake=0;o.can=1;o.lb+=r.c==='22LR'?.28:.95}},
   {id:'mod',n:()=>'Modified choke',d:'A wider pattern for birds and hares inside 30 yards.',lv:1,p:35,fit:r=>r.id==='r870',m:o=>{o.choke=1.32}},
   {id:'xfull',n:()=>'Turkey choke, extra full',d:'Packs the pattern tight for heads at 45 yards. Easy to miss with up close.',lv:2,p:55,fit:r=>r.id==='r870',m:o=>{o.choke=.74}}],
  trigger:[

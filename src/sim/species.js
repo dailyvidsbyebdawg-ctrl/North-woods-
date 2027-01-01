@@ -34,10 +34,39 @@ export const SPECIES={
  bobwhite:{n:'Northern bobwhite',map:'texas',k:.14,small:1,bird:1,hide:.0005,fat:0,skull:.0004,need:2.6,res:3,flow:.18,fee:13,tag:{n:'Quail licence, 8 a day',p:15,q:8},have:8,mix:.08,group:[6,10],fly:[13,17],down:.45}};
 // Antlers are counted in points, everything else is measured along the longest horn, beam or tusk
 export const POINTS=/^(deer|moose)$/,CROWN={bison:'Horns',dall:'Curl',caribou:'Main beam',akmoose:'Palm',rhino:'Front horn',axis:'Main beam',pronghorn:'Horns',hog:'Tusks',elephant:'Tusks',kudu:'Horns',buffalo:'Horns'};
-// What each call in the pack brings in, how far off it works and what answers
-export const CALLS={turkey:{sp:['turkey'],r:260},grunt:{sp:['deer'],r:150},rattle:{sp:['deer'],r:330},cow:{sp:['moose','akmoose'],r:480},rabbit:{sp:['grizzly','arcticfox','wolf','bear','fox','coyote','bobcat'],r:320},howl:{sp:['coyote','wolf'],r:520},hog:{sp:['hog','javelina'],r:200},quail:{sp:['bobwhite'],r:240}};
+// Calls. sp = who comes, and how readily (1 = the usual), r = how far off it works (m), g and b = what it is good and bad at
+export const CALLS={
+ grunt:{n:'Grunt tube',p:25,r:150,sp:{deer:1},g:['Turns a buck you can already see'],b:['Short reach']},
+ rattle:{n:'Rattling antlers',p:40,r:330,sp:{deer:.8},g:['Reaches deer you cannot see'],b:['Loud, puts other game on edge'],loud:1},
+ cow:{n:'Cow moose call',p:45,r:480,sp:{moose:1,akmoose:1},g:['Carries a quarter mile'],b:['A bull can come in angry']},
+ turkey:{n:'Turkey box call',p:22,r:260,sp:{turkey:1},g:['Toms gobble back, so you know where they are'],b:['Needs you to sit dead still after']},
+ rabbit:{n:'Rabbit distress call',p:35,r:320,sp:{coyote:1,fox:1,bobcat:.7,arcticfox:1,wolf:.6,bear:.5,grizzly:.5},g:['Works on nearly every predator'],b:['They circle downwind to check']},
+ howl:{n:'Howler',p:32,r:520,sp:{coyote:.8,wolf:.9},g:['Longest reach there is'],b:['Many answer and never come']},
+ hog:{n:'Hog grunter',p:28,r:200,sp:{hog:1},g:['Keeps a sounder calm and coming'],b:['Hogs only']},
+ javelina:{n:'Javelina squealer',p:24,r:220,sp:{javelina:1.25},g:['They come fast and close'],b:['They can come angry, popping their teeth']},
+ axis:{n:'Axis buck call',p:34,r:300,sp:{axis:.8},g:['Bucks rut at any time of year'],b:['Does bark and give you away']},
+ pronghorn:{n:'Pronghorn challenge call',p:30,r:260,sp:{pronghorn:.35},g:['Makes a buck stop and look'],b:['Their fights are in September. Few come this late']},
+ quail:{n:'Quail whistle',p:12,r:240,sp:{bobwhite:1},g:['Finds a scattered covey'],b:['Quail only']},
+ caribou:{n:'Caribou grunt call',p:30,r:220,sp:{caribou:.7},g:['Curious bulls walk over for a look'],b:['Weak in wind on open ground']},
+ ptarmigan:{n:'Ptarmigan call',p:12,r:170,sp:{ptarmigan:.8},g:['A bird answers and shows itself'],b:['Short reach']},
+ duiker:{n:'Duiker distress call',p:24,r:190,sp:{duiker:1.1},g:['They charge right in'],b:['You get seconds, not minutes']},
+ buffalo:{n:'Buffalo calf bawl',p:48,r:300,sp:{buffalo:.7},g:['Stops a herd and brings it back'],b:['What comes is angry'],loud:1},
+ guinea:{n:'Guineafowl call',p:12,r:200,sp:{guinea:.9},g:['Pulls a flock out of cover'],b:['Guineafowl only']}};
+// Bait. sp = who feeds on it and how strongly it pulls them, kg = how long it lasts
+export const BAIT={
+ corn:{n:'Corn, 50 lb bag',af:'Maize, 50 lb bag',p:14,last:3,sp:{hog:1,deer:.8,javelina:.85,axis:.7,turkey:.85,bobwhite:.6,guinea:.85,duiker:.4},g:['Cheap, and brings the most kinds of game'],b:['Birds and hogs clean it up fast']},
+ sweet:{n:'Bear barrel, pastry and molasses',p:45,last:6,sp:{bear:1,grizzly:.9},g:['Nothing pulls bears harder','Lasts for days'],b:['Anything guarding it may charge you']},
+ meat:{n:'Meat scraps',p:22,last:3,sp:{coyote:.9,fox:.9,arcticfox:1,wolf:.8,bobcat:.35,grizzly:.6,bear:.45},g:['The one bait for predators'],b:['They come late and wary']},
+ salt:{n:'Salt block',p:16,last:12,sp:{buffalo:.8,kudu:.75,elephant:.55,rhino:.5,axis:.45,deer:.35,moose:.5,akmoose:.5,caribou:.4,dall:.7,bison:.55},g:['Lasts longest','The bait for big African game'],b:['Slow. Give it a day or two']}};
+// Places to sit. h = platform height (m)
+export const STANDS={
+ tree:{n:'Hang-on tree stand',p:145,g:['Animals seldom look up','Your scent passes over anything close'],b:['Needs a straight, bare trunk','You cannot move once you are up']},
+ tripod:{n:'Tripod stand, 12 ft',p:190,h:3.6,g:['Goes up anywhere, no tree needed','See over grass and brush'],b:['You show against the sky if you fidget']},
+ blind:{n:'Pop-up ground blind',p:130,h:0,g:['Hides you completely while you move and aim','Holds in some of your sound and scent'],b:['Low view','Shoot through the windows only']}};
+// What to use on each animal when nothing calls it in
+export const PLAN={kudu:'No call works on kudu. Sit over salt or water.',elephant:'No call. Find tracks or sit near water.',rhino:'No call. Stay downwind and stalk slowly.',dall:'No call. Climb above them and stalk down.',bison:'No call. Stalk from downwind.',snowshoe:'No call. Walk slowly and look for an eye.',scrub:'No call. Walk slowly through short grass.',jackrabbit:'No call. Walk the edges and watch for ears.',pronghorn:'Use folds in the ground, or sit in a blind.'};
 // What a hunt is called and how it is described
-export const MAPS={maine:{n:'Maine woods',go:'Head into the woods',back:'Back to the woods',t:'Maine, the second week of October. Whitetail, bear, moose, coyote, turkey, fox and hare.',d:'Hardwoods, a bog and a cold lake. Close shots in thick cover.',camp:'Walk back to camp',lost:'You left an animal in the woods.'},savanna:{n:'African savanna',go:'Head into the bush',back:'Back to the bush',t:'Southern Africa, late in the dry season. Elephant, rhino, buffalo, kudu, duiker, hare and guineafowl.',d:'Gold grass, acacia and rock. Long views, and some of it charges.',camp:'Walk back to camp',lost:'You left an animal in the bush.'},texas:{n:'Texas brush country',go:'Head into the brush',back:'Back to the brush',t:'South Texas, late November. Whitetail, hogs, axis, pronghorn, javelina, bobcat, jackrabbit and quail.',d:'Mesquite, live oak and prickly pear, cut by long straight senderos. Shots from ten steps to four hundred yards.',camp:'Walk back to camp',lost:'You left an animal in the brush.'},alaska:{n:'Alaska Range',go:'Head into the valley',back:'Back to the valley',t:'The Alaska Range, early September. Moose, caribou, Dall sheep, grizzly, wolf, bison, arctic fox and ptarmigan.',d:'Red tundra, gold birch and a gravel salmon river under the snow line. Sheep live high. Some of it charges.',camp:'Walk back to camp',lost:'You left an animal in the valley.'}};
+export const MAPS={maine:{n:'Maine woods',s:'Maine',go:'Head into the woods',back:'Back to the woods',t:'Maine, the second week of October. Whitetail, bear, moose, coyote, turkey, fox and hare.',d:'Hardwoods, a bog and a cold lake. Close shots in thick cover.',camp:'Walk back to camp',lost:'You left an animal in the woods.'},savanna:{n:'African savanna',s:'Africa',go:'Head into the bush',back:'Back to the bush',t:'Southern Africa, late in the dry season. Elephant, rhino, buffalo, kudu, duiker, hare and guineafowl.',d:'Gold grass, acacia and rock. Long views, and some of it charges.',camp:'Walk back to camp',lost:'You left an animal in the bush.'},texas:{n:'Texas brush country',s:'Texas',go:'Head into the brush',back:'Back to the brush',t:'South Texas, late November. Whitetail, hogs, axis, pronghorn, javelina, bobcat, jackrabbit and quail.',d:'Mesquite, live oak and prickly pear, cut by long straight senderos. Shots from ten steps to four hundred yards.',camp:'Walk back to camp',lost:'You left an animal in the brush.'},alaska:{n:'Alaska Range',s:'Alaska',go:'Head into the valley',back:'Back to the valley',t:'The Alaska Range, early September. Moose, caribou, Dall sheep, grizzly, wolf, bison, arctic fox and ptarmigan.',d:'Red tundra, gold birch and a gravel salmon river under the snow line. Sheep live high. Some of it charges.',camp:'Walk back to camp',lost:'You left an animal in the valley.'}};
 export const ofMap=m=>Object.keys(SPECIES).filter(k=>SPECIES[k].map===m||SPECIES[k].also===m);
 export const mixOf=(k,m)=>SPECIES[k].mixes?.[m]??SPECIES[k].mix,onMap=(k,m)=>SPECIES[k].map===m||SPECIES[k].also===m;
 const GEL={k:1,hide:.0035,fat:.005,skull:.007,need:9e9,res:10,flow:.09};
