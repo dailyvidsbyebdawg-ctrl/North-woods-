@@ -115,6 +115,18 @@ function lodge(){const k=DECKS.find(d=>!d.bridge);if(!k)return;let best=null,bs=
  each(24,(i,j)=>{const d=Math.hypot(i*CELL-HALF-L.x,j*CELL-HALF-L.z),o=j*N+i;if(d<23&&WET[o]<-50)H[o]=lerp(y,H[o],smooth(9.5,22,d))});
  const px=L.x+L.dx*4,pz=L.z+L.dz*4,ex=k.x+k.dx,ez=k.z+k.dz,pl=Math.hypot(ex-px,ez-pz);
  each(46,(i,j)=>{const x=(i+.5)*CELL-HALF,z=(j+.5)*CELL-HALF,d=Math.hypot(x-L.x,z-L.z),o=(j*1024+i)*4,u=clamp(((x-px)*(ex-px)+(z-pz)*(ez-pz))/(pl*pl)),w=Math.hypot(x-px-(ex-px)*u,z-pz-(ez-pz)*u)+(hash2(i,j)-.5)*.6,t=Math.min(smooth(15,24,d),smooth(4,7.5,w));COVER[o]*=t;if(SAV)COVER[o+1]*=.2+.8*t;if(!SAV)COVER[o+2]=Math.max(COVER[o+2],(1-smooth(15,22,d))*150);const path=1-smooth(1,2.1,w);COVER[o+3]=Math.max(COVER[o+3],path*230*(WET[j*N+i]<-50?1:0));COVER[o+2]*=1-path;if(d<7)COVER[o+2]*=smooth(4,7,d)})}
+// Cabins out along the roads, for the player to find. Each wanted spot goes to the best level ground beside the nearest stretch of road: a cleared pad, the porch to the road, a track out to it
+export const HUTS=[];
+const WANT={maine:[[-800,90],[130,620],[620,-130]],alaska:[[-811,85],[128,604],[690,-215]],texas:[[-480,-60],[300,735],[930,-300]],savanna:[[-860,140],[900,330],[30,470]]};
+function huts(m){HUTS.length=0;const all=[...ROAD,...ROAD2];for(const[wx,wz]of WANT[m]||[]){let best=null,bs=1e9;for(const R of[ROAD,ROAD2])for(let i=6;i<R.length-6;i+=3){const p=R[i],far=Math.hypot(p[0]-wx,p[1]-wz);if(far>170||Math.abs(p[0])>LIMIT-70||Math.abs(p[1])>LIMIT-70)continue;const a=R[i-5],b=R[i+5],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l;for(const s of[1,-1])for(const o of[15,19]){const x=p[0]+nx*s*o,z=p[1]+nz*s*o;let lo=1e9,hi=-1e9,bad=0;for(let q=0;q<12;q++)for(const r of[4,9]){const X=x+Math.cos(q*.524)*r,Z=z+Math.sin(q*.524)*r,h=heightAt(X,Z);lo=Math.min(lo,h);hi=Math.max(hi,h);if(depthAt(X,Z)>-.4)bad+=3}
+    for(const q of all)if(Math.hypot(q[0]-x,q[1]-z)<11)bad+=6;const q=(hi-lo)*1.4+bad+far*.075+Math.abs(heightAt(p[0],p[1])-(lo+hi)/2);if(q<bs){bs=q;best={x,z,rx:p[0],rz:p[1]}}}}
+  if(!best||HUTS.some(h=>Math.hypot(h.x-best.x,h.z-best.z)<200))continue;const L=best,l=Math.hypot(L.rx-L.x,L.rz-L.z);L.dx=(L.rx-L.x)/l;L.dz=(L.rz-L.z)/l;L.ry=Math.atan2(L.dx,L.dz);L.q=bs;let y=0;for(let a=0;a<8;a++)y+=heightAt(L.x+Math.cos(a*.785)*4,L.z+Math.sin(a*.785)*4)/8;y=L.y=lerp(y,heightAt(L.rx,L.rz),.5);
+  const near=CUTS.filter(c=>c.n!=='Camp'&&!HUTS.some(h=>h.c===c)).sort((a,b)=>Math.hypot(a.x-L.x,a.z-L.z)-Math.hypot(b.x-L.x,b.z-L.z))[0];L.c=near;L.n=near.n+(m==='savanna'?' camp':' cabin');
+  const each=(R,f)=>{const ci=Math.round((L.x+HALF)/CELL),cj=Math.round((L.z+HALF)/CELL),n=Math.ceil(R/CELL);for(let j=cj-n;j<=cj+n;j++)for(let i=ci-n;i<=ci+n;i++)if(i>=0&&j>=0&&i<1024&&j<1024)f(i,j)};
+  each(30,(i,j)=>{const o=j*N+i,d=Math.hypot(i*CELL-HALF-L.x,j*CELL-HALF-L.z);if(d<29&&WET[o]<-50)H[o]=lerp(lerp(y,H[o],smooth(9,28,d)),H[o],1-smooth(2.5,6,roadD[o]))});
+  const px=L.x+L.dx*3.6,pz=L.z+L.dz*3.6,pl=Math.hypot(L.rx-px,L.rz-pz);
+  each(28,(i,j)=>{const x=(i+.5)*CELL-HALF,z=(j+.5)*CELL-HALF,d=Math.hypot(x-L.x,z-L.z),o=(j*1024+i)*4,u=clamp(((x-px)*(L.rx-px)+(z-pz)*(L.rz-pz))/(pl*pl)),w=Math.hypot(x-px-(L.rx-px)*u,z-pz-(L.rz-pz)*u)+(hash2(i,j)-.5)*.6,t=Math.min(smooth(12,20,d),smooth(4,7.5,w));COVER[o]*=t;if(SAV)COVER[o+1]*=.2+.8*t;else COVER[o+2]=Math.max(COVER[o+2],(1-smooth(12,18,d))*140);const path=1-smooth(1,2.2,w);COVER[o+3]=Math.max(COVER[o+3],path*230);COVER[o+2]*=1-path;if(d<7)COVER[o+2]*=smooth(4,7,d)});HUTS.push(L)}}
+export const nearHut=(x,z,r)=>HUTS.some(h=>Math.hypot(h.x-x,h.z-z)<r);
 export function generate(m='maine'){
  for(let j=0;j<N;j++)for(let i=0;i<N;i++)H[j*N+i]=rawH(i*CELL-HALF,j*CELL-HALF);
  // roads: smooth grade, then blend the banks
@@ -123,7 +135,7 @@ export function generate(m='maine'){
   R.forEach((p,k)=>{const ci=Math.round((p[0]+HALF)/CELL),cj=Math.round((p[1]+HALF)/CELL);for(let j=cj-8;j<=cj+8;j++)for(let i=ci-8;i<=ci+8;i++){if(i<0||j<0||i>=N||j>=N)continue;const d=Math.hypot(i*CELL-HALF-p[0],j*CELL-HALF-p[1]),o=j*N+i;if(d<roadD[o]){roadD[o]=d;rh[o]=hs[k]}}})}
  for(let o=0;o<N*N;o++)if(roadD[o]<15)H[o]=lerp(Math.max(rh[o],WL+.8),H[o],smooth(3.2,14,roadD[o]));
  {const a=H[Math.round((RANGE.z0+HALF)/CELL)*N+Math.round((RANGE.x0+HALF)/CELL)],e=H[Math.round((RANGE.z1+HALF)/CELL)*N+Math.round((RANGE.x1+HALF)/CELL)];const b=clamp(e,a-7,a+7);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i*CELL-HALF-RANGE.x0,z=j*CELL-HALF-RANGE.z0,u=x*RANGE.dx+z*RANGE.dz,w=Math.abs(-x*RANGE.dz+z*RANGE.dx);if(u<-14||u>312||w>30)continue;const t=clamp(u/290);const h=lerp(a,b,t)-.5+3.2*smooth(283,291,u)*(1-smooth(9,16,w));H[j*N+i]=lerp(h,H[j*N+i],Math.max(smooth(9,28,w),smooth(296,312,u),1-smooth(-14,-2,u)))}}
- if(SAV){coverS(m);decks(m);lodge();return}
+ if(SAV){coverS(m);decks(m);lodge();huts(m);return}
  floodAll(m);
  // cover: R canopy density, G conifer share, B grass, A road
  for(let j=0;j<1024;j++)for(let i=0;i<1024;i++){const x=(i+.5)*CELL-HALF,z=(j+.5)*CELL-HALF,h=H[j*N+i],o=(j*1024+i)*4,rd=roadD[j*N+i]+(hash2(i,j)-.5)*.8;
@@ -136,7 +148,7 @@ export function generate(m='maine'){
    COVER[o]=clamp(den)*255;COVER[o+1]=smooth(.10,.42,den)*255;COVER[o+2]=clamp((cut*(.10+.85*mead)*(.35+.65*low)+.14*low*mead*(1-den)+.7*wet+.6*(1-smooth(bar+2,bar+10,ed)))*(1-gr)*smooth(1.6,3.6,rd))*255;COVER[o+3]=gr*255;continue}
   const con=clamp(smooth(.40,.62,fbm(x/210,z/210,3,60)+(h>86?.12:0)+(h<27?.13:0)));
   const ed=edgeD[j*N+i]+(hash2(j,i)-.5)*.8;den*=smooth(1.6,5.5,ed);COVER[o]=clamp(den)*255;COVER[o+1]=con*255;COVER[o+2]=clamp((cut*(1-wet)+.35*(1-smooth(4,10,rd))+.25*wet+.7*(1-smooth(3,9,ed)))*smooth(.2,1.6,ed))*255;COVER[o+3]=Math.max(1-smooth(1.9,3.3,rd),1-smooth(-.1,.9,ed))*255}
- decks(m);lodge()}
+ decks(m);lodge();huts(m)}
 // River bed cut into the plain, then trees along water and scattered in clumps, grass nearly everywhere, sand on tracks and in the bed
 function coverS(m){riverD.fill(99);for(const p of RIVER){const ci=Math.round((p[0]+HALF)/CELL),cj=Math.round((p[1]+HALF)/CELL);for(let j=cj-26;j<=cj+26;j++)for(let i=ci-26;i<=ci+26;i++){if(i<0||j<0||i>=N||j>=N)continue;const d=Math.hypot(i*CELL-HALF-p[0],j*CELL-HALF-p[1]),o=j*N+i;if(d<riverD[o])riverD[o]=d}}
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=j*N+i;if(riverD[o]>48)continue;const x=i*CELL-HALF,z=j*CELL-HALF,w=7.5+3*(noise2(x/40,z/40,61)-.5)*2,cut=(1-smooth(w,w+6.5,riverD[o]))*2.7+(1-smooth(w+6,46,riverD[o]))*.8;const near=1-smooth(3,8,roadD[o])*1;if(H[o]>WL+.35)H[o]=Math.max(WL+.35,H[o]-cut*(1-.45*Math.max(0,near)))}

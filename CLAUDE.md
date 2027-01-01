@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01a` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01b` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -37,6 +37,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 | Map, and your marks on it and the compass | `src/game/map.js`, `src/game/pins.js` |
 | Tree stands, tripod, blind, bait piles | `src/game/stands.js` |
 | Species, calls (`CALLS`), bait (`BAIT`), stands, maps | `src/sim/species.js` |
+| Cabins you can start from | `src/game/homes.js`; where they stand: `WANT` and `huts()` in `src/world/terrain.js` |
 | Hunting rules | `src/sim/law.js` |
 | Rifles, cartridges, loads, scopes | `src/sim/data.js` |
 | Gunsmith parts, recoil, loudness (`hush`) | `src/sim/build.js` |
@@ -65,6 +66,8 @@ Read this first. It is everything a new chat or another assistant needs to keep 
   - Africa: the game's own landowner rule, not a researched law.
   - A baited illegal animal is taken by the warden with a fine. Action difficulty ignores bait law.
 - **No call on purpose:** kudu, elephant, rhino, Dall sheep, bison and hares.
+- **Cabins:** hunting and fishing cabins are known from the start, three more per map sit by the roads and are found within 100 m. Found ones can be started from and driven to. Saved per map in `S.huts` as `h0` to `h2`, so keep the order of `WANT`.
+- **Knife steps:** `fit()` in `src/game/knife.js` keeps everything a finger must reach on the screen and clear of the text. Steps that need care say to go slowly.
 - **Map marks:** up to 24 per map. Marks on things that are gone (a stand taken down) disappear.
 - **Dressing:** quality moves the payout. Elephant and rhino are a village job.
 

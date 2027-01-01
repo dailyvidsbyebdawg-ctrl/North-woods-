@@ -156,3 +156,5 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background
 #mcard [aria-pressed=true]{border-color:var(--or);background:#ff5a1f33}#panel.over{background:#0e1511ee}
 @media(orientation:landscape){#tools.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:min(430px,58vw)}#tools.two button{white-space:nowrap}}
 @media(orientation:portrait){.mm button span{display:none}.mm button{min-width:44px;justify-content:center}}
+.kn-s{margin-top:6px;font:600 17px/1.2 "Barlow Condensed",sans-serif;color:#ffc9a8}.mtl{position:absolute;left:calc(var(--sl) + 14px);top:calc(var(--st) + 14px);display:grid;gap:8px;justify-items:start;pointer-events:none;z-index:61}.mtl>*{pointer-events:auto;margin:0}#panel .mtl .mkme{width:auto;background:#0e1511e0}.mcb{background:#0e1511d8;border-radius:6px;padding:5px 10px;font:600 17px "Barlow Condensed",sans-serif;pointer-events:none}.mcb b{color:var(--or)}body:has(#panel.map:not([hidden])) #dbg{display:none}
+@media(orientation:portrait){#tools{margin-bottom:56px}}
