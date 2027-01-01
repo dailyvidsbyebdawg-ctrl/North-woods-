@@ -1,7 +1,7 @@
 // Lakes and running water you can see into, with docks, a bridge, lily pads, reeds and sunken cover.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {AK,SAV,TEX,H,N,HALF,CELL,WL,WET,LAKE,STREAMS,DECKS,STRUCT,heightAt,depthAt,waterAt} from './terrain.js';
+import {AK,SAV,TEX,H,N,HALF,CELL,WL,WET,LAKE,STREAMS,PONDS,DECKS,STRUCT,WATERS,waterId,heightAt,depthAt,waterAt} from './terrain.js';
 import {patch,DAPPLE,VPARS,E} from '../core/env.js';
 import {rng,lerp,clamp} from '../core/util.js';
 import {tex} from '../core/assets.js';
@@ -34,8 +34,9 @@ export class Water{
  outgoingLight=(refl*fr+body*(1.-fr)+spec*fr*3.)*edge; diffuseColor.a=max(al,.003);
  gl_FragColor=vec4(outgoingLight,diffuseColor.a);`).replace('#include <fog_fragment>',`gl_FragColor.rgb=airlight(gl_FragColor.rgb/gl_FragColor.a,vWP)*gl_FragColor.a;`)});return m};
   this.rip=Array.from({length:8},()=>new THREE.Vector4(0,0,0,0));this.ripT=Array(8).fill(null);this.rn=0;
-  const S=Math.min(720,LAKE.r*3.1),g=new THREE.PlaneGeometry(S,S);g.rotateX(-Math.PI/2);const lake=this.lake=new THREE.Mesh(g,mk(''));lake.position.set(LAKE.x,WL,LAKE.z);lake.receiveShadow=true;lake.renderOrder=1;this.group.add(lake);
-  if(STREAMS.length){const rm=mk('run');for(const s of STREAMS){const n=s.P.length,step=2,K=5,pos=[],fl=[],ix=[];let q=0;for(let k=0;k<n;k+=step){const a=s.P[Math.max(0,k-2)],b=s.P[Math.min(n-1,k+2)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l,W=s.w[k]+2.6,p=s.P[k],dy=(s.y[Math.max(0,k-6)]-s.y[Math.min(n-1,k+6)])/18,sp=s.sp*lerp(1.7,.45,s.pool[k])+Math.max(0,dy)*9,fade=s.lake?1-clamp((k-(n-46))/30):1;if(s.lake&&k>n-14)break;for(let j=0;j<K;j++){const u=j/(K-1)*2-1;pos.push(p[0]-tz*W*u,s.y[k]+(s.lake?.012*(1-fade):0),p[1]+tx*W*u);const e=1-.75*u*u;fl.push(tx*sp*e*fade,tz*sp*e*fade,(1-s.pool[k])*fade)}if(q)for(let j=0;j<K-1;j++){const o=(q-1)*K+j,r=q*K+j;ix.push(o,o+1,r,r,o+1,r+1)}q++}
+  const S=Math.min(720,LAKE.r*3.1),g=new THREE.PlaneGeometry(S,S);g.rotateX(-Math.PI/2);const still=mk(''),lake=this.lake=new THREE.Mesh(g,still);lake.position.set(LAKE.x,WL,LAKE.z);lake.receiveShadow=true;lake.renderOrder=1;this.group.add(lake);
+  for(const p of PONDS){const q=new THREE.PlaneGeometry(p.r*2.9,p.r*2.9);q.rotateX(-Math.PI/2);const m=new THREE.Mesh(q,still);m.position.set(p.x,p.y,p.z);m.receiveShadow=true;m.renderOrder=1;this.group.add(m)}
+  if(STREAMS.length){const rm=mk('run');for(const s of STREAMS){const n=s.P.length,k0=s.from?Math.max(0,s.i0-4)&~1:0,k1=s.to?Math.min(n,s.i1+6):n,/* a stream goes quiet where it leaves or meets still water */out=s.from,into=s.to&&WATERS[waterId(...s.P.at(-1))]?.still,step=2,K=5,pos=[],fl=[],ix=[];let q=0;for(let k=k0;k<k1;k+=step){const a=s.P[Math.max(0,k-2)],b=s.P[Math.min(n-1,k+2)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l,W=s.w[k]+2.6,p=s.P[k],dy=(s.y[Math.max(0,k-6)]-s.y[Math.min(n-1,k+6)])/18,sp=s.sp*lerp(1.7,.45,s.pool[k])+Math.max(0,dy)*9,fade=(s.lake?1-clamp((k-(n-46))/30):1)*(out?clamp((k-s.i0-2)/16):1)*(into?clamp((s.i1-2-k)/16):1);if(s.lake&&k>n-14)break;for(let j=0;j<K;j++){const u=j/(K-1)*2-1;pos.push(p[0]-tz*W*u,s.y[k]+(s.lake||out||into?.012*(1-fade):0),p[1]+tx*W*u);const e=1-.75*u*u;fl.push(tx*sp*e*fade,tz*sp*e*fade,(1-s.pool[k])*fade)}if(q)for(let j=0;j<K-1;j++){const o=(q-1)*K+j,r=q*K+j;ix.push(o,o+1,r,r,o+1,r+1)}q++}
    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('flow',new THREE.Float32BufferAttribute(fl,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));G.setIndex(ix);G.computeBoundingSphere();const m=new THREE.Mesh(G,rm);m.material.side=THREE.DoubleSide;m.receiveShadow=true;m.renderOrder=1;this.group.add(m)}}
   this.decks=new THREE.Group();this.group.add(this.decks);this.build(A);this.cover(A)}
  // rings on the surface. s: strength
