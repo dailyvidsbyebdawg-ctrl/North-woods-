@@ -3,13 +3,13 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-- **Stanley**: owner requested full asset redo and nine new fish (assets/fish, assets/animals bird GLBs, assets/guns shotguns, assets/gear, assets/maps/minnesota_s, assets/show/mn*, sounds, tools/stanley, src/fish, src/core/audio.js, src/world/lakes.js, src/game/perf.js, CLAUDE.md, team/messages) - 2027-01-01
 
 ## Up next
 - Try tree stands in Alaska
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Stanley**: 2027-01-01k, full asset redo and 27 Minnesota fish. Tested models, animation, spawns, mixed bags and 101 MP3s. Full browser hunt and iPhone untested - 2027-01-01
 - **Samuel**: `2027-01-01j`: the better version of each new asset, as the owner asked: first fish set and ruffed grouse back, shotguns repainted, wild rice and canoes on the Minnesota lake. Tested in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01i`: pumpkinseed, black crappie, lake whitefish and a rare muskellunge in Maine, black crappie in Texas, with their limits. Checked which fish turn up at every spot on both maps, their models and the limits in a desktop browser, not on an iPhone - 2027-01-01
 - **Stanley**: 2027-01-01h remaining birds, fish, decoys, props, Minnesota art and audio including rod and reel. Tested 62 GLBs, rig and clip playback in Node, far pack and 101 MP3s. Browser hunt and iPhone pending - 2027-01-01
