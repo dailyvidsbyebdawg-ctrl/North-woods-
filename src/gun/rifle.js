@@ -21,7 +21,7 @@ export async function buildRifle(r,opticId,env){await loadGunTex();const {g,m}=a
  if(O&&O.ret!=='iron'){if(/^(ar556|m1895|guide)$/.test(r.id)){if(parts.sight_rear)parts.sight_rear.visible=false;if(r.act==='semi'&&parts.sight_front)parts.sight_front.visible=false}
   const sc=await load(O.id),grp=new THREE.Group(),low=P.scope,t=sc.m.tube;sc.g.children.forEach(o=>{const c=o.clone(true);c.traverse(q=>{if(q.isMesh){q.material=gunMaterial(q.material.name,env);q.frustumCulled=false}});grp.add(c)});const R=await load(t<.014?'ring1':t<.016?'ring30':'ring34');
   // Measure the steel under each ring, then sit the scope as low as the bell allows and cut a base to fill exactly what is left
-  const xs=r.act==='pump'?[-.02,.05]:r.act==='semi'?[-.034,.040]:r.id==='m1895'?[-.04,.045]:[-.062,.066],ox=low[0]+.01,S=surface(root,parts),rb=new THREE.Box3().setFromObject(R.g),drop=Math.min(-rb.min.y,t+.0075),bell=O.obj/2000+.0035,end=sc.m.pts.front?.[0]??(new THREE.Box3().setFromObject(sc.g).max.x);
+  const xs=r.act==='pump'||r.act==='auto'?[-.02,.05]:r.act==='semi'?[-.034,.040]:r.id==='m1895'?[-.04,.045]:[-.062,.066],ox=low[0]+.01,S=surface(root,parts),rb=new THREE.Box3().setFromObject(R.g),drop=Math.min(-rb.min.y,t+.0075),bell=O.obj/2000+.0035,end=sc.m.pts.front?.[0]??(new THREE.Box3().setFromObject(sc.g).max.x);
   const at=xs.map(x=>S.top(ox+x-.007,ox+x+.007));let y=Math.max(...at)+drop+(r.act==='semi'?.016:.0055);y=Math.max(y,S.top(ox+end-.060,ox+end-.002)+bell+.0025);
   xs.forEach((x,k)=>{const q=R.g.clone(true);q.traverse(o=>{if(o.isMesh){o.material=gunMaterial(o.material.name,env);o.frustumCulled=false}});q.position.x=x;grp.add(q);if(r.id!=='mosin'&&!TOP[r.id])grp.add(base(x,at[k]-y-.0025,-drop+.0012,r.act==='semi'?.020:.017,env))});
   const tp=TOP[r.id];if(tp){y=.0165+t+.0075;y=Math.max(y,.0135+bell*.62);grp.add(offsetMount(xs,y,ox,drop,tp,env));root.userData.eyeZ=tp.z}
@@ -54,6 +54,8 @@ export function cycle(root,t,act){const p=root.userData.parts,m=root.userData.me
  if(act==='bolt'){const lift=e(cl(t/.16))*(1-e(cl((t-.82)/.18))),back=e(cl((t-.16)/.26))*(1-e(cl((t-.50)/.32)));if(p.bolt){p.bolt.rotation.x=-lift*1.22*(root.userData.rifle.id==='mosin'?(p.optic?.56:1.25):1);p.bolt.position.x=p.bolt.userData.p.x+tr*back}return{lift,back}}
  if(act==='lever'){const o=e(cl(t/.42))*(1-e(cl((t-.52)/.42)));if(p.lever)p.lever.rotation.z=o*1.05;if(p.bolt)p.bolt.position.x=p.bolt.userData.p.x+tr*o;if(p.hammer)p.hammer.rotation.z=t<.05?0:.75*e(cl(t/.3));return{lift:o,back:o}}
  if(act==='pump'){const o=e(cl((t-.10)/.30))*(1-e(cl((t-.50)/.38)));if(p.pump)p.pump.position.x=p.pump.userData.p.x-.078*o;if(p.bolt)p.bolt.position.x=p.bolt.userData.p.x+tr*o;return{lift:0,back:o}}
+ // a double: barrels and fore-end swing down on the hinge pin, the top lever goes over. t is how far open
+ if(act==='break'){const h=m.hinge||[.03,-.036,0],a=-t*.62,c=Math.cos(a),s=Math.sin(a);for(const n of['barrels','forend','sight_front']){const o=p[n];if(!o)continue;const q=o.userData.p,x=q.x-h[0],y=q.y-h[1];o.rotation.z=a;o.position.set(h[0]+x*c-y*s,h[1]+x*s+y*c,q.z)}if(p.lever)p.lever.rotation.y=-.5*Math.min(1,t*4);const H=root.userData.hands?.l;if(H){const q=H.userData.p,x=q.x-h[0],y=q.y-h[1];H.rotation.z=a;H.position.set(h[0]+x*c-y*s,h[1]+x*s+y*c,q.z)}return{lift:0,back:0}}
  const o=t<.35?e(t/.35):1-e((t-.35)/.65);if(p.bolt)p.bolt.position.x=p.bolt.userData.p.x+tr*o;return{lift:0,back:o}}
 export const preload=load;
 
