@@ -4,7 +4,7 @@ import {HOMES,home,known,count} from './homes.js';
 import {timeline} from './blood.js';
 import {progress,open as unlocked,lockOf,opensAt,enough,GUN,NEED,RANK,levelAt} from './level.js';
 import {S,PACE,TAGS,NAMES,ensureJobs,save,rifle,kit,loadNow,optic,packed,pocketRoom,stepOf,total} from './save.js';
-import {SPECIES,MAPS,ofMap,POINTS,CROWN,CALLS,BAIT,STANDS,PLAN} from '../sim/species.js';
+import {SPECIES,MAPS,ofMap,onMap,POINTS,CROWN,CALLS,BAIT,STANDS,PLAN} from '../sim/species.js';
 import {RIFLES,LOADS,OPTICS,CART,byId,loadsFor} from '../sim/data.js';
 import {styleOf} from '../gun/mushroom.js';
 import {table,air,YD} from '../sim/ballistics.js';
@@ -26,7 +26,7 @@ const cw=()=>S.map==='savanna'?'camp':'cabin';
 const lvl=()=>{const p=progress();return`<div class="lvl" role="img" aria-label="Level ${p.l}, ${p.rank}"><b>${p.l}</b><div><span>${p.rank}</span><i><s style="width:${(p.f*100).toFixed(0)}%"></s></i><small>${p.b===undefined?p.x+' XP':`${p.x} of ${p.b} XP`}</small></div></div>`};
 const garage=()=>GA.page();
 const low=k=>SPECIES[k].n.toLowerCase().replace(/ (bull|buck)$/,'').replace(/^(white-tailed)$/,'whitetail').replace(/^(barren-ground|greater|common|helmeted|northern|black-tailed|plains|willow|eastern|cape|african|alaska|feral|wild|gray) /,'');
-const list=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L.at(-1),here=(o,m=S.map)=>Object.keys(o).filter(k=>SPECIES[k].map===m||SPECIES[k].also===m).sort((a,b)=>o[b]-o[a]);
+const list=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L.at(-1),here=(o,m=S.map)=>Object.keys(o).filter(k=>onMap(k,m)).sort((a,b)=>o[b]-o[a]);
 export function camp(tab){const T=[['hunt','Hunt'],['rifles','Rifles'],['bench','Gunsmith'],['ammo','Ammo'],['gear','Gear'],['tackle','Fishing'],['garage','Garage'],['journal','Journal'],['set','Settings']];return`<header class="top"><div class="mm"><button data-act="menu" aria-label="Main menu"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Main menu</span></button><h1>${MAPS[S.map].n}</h1></div>${lvl()}<div class="purse"><b>${usd(S.money)}</b><span>Day ${S.day}</span></div></header><nav class="tabs" role="tablist">${T.map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${n}</button>`).join('')}</nav><div class="body${tab==='hunt'?' two2':/gear|tackle/.test(tab)?' wide2':''}" id="body">${({hunt,rifles,ammo,bench,gear,tackle,garage,journal,set})[tab]()}</div>`}
 // what is left in your pocket, every species that needs a tag here
 export const tagCard=()=>`<h2>Your tags</h2><ul class="tc">${ofMap(S.map).map(k=>`<li class="${S.tags[k]>0?'':'no'}"><span>${SPECIES[k].n}</span><b>${S.tags[k]||0}</b></li>`).join('')}</ul>`;
