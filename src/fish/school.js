@@ -1,7 +1,7 @@
 // The fish themselves: where they hold, what they notice, whether they follow, and how they look under the surface.
 import * as THREE from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {gltf,gltfFrom,BASE} from '../core/assets.js';
+import {gltf,gltfFrom,BASE,unpack} from '../core/assets.js';
 import {upload} from '../core/warm.js';
 import {patch,DAPPLE} from '../core/env.js';
 import {clamp,lerp,damp,smooth,wrap,TAU} from '../core/util.js';

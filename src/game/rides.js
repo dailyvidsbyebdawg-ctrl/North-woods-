@@ -1,6 +1,6 @@
 // The side-by-side and the bass boat out in the world: where they wait, how they drive, and what you see from the seat.
 import * as THREE from 'three';
-import {gltf,gltfFrom,BASE} from '../core/assets.js';
+import {gltf,gltfFrom,BASE,unpack} from '../core/assets.js';
 import {upload,forget} from '../core/warm.js';
 import {patch} from '../core/env.js';
 import {clamp,lerp,damp,smooth,wrap,TAU} from '../core/util.js';
