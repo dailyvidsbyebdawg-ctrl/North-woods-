@@ -1,21 +1,24 @@
 // Assembles a rifle: parts, optic, rings, sight geometry and moving-part animation.
 import * as THREE from 'three';
 import {gltf,BASE} from '../core/assets.js';
-import {gunMaterial,markDecal,loadGunTex} from './gunmat.js';
+import {gunMaterial,loadGunTex} from './gunmat.js';
 import {byId,OPTICS,CART} from '../sim/data.js';
-import {dress} from './parts.js';
+import {dress,swaps} from './parts.js';
 let META=null;const cache=new Map;const load=n=>{if(!cache.has(n))cache.set(n,Promise.all([gltf(`guns/${n}.glb`),(META??=fetch(BASE+'guns/guns.json').then(r=>r.json()).catch(e=>{META=null;throw e})).then(m=>m[n])]).then(([g,m])=>({g:g.scene,m})));return cache.get(n)};
-const MARK={m94:[-.150,-.0445,-.012,-.030],m1895:[-.170,-.044,-.02,-.030],ar556:[-.205,-.043,-.118,-.026],blk:[-.205,-.043,-.118,-.026],grendel:[-.205,-.043,-.118,-.026],r870:[-.150,-.0445,-.012,-.030]};
 // Fully painted guns bring their own surfaces; they only need the room's light
-const real=(m,env)=>{const k=m.userData.fine;if(k&&k.envMap===env)return k;const n=m.clone();n.name='fine';n.envMap=env;n.envMapIntensity=1.05;if(n.map)n.map.anisotropy=8;// painted bluing reads as bare steel under open sky, so dark metal is taken deeper. Bright parts and wood stay as painted
- n.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb*=mix(1.,.36,smoothstep(.5,.85,metalnessFactor)*(1.-smoothstep(.16,.34,l)));float wd=1.-smoothstep(.2,.6,metalnessFactor);roughnessFactor=max(roughnessFactor,.60*wd);diffuseColor.rgb*=mix(1.,.80,wd);}')};n.customProgramCacheKey=()=>'painted';m.userData={...m.userData,fine:n};return n};
+export const real=(m,env)=>{const k=m.userData.fine;if(k&&k.envMap===env)return k;const n=m.clone();n.name='fine';n.envMap=env;n.envMapIntensity=1.05;if(n.map)n.map.anisotropy=8;// painted bluing reads as bare steel under open sky, so dark metal is taken deeper. Bright parts and wood stay as painted
+ n.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb*=mix(1.,mix(.36,.50,smoothstep(.16,.40,l)),smoothstep(.5,.85,metalnessFactor));float wd=1.-smoothstep(.2,.6,metalnessFactor);roughnessFactor=max(roughnessFactor,.60*wd);diffuseColor.rgb*=mix(1.,.80,wd);}')};n.customProgramCacheKey=()=>'painted';m.userData={...m.userData,fine:n};return n};
 // Old top-eject lever guns throw the empty straight up, so a scope has to sit beside the opening
 const TOP={m94:{z:-.029,at:[-.090,-.012]}};
-export async function buildRifle(r,opticId,env){await loadGunTex();const {g,m}=await load(r.id),root=new THREE.Group(),parts={};root.userData={meta:m,parts,rifle:r};const cart=CART[r.c].n;
- const dec=r.id==='mosin'?null:markDecal([cart.replace('Winchester','WIN').replace('Remington','REM').replace('Long Rifle','LONG RIFLE').replace('12 gauge','12 GA 3 IN.').toUpperCase()],MARK[r.id]||[.030,-.0048,.150,.0052]);
- if(r.id==='mosin')mosin(g,root,parts,env);else g.children.slice().forEach(o=>{const c=o.clone(true);c.traverse(q=>{if(q.isMesh){q.material=q.material.map?real(q.material,env):gunMaterial(q.material.name,env,dec);q.castShadow=false;q.frustumCulled=false}});parts[c.name]=c;c.userData.p=c.position.clone();root.add(c)});
- dress(root,parts,r,env);const P=root.userData.meta.pts,O=byId(OPTICS,opticId);root.userData.optic=O;
- if(O&&O.ret!=='iron'){if(parts.sight&&r.act!=='lever'&&r.id!=='cz550'&&r.id!=='guide'&&r.id!=='r870')parts.sight.visible=false;
+export async function buildRifle(r,opticId,env){await loadGunTex();const {g,m}=await load(r.id),root=new THREE.Group(),parts={};root.userData={meta:structuredClone(m),parts,rifle:r};
+ const kit=await swaps(r,load,()=>META,env);
+ // every named piece hangs straight off the root, so a barrel can be swapped without losing its sights
+ const add=(o,p)=>{const c=o.clone(false);c.position.add(p);if(c.isMesh){c.material=real(c.material,env);c.castShadow=false;c.frustumCulled=false}(o.children||[]).forEach(q=>{if(q.isMesh&&!q.name){c.add(q.clone())}else add(q,c.position)});parts[c.name]=c;c.userData.p=c.position.clone();root.add(c)};
+ g.children.slice().forEach(o=>add(o,new THREE.Vector3));
+ dress(root,parts,r,env,kit);const P=root.userData.meta.pts,O=byId(OPTICS,opticId);root.userData.optic=O;
+ // pictures leave the graphics chip with the gun; they go back up if it is picked again
+ const tx=new Set;root.traverse(o=>{const q=o.material;if(o.isMesh&&q.name==='fine')for(const k of['map','normalMap','roughnessMap'])if(q[k]&&!q[k].userData.keep)tx.add(q[k])});const fr=root.userData.free;root.userData.free=()=>{fr?.();tx.forEach(t=>t.dispose())};
+ if(O&&O.ret!=='iron'){if(/^(ar556|m1895|guide)$/.test(r.id)){if(parts.sight_rear)parts.sight_rear.visible=false;if(r.act==='semi'&&parts.sight_front)parts.sight_front.visible=false}
   const sc=await load(O.id),grp=new THREE.Group(),low=P.scope,t=sc.m.tube;sc.g.children.forEach(o=>{const c=o.clone(true);c.traverse(q=>{if(q.isMesh){q.material=gunMaterial(q.material.name,env);q.frustumCulled=false}});grp.add(c)});const R=await load(t<.014?'ring1':t<.016?'ring30':'ring34');
   // Measure the steel under each ring, then sit the scope as low as the bell allows and cut a base to fill exactly what is left
   const xs=r.act==='pump'?[-.02,.05]:r.act==='semi'?[-.034,.040]:r.id==='m1895'?[-.04,.045]:[-.062,.066],ox=low[0]+.01,S=surface(root,parts),rb=new THREE.Box3().setFromObject(R.g),drop=Math.min(-rb.min.y,t+.0075),bell=O.obj/2000+.0035,end=sc.m.pts.front?.[0]??(new THREE.Box3().setFromObject(sc.g).max.x);
@@ -46,7 +49,6 @@ function sideMount(xs,at,y,ox,drop,S,env){const g=new THREE.Group(),y1=-drop+.00
 function offsetMount(xs,y,ox,drop,tp,env){const g=new THREE.Group(),y1=-drop+.0012,y0=y1-.0070,L=xs[1]-xs[0],xm=(xs[0]+xs[1])/2,zf=-.0162-tp.z,a=tp.at[0]-ox,b=tp.at[1]-ox,px=(a+b)/2,PL=b-a,lo=-.008-y,hi=.0125-y;
  g.add(run([[-.0078,y0],[.0078,y0],[.0062,y1-.0026],[.0078,y1-.0012],[.0078,y1],[-.0078,y1],[-.0078,y1-.0012],[-.0062,y1-.0026]],L+.030,xm,env));g.add(run([[zf-.0045,lo],[zf+.0004,lo],[zf+.0004,hi],[zf-.0045,hi]],PL,px,env));
  g.add(run([[zf-.0045,hi-.009],[zf-.0002,hi-.002],[.0074,y0+.0008],[-.0066,y0+.0008],[-.0050,y0-.0030]],PL*.82,px,env));for(const d of[-.40,0,.40])g.add(screw(px+d*PL,(lo+hi)/2-.003,zf-.0052,Math.PI/2,env));return g}
-function mosin(g,root,parts,env){const w=new THREE.Group();g.updateMatrixWorld(true);const all=[];g.traverse(o=>{if(o.isMesh)all.push(o)});for(const o of all){const n=o.parent.name+' '+o.name;const c=new THREE.Mesh(o.geometry,o.material);c.material=o.material.clone();c.material.envMap=env;c.material.envMapIntensity=.8;c.material.color.setRGB(.42,.36,.33);c.frustumCulled=false;o.matrixWorld.decompose(c.position,c.quaternion,c.scale);const k=/_bolt_[ab]/.test(n)?'bolt':/_trigger/.test(n)?'trigger':/bullet/.test(n)?'round':'body';(parts[k]??=(()=>{const q=new THREE.Group();q.name=k;q.userData.p=q.position.clone();root.add(q);return q})()).add(c)}if(parts.round)parts.round.visible=false}
 // t 0..1 through a full cycle. Bolt: lift, back, forward, close. Lever: open, close. Semi: snap.
 export function cycle(root,t,act){const p=root.userData.parts,m=root.userData.meta.pts,tr=(m.bolt_travel||[-.1])[0];const e=x=>x*x*(3-2*x),cl=x=>Math.min(1,Math.max(0,x));
  if(act==='bolt'){const lift=e(cl(t/.16))*(1-e(cl((t-.82)/.18))),back=e(cl((t-.16)/.26))*(1-e(cl((t-.50)/.32)));if(p.bolt){p.bolt.rotation.x=-lift*1.22*(root.userData.rifle.id==='mosin'?(p.optic?.56:1.25):1);p.bolt.position.x=p.bolt.userData.p.x+tr*back}return{lift,back}}
@@ -57,4 +59,4 @@ export const preload=load;
 
 // Gloved hands seated on this rifle's grip and fore-end
 export async function addHands(root,env){const r=root.userData.rifle,P=root.userData.meta.pts,ar=r.act==='semi';const R=await load(ar?'hr_ar':r.id==='m94'?'hr_straight':'hr_sporter'),L=await load(ar?'hl_ar':'hl_wood');const mk=(s,n)=>{const g=new THREE.Group();g.name=n;s.g.children.forEach(o=>{const c=o.clone(true);c.traverse(q=>{if(q.isMesh){q.material=gunMaterial(q.material.name,env);q.frustumCulled=false}});g.add(c)});root.add(g);return g};const T=P.trigger||[-.170,-.062,0],GL=P.gripL||[.13,-.034,0];
- const hr=mk(R,'handR'),hl=mk(L,'handL');hr.position.set(...T);hl.position.set(...GL);if(r.id==='mosin'){hr.position.set(-.163,-.062,0);hl.position.set(.20,-.040,0)}hr.userData.p=hr.position.clone();hl.userData.p=hl.position.clone();root.userData.hands={r:hr,l:hl};return root.userData.hands}
+ const hr=mk(R,'handR'),hl=mk(L,'handL');hr.position.set(...T);hl.position.set(...GL);hr.userData.p=hr.position.clone();hl.userData.p=hl.position.clone();root.userData.hands={r:hr,l:hl};return root.userData.hands}

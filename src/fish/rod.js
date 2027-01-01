@@ -34,7 +34,10 @@ export class RodView{
   const h=[tint(rodd([0,0,-.019],[0,0,-.040],.0040,10),sv),tint(rodd([0,0,-.040],[0,-.048,-.046],.0032,8),sv),tint(new THREE.SphereGeometry(1,16,12).scale(.0085,.0085,.0135).translate(0,-.049,-.062),dk)];this.arm=new THREE.Group();this.arm.position.set(-.020,-.069,0);this.arm.add(new THREE.Mesh(mergeGeometries(h),mat));R.add(this.arm)}
  drop(){this.g.traverse(o=>{if(o.isMesh)o.geometry.userData.keep||o===this.hR||(!o.material.map&&o.geometry.dispose())});this.g.clear();this.mats?.forEach(m=>m.dispose())}
  // up and side: where the rod points (radians above level, radians to the right). load: pull on the line in newtons, to: its direction, camera space
- pose({dt=.016,up=.6,side=0,load=0,to=null,turn=0,wind=0,shake=0,port=false}){if(!this.rod)return;const L=this.L,H=this.hand.set(port?.055:.128,port?-.205:-.142,port?-.54:-.47);
+ pose({dt=.016,up=.6,side=0,load=0,to=null,turn=0,wind=0,shake=0,port=false,walk=0,gait=0,run=0,free=0}){if(!this.rod)return;const L=this.L,H=this.hand.set(port?.055:.128,port?-.205:-.142,port?-.54:-.47);
+  // on foot: the whole arm rides each step, the rod rocks over it, and at a run it pumps across the chest
+  const s1=Math.sin(gait),c2=Math.cos(gait*2),w=walk*(1+run*1.3);H.x+=w*(s1*.017-run*.030);H.y+=w*(c2*.0105*(1-.4*run)-.010+run*.012);H.z+=w*(s1*.026+run*.035);
+  up+=w*(c2*.030+s1*.016)+run*walk*.30;side+=w*(s1*.050)-run*walk*.32;shake+=w*Math.sin(gait*2-1.1)*.085;
   const e=up+wind*1.55,ce=Math.cos(e),d=this.dir.set(Math.sin(side)*ce,Math.sin(e),-Math.cos(side)*ce).normalize();
   // bend: each step turns a little more toward the pull, the tip most
   const max=1.75*(1-Math.exp(-load/(this.rod.k*.30))),t=to&&load>.02?to:null,ang=t?d.angleTo(t):0,A=Math.min(max,Math.max(0,ang-.04)),ax=t?new V().crossVectors(d,t).normalize():X,n=N,step=(L-.17)/n,p=new V().copy(H).addScaledVector(d,.17);this.tip0.copy(H).addScaledVector(d,L);const q=new THREE.Quaternion,dd=new V;
@@ -45,7 +48,9 @@ export class RodView{
   for(const o of this.guides){const f=o.userData.u*n,i=Math.min(n-1,f|0),k=f-i;c.copy(this.P[i]).lerp(this.P[i+1],k).sub(H).applyQuaternion(inv);dl.copy(this.D[i]).lerp(this.D[i+1],k).normalize().applyQuaternion(inv);o.position.copy(c);o.quaternion.setFromUnitVectors(X,dl)}
   // reel
   this.crank+=turn*dt*TAU;this.arm.rotation.z=-this.crank;this.rotor.rotation.x=this.crank*5.2;this.spool.position.x=.0035*Math.sin(this.crank*1.3);this.bail=damp(this.bail,this.open?1:0,16,dt||1);this.wire.rotation.z=-this.bail*1.45;this.wire.position.y=.018*this.bail;if(this.pay)this.spool.rotation.x-=this.pay*dt*22;
-  this.hR.position.set(.040,-.010,.002);this.hR.rotation.set(0,0,-.10);const s=this.s,cr=this.crank;this.hL.scale.set(.92,.92,-.92);const kx=.004+(-.020+.049*Math.sin(-cr)*-1*-1)*s,ky=-.010+(-.069-.049*Math.cos(cr))*s,kz=-.062*s;this.hL.position.set(kx+.052,ky+.012,kz-.004);this.hL.rotation.set(.25,-.35,.55);this.hL.visible=!this.away}
+  this.hR.position.set(.040,-.010,.002);this.hR.rotation.set(0,0,-.10);const s=this.s,cr=this.crank;this.hL.scale.set(.92,.92,-.92);const kx=.004+(-.020+.049*Math.sin(-cr)*-1*-1)*s,ky=-.010+(-.069-.049*Math.cos(cr))*s,kz=-.062*s;this.hL.position.set(kx+.052,ky+.012,kz-.004);this.hL.rotation.set(.25,-.35,.55);this.hL.visible=!this.away;
+  // the reel hand lets go and swings at your side, opposite the step
+  this.fr=damp(this.fr||0,free,5,dt||1);if(this.fr>.01){const f=this.fr,sw=Math.sin(gait+Math.PI)*(.075+.10*run)*walk,o=new V(port?-.15:-.235,(port?-.33:-.27)+Math.abs(Math.sin(gait))*.012*walk+run*.07,(port?-.48:-.40)-sw).sub(H).applyQuaternion(inv);this.hL.position.lerp(o,f);const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.35-sw*1.2,-1.45,.25+run*.3)).premultiply(inv);this.hL.quaternion.slerp(q,f)}}
 }
 // A few recognisable lure shapes, true to size. Returns a group with its nose along -x
 const cols={mepps:[0xc9a227,0x9a1c12],mep0:[0xc9a227,0xb8c0c4],kast:[0xc4ccd0,0x2a56a0],dare:[0xb01616,0xe8e2d4],f11:[0xaab2b4,0x1b1d1f],kvd:[0x9db04a,0x20262a],xd6:[0x8fa8b4,0x24404f],pop:[0x7f9446,0xd8d2b0],spook:[0xd9d4c0,0x3b4a2c],worm:[0x3a1f3e,0x1d1020],jig16:[0xe8e4d6,0xc43c2a],jig12:[0x4a3320,0x2b2012],blade:[0xe8eadf,0xb9c0c4]};

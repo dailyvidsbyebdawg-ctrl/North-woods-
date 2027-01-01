@@ -41,16 +41,21 @@ const spans=(h,inside)=>{h.sort((a,b)=>a.t-b.t);const o=[];let depth=inside?Math
 // Where the line runs inside one organ. It is cast from well behind the start, so every wall is seen and each way in has a way out.
 // If a wall slips between two triangles the count is off: move the line a hair and look again rather than call everything before it organ.
 const ballsOf=an=>new Map(an.parts.map(p=>{let a=9e9,b=9e9,c=9e9,x=-9e9,y=-9e9,z=-9e9;const P=an.P;for(let i=p.v0*3;i<(p.v0+p.vn)*3;i+=3){a=Math.min(a,P[i]);x=Math.max(x,P[i]);b=Math.min(b,P[i+1]);y=Math.max(y,P[i+1]);c=Math.min(c,P[i+2]);z=Math.max(z,P[i+2])}return[p,[(a+x)/2,(b+y)/2,(c+z)/2,((x-a)**2+(y-b)**2+(z-c)**2)/4+.0004]]}));
+// The triangles that lie close to a line. A bullet bends by a hair, so the many looks ahead only need these
+function along(P,I,i0,ic,o,d,rad){const L=[],ox=o.x,oy=o.y,oz=o.z,dx=d.x,dy=d.y,dz=d.z;for(let i=i0;i<i0+ic;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ax=P[a],ay=P[a+1],az=P[a+2];let e=(P[b]-ax)**2+(P[b+1]-ay)**2+(P[b+2]-az)**2;const f=(P[c]-ax)**2+(P[c+1]-ay)**2+(P[c+2]-az)**2;if(f>e)e=f;const x=ax-ox,y=ay-oy,z=az-oz,m=x*dx+y*dy+z*dz,q=x*x+y*y+z*z-m*m,r=rad+Math.sqrt(e);if(q<r*r)L.push(I[i],I[i+1],I[i+2])}return L}
 const BK=4,JIT=[[0,0],[.0011,.0007],[-.0013,.0009],[.0006,-.0017],[-.0023,-.0011],[.0031,.0019]];
-function organSpans(an,p,P,D){let best=null,bad=99;const ax=Math.abs(D.y)<.9?[-D.z,0,D.x]:[0,D.z,-D.y],n=Math.hypot(...ax),u=ax.map(v=>v/n),w=[D.y*u[2]-D.z*u[1],D.z*u[0]-D.x*u[2],D.x*u[1]-D.y*u[0]];
- for(const[a,b]of JIT){const h=[],o={x:P.x-D.x*BK+u[0]*a+w[0]*b,y:P.y-D.y*BK+u[1]*a+w[1]*b,z:P.z-D.z*BK+u[2]*a+w[2]*b};castTris(an.P,an.I,p.i0,p.ic,o,D,(t,e)=>h.push({t:t-BK,e}),14+BK);if(!h.length){if(!best||bad===99)return[];continue}
+function organSpans(an,p,P,D,I=an.I,i0=p.i0,ic=p.ic){let best=null,bad=99;const ax=Math.abs(D.y)<.9?[-D.z,0,D.x]:[0,D.z,-D.y],n=Math.hypot(...ax),u=ax.map(v=>v/n),w=[D.y*u[2]-D.z*u[1],D.z*u[0]-D.x*u[2],D.x*u[1]-D.y*u[0]];
+ for(const[a,b]of JIT){const h=[],o={x:P.x-D.x*BK+u[0]*a+w[0]*b,y:P.y-D.y*BK+u[1]*a+w[1]*b,z:P.z-D.z*BK+u[2]*a+w[2]*b};castTris(an.P,I,i0,ic,o,D,(t,e)=>h.push({t:t-BK,e}),14+BK);if(!h.length){if(!best||bad===99)return[];continue}
   h.sort((x,y)=>x.t-y.t);let d=0,lo=0,s=0,m=0;const q=[];for(const x of h){if(x.e){if(d++===0)s=x.t}else if(d>0){if(--d===0)q.push([s,x.t])}else m++}m+=d;if(d>0)q.push([s,s+.004]);if(m<bad){bad=m;best=q}if(!m)break}
  return best.filter(s=>s[1]>0)}
 // body = {hide:{P,I}, an:{P,I,parts}, lb, species, scale} in world space (metres). Returns null on a clean miss.
 export function shoot(body,o,d,load,v0,opt={}){
  const rnd=opt.rnd||Math.random,C=CART[load.c],B=BUILD[load.k],d0=calib(load)*IN,m0=load.gr*GR,vm=(load.vm||B.vm)*FPS,vfull=Math.max((load.vm||B.vm)+550,B.vf-(load.vm?(B.vm-load.vm):0))*FPS;
  const D={x:d.x,y:d.y,z:d.z},P={x:o.x,y:o.y,z:o.z},sizeK=Math.cbrt(body.lb/195);const {hide,an}=body;let cur=null;const balls=an.balls??=ballsOf(an);
- const cast=inside=>{const hh=[];castTris(hide.P,hide.I,0,hide.I.length,P,D,(t,e,i,u,v)=>hh.push({t,e,i,u,v}),14);const H=spans(hh.slice(),inside),parts=[];for(const p of an.parts){const b=balls.get(p),ex=b[0]-P.x,ey=b[1]-P.y,ez=b[2]-P.z,em=ex*D.x+ey*D.y+ez*D.z;if(ex*ex+ey*ey+ez*ez-em*em>b[3])continue;const q=organSpans(an,p,P,D);if(q.length)parts.push({p,s:q})}return{H,parts,raw:hh}};
+ let nh=null,nb=null,np=new Map;// what lies near the line, found again only if the bullet has strayed from it
+ const cast=inside=>{if(nb){const x=P.x-nb.x,y=P.y-nb.y,z=P.z-nb.z,m=x*nb.d.x+y*nb.d.y+z*nb.d.z;if(x*x+y*y+z*z-m*m>.0009||D.x*nb.d.x+D.y*nb.d.y+D.z*nb.d.z<.9986)nh=null}else nh=null;
+  if(!inside)nh=null;else if(!nh){nb={x:P.x,y:P.y,z:P.z,d:{...D}};nh=along(hide.P,hide.I,0,hide.I.length,P,D,.075);np.clear()}
+  const hh=[];if(nh)castTris(hide.P,nh,0,nh.length,P,D,(t,e,i,u,v)=>hh.push({t,e,i,u,v}),14);else castTris(hide.P,hide.I,0,hide.I.length,P,D,(t,e,i,u,v)=>hh.push({t,e,i,u,v}),14);const H=spans(hh.slice(),inside),parts=[];if(inside)for(const p of an.parts){const b=balls.get(p),ex=b[0]-P.x,ey=b[1]-P.y,ez=b[2]-P.z,em=ex*D.x+ey*D.y+ez*D.z;if(ex*ex+ey*ey+ez*ez-em*em>b[3])continue;let q;if(nh){let l=np.get(p);if(!l)np.set(p,l=along(an.P,an.I,p.i0,p.ic,P,D,.075));q=l.length?organSpans(an,p,P,D,l,0,l.length):[]}else q=organSpans(an,p,P,D);if(q.length)parts.push({p,s:q})}return{H,parts,raw:hh}};
  cur=cast();if(!cur.H.length)return null;
  const first=cur.raw.sort((a,b)=>a.t-b.t).find(x=>x.e)||cur.raw[0];const t0=first.t;P.x+=D.x*t0;P.y+=D.y*t0;P.z+=D.z*t0;const entry={x:P.x,y:P.y,z:P.z,tri:first.i,u:first.u,v:first.v};cur=cast(true);
  let v=v0,m=m0,dia=d0*(B.mep||.34),dmax=d0,open=0,depth=0,soft=0,yaw=0,inPart=null,exit=null,stopAt=null,off=0,tumble=false;const E0=.5*m*v*v,vi=v;

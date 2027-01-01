@@ -21,8 +21,8 @@ export const PARTS={
   {id:'mod',n:()=>'Modified choke',d:'A wider pattern for birds and hares inside 30 yards.',lv:1,p:35,fit:r=>r.id==='r870',m:o=>{o.choke=1.32}},
   {id:'xfull',n:()=>'Turkey choke, extra full',d:'Packs the pattern tight for heads at 45 yards. Easy to miss with up close.',lv:2,p:55,fit:r=>r.id==='r870',m:o=>{o.choke=.74}}],
  trigger:[
-  {id:'tuned',n:r=>`Tuned trigger, ${r.id==='mosin'?3:2.5} lb`,d:'Clean and lighter. Pulls the shot off line much less.',lv:2,p:120,fit:r=>r.trig>=3.5&&r.act!=='pump',m:(o,r)=>{o.trig=r.id==='mosin'?3:2.5}},
-  {id:'match',n:()=>'Match trigger, 1.5 lb',d:'Breaks like glass. For careful shooting from a rest.',lv:6,p:250,fit:r=>sporter(r)||ar(r),m:o=>{o.trig=1.5}}],
+  {id:'tuned',n:r=>`Tuned trigger, ${r.id==='mosin'?3:2.5} lb`,d:'Breaks sooner and drags the sights far less. You feel it most standing.',lv:2,p:120,fit:r=>r.trig>=3.5&&r.act!=='pump',m:(o,r)=>{o.trig=r.id==='mosin'?3:2.5}},
+  {id:'match',n:()=>'Match trigger, 1.5 lb',d:'Breaks the instant you touch it, with almost no pull on the sights. Keep your finger off until you mean it.',lv:6,p:250,fit:r=>sporter(r)||ar(r),m:o=>{o.trig=1.5}}],
  stock:[
   {id:'syn',n:()=>'Synthetic stock',d:'Light, tough and dull. Shaves half a pound.',lv:2,p:140,fit:r=>/^(m70|r700|cz550|cz457|r870|guide)$/.test(r.id),m:(o,r)=>{o.lb-=r.id==='cz457'?.35:.55}},
   {id:'lam',n:()=>'Laminated stock, bedded',d:'Layered hardwood glued solid. Heavier, steadier and shoots a little tighter.',lv:4,p:260,fit:r=>sporter(r)&&r.id!=='guide',m:o=>{o.lb+=.6;o.moa*=.9;o.kick*=.97}},

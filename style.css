@@ -126,3 +126,5 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background
 #hud.bite::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 46px 6px #ff5a1f94;animation:fedge .5s ease-in-out infinite alternate}@keyframes fedge{from{opacity:.35}to{opacity:1}}
 #hud.bite #fGo.hot,#hud.bite #fTw{animation:fbtn .3s ease-in-out infinite alternate}#hud.bite #fTw{background:var(--or);color:#1c0d05}@keyframes fbtn{from{transform:scale(1)}to{transform:scale(1.13)}}
 @media(prefers-reduced-motion:reduce){#fBt i,#fBt b,#hud.bite::after,#hud.bite #fGo.hot,#hud.bite #fTw{animation:none!important}#fBt i{opacity:.8}#fBt i+i{display:none}}
+
+#bFire{background-image:linear-gradient(to top,#ff5a1f88 var(--q,0%),transparent 0)}
