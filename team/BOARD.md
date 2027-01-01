@@ -10,6 +10,7 @@ Keep it short. Format: **Name**: task (files) - date
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Samuel**: `2027-01-01i`: pumpkinseed, black crappie, lake whitefish and a rare muskellunge in Maine, black crappie in Texas, with their limits. Checked which fish turn up at every spot on both maps, their models and the limits in a desktop browser, not on an iPhone - 2027-01-01
 - **Stanley**: 2027-01-01h remaining birds, fish, decoys, props, Minnesota art and audio including rod and reel. Tested 62 GLBs, rig and clip playback in Node, far pack and 101 MP3s. Browser hunt and iPhone pending - 2027-01-01
 - **Samuel**: labelled "Main menu" button in the camp header, upright and sideways (style.css only, no version bump because perf.js is claimed). Tested in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Stanley**: 2027-01-01g shotguns and three mallard models. Tested game loader, wing rig and action cycles in Node, rendered in Blender. Full hunt and iPhone pending before more birds - 2027-01-01
