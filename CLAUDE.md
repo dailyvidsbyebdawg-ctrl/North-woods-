@@ -2,6 +2,8 @@
 
 Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2026-12-31o` when this was written). Update this file when something here changes.
 
+**Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
+
 ## What the owner wants
 - A lifelike first-person hunting and fishing game: real rifles, real ammunition, in-depth ballistics and terminal performance.
 - Free roam plus career. Three difficulties: Action, Balanced, True to life (`action`, `balanced`, `real` in code).
