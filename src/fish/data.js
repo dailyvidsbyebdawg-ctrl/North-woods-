@@ -44,9 +44,15 @@ export const FISH={
  redbreastTilapia:F('Redbreast tilapia','RedbreastTilapia','savanna',1,[16,29,43],[.15,4.3],{at:{d:[.4,2.4],run:.6,lake:1,reeds:1.4,rocks:.5},day:[.7,1,.7],eat:{craw:1,dough:.6,jig:.5,spin:.3},pull:1.5,wind:.6,jump:0,mouth:.75,teeth:0,wary:.4,fee:9,xp:17,lim:{},rec:'',tip:'Small hooks, small baits, weedy corners.'}),
  pinkHappy:F('Pink happy','PinkHappy','savanna',.45,[22,44,59],[.37,8.7],{at:{d:[1,3.4],run:1.1,lake:.4,timber:.6},day:[.9,.8,.8],eat:{craw:.9,jig:.9,soft:.8,spin:.5,crank:.5},pull:1.6,wind:.8,jump:.05,mouth:.8,teeth:0,wary:.5,fee:24,xp:40,lim:{},rec:'',tip:'Slow along the bottom of the river lagoons.'}),
  nilePerch:F('Nile perch','NilePerch','savanna',.11,[40,105,195],[1.95,300],{at:{d:[1.6,5],run:.3,lake:1,drop:1,rocks:.5},day:[1,.6,.8],eat:{deep:1,min:1,crank:.6,spoon:.7,cut:.5,jig:.5,soft:.4},pull:1.55,wind:1.5,jump:.6,mouth:.8,teeth:.05,wary:.4,fee:140,xp:210,lim:{},rec:'',tip:'Big lures near the deepest water. It jumps with its whole weight.'})};
-export const fishOf=map=>Object.keys(FISH).filter(k=>FISH[k].map===map);
+// Fish that also live on other maps: how many there are in the main lake, with a tenth of that in its river (0: only in the small waters that list them in world/outland.js), and the rules there
+export const ALSO={maine:{burbot:[.14,{}],largemouthBass:[.22,{bag:2,over:[14,1]}],rainbowTrout:[0,{min:12,bag:2}],arcticChar:[0,{min:6,bag:2,with:'brookTrout'}]},
+ alaska:{lakeTrout:[.34,{bag:2}],northernPike:[.10,{bag:5,over:[30,1]}]},
+ savanna:{largemouthBass:[.10,{}],bluegill:[.16,{}]},texas:{}};
+export const fishOf=map=>Object.keys(FISH).filter(k=>FISH[k].map===map||ALSO[map]?.[k]);
+export const limOf=(sp,map)=>ALSO[map]?.[sp]?.[1]||FISH[sp].lim,mixOf=(sp,map,lake=1)=>ALSO[map]?.[sp]?ALSO[map][sp][0]*(lake?1:.1):FISH[sp].mix;
 // A fish as an individual: most are small, a few are the ones you remember
-export function roll(sp,big=1){const d=FISH[sp],t=clamp(Math.pow(Math.random(),1.9/big)+(Math.random()-.5)*.04),[lo,,hi]=d.cm,[a,b]=d.lb,cm=lo+(hi-lo)*t,build=.92+.16*Math.random(),c=Math.random();return{sp,cm,lb:clamp((a+(b-a)*(cm**3-lo**3)/(hi**3-lo**3))*build,a,b),build,coat:c<.90?'natural':c<.955?'golden':c<.988?'silver':c<.997?'melanistic':'leucistic',t}}
+// size: small waters grow smaller fish (1 = as in the main lake)
+export function roll(sp,big=1,size=1){const d=FISH[sp],t=size*clamp(Math.pow(Math.random(),1.9/big)+(Math.random()-.5)*.04),[lo,,hi]=d.cm,[a,b]=d.lb,cm=lo+(hi-lo)*t,build=.92+.16*Math.random(),c=Math.random();return{sp,cm,lb:clamp((a+(b-a)*(cm**3-lo**3)/(hi**3-lo**3))*build,a,b),build,coat:c<.90?'natural':c<.955?'golden':c<.988?'silver':c<.997?'melanistic':'leucistic',t}}
 export const TINT={natural:[1,1,1],golden:[1.29,1.02,.56],silver:[.78,.97,1.2],melanistic:[.21,.245,.29],leucistic:[1.15,1.02,.89]};
 export const COAT={golden:'golden',silver:'silver',melanistic:'black',leucistic:'pale'};
 
@@ -88,7 +94,7 @@ export const LURES=[
 export const by=(L,id)=>L.find(q=>q.id===id);
 export const LICENCE={alaska:['Alaska sport fishing permit',38],maine:['Maine fishing licence',28],texas:['Texas freshwater licence',30],savanna:['River and dam permit',35]};
 // Is this one legal to keep today? today = fish already kept, [{sp,cm}]
-export function keepRule(sp,cm,today){const l=FISH[sp].lim,inch=cm/2.54,same=today.filter(q=>q.sp===sp||l.with===q.sp||l.bag===2&&FISH[sp].map==='maine'&&/Bass$/.test(sp)&&q.sp===sp||/^(channel|blue)Catfish$/.test(sp)&&/^(channel|blue)Catfish$/.test(q.sp));
+export function keepRule(sp,cm,today,map=FISH[sp].map){const l=limOf(sp,map),inch=cm/2.54,same=today.filter(q=>q.sp===sp||l.with===q.sp||limOf(q.sp,map).with===sp||map==='maine'&&/Bass$/.test(sp)&&/Bass$/.test(q.sp)||/^(channel|blue)Catfish$/.test(sp)&&/^(channel|blue)Catfish$/.test(q.sp));
  if(l.closed)return{ok:0,t:'Protected. It has to go back.'};if(l.min&&inch<l.min)return{ok:0,t:`Too short. ${l.min} in. is the minimum.`};if(l.bag&&same.length>=l.bag)return{ok:0,t:`You already have your ${l.bag} for the day.`};if(l.over&&inch>l.over[0]&&same.filter(q=>q.cm/2.54>l.over[0]).length>=l.over[1])return{ok:0,t:`Only ${l.over[1]} over ${l.over[0]} in. a day.`};return{ok:1,t:l.min||l.bag?`Legal to keep. ${[l.min?`${l.min} in. minimum`:'',l.bag?`${l.bag} a day`:''].filter(Boolean).join(', ')}.`:'No limit on these.'}}
 export const lbs=v=>v<1?`${(v*16).toFixed(v*16<10?1:0)} oz`:`${Math.floor(v+1/32)} lb ${Math.round((v-Math.floor(v+1/32))*16)>0?Math.round((v-Math.floor(v+1/32))*16)+' oz':''}`.trim();
 export const inch=cm=>(cm/2.54).toFixed(1)+' in.';
