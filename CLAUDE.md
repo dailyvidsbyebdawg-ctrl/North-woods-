@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01g` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01h` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -44,7 +44,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 | Bullet flight and wounds | `src/sim/ballistics.js`, `drag.js`, `terminal.js` |
 | Rifle models, parts, recovered bullets | `src/gun/` |
 | Animal behavior, movement, ragdoll, anatomy | `src/beast/`; coats, antlers and size variation in `src/wildlife/` |
-| Ducks, geese and doves: flocks, flight, decoys, falling, floating | `src/beast/fowl.js`; the rig is `FowlRig` in `src/beast/animate.js`; models come from `tools/birds/make.py` |
+| Ducks, geese and doves: flocks, flight, decoys, falling, floating | `src/beast/fowl.js`; the rig is `FowlRig` in `src/beast/animate.js`; run `python -B tools/stanley/flocks.py` after the base generator for the ten non-mallard birds |
 | Shotguns and mallard | Run `python -B tools/stanley/shotguns.py` and `python -B tools/stanley/mallard.py` after the base generators to restore the upgraded models. Uses NumPy, SciPy and Pillow. Keep Fold.L and Fold.R for FowlRig. |
 | Blood and sign | `src/game/blood.js` |
 | Hit report, X-ray | `src/game/autopsy.js`, `cine.js` |
@@ -74,8 +74,8 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **Animals on several maps:** `map` in `src/sim/species.js` is the first map an animal was made for and `mixes` lists the others with its share there. Ask with `onMap` and `ofMap`, never by comparing `map`. Sounds from another map's bundle come along by name (`visits` in `src/core/audio.js`). Nothing from the other maps fits Africa.
 - **Map size:** 2 miles across (`LIMIT` 1609 m from the middle, land to `HALF` 1664). The old 1.2 mile middle (`OLD`) is the same ground as before, apart from a few new roads and streams near its edge, so saved marks and stands still fit. Grids and hashes there count from `-OLD`; keep that if the size changes again.
 - **Small waters:** `PONDS3` and `BROOKS3` in `src/world/outland.js` say where each one is, how deep, and which fish it holds (`fish`) and how big they grow (`size`). `waterId(x,z)` and `WATERS` match a place to its water. No list means the same fish as the main lake and river. Boats work on the main lake only.
-- **Minnesota lake map:** northeast Minnesota, modelled on Lake Vermilion, and the map for fishing. `MIN` in `src/world/terrain.js` marks it. It uses the Maine woods, weather and recordings on its own land. The big lake is joined basins, narrows, islands and reefs (`BASINS`, `NARROWS`, `ISLES`, `REEFS`) at the one water level boats need. Moose and wolf are left out because the state has no open season on them. Rules are the 2026 ones for that lake, including lengths that must go back (`slot` in `ALSO` and `lim`).
-- **Minnesota fish models:** walleye, muskellunge, black crappie, lake sturgeon, pumpkinseed, rock bass and cisco were reshaped and repainted from related fish already here, and lake whitefish uses the humpback whitefish. All far shapes of that map are in `assets/fish/far_minnesota.bin`, so a new model needs its far shape put in there too.
+- **Minnesota lake map:** northeast Minnesota, modelled on Lake Vermilion, and the map for fishing. `MIN` in `src/world/terrain.js` marks it. It uses Maine woods and weather with its own lake beds, loon calls and loading artwork. The big lake is joined basins, narrows, islands and reefs (`BASINS`, `NARROWS`, `ISLES`, `REEFS`) at the one water level boats need. Moose and wolf are left out because the state has no open season on them. Rules are the 2026 ones for that lake, including lengths that must go back (`slot` in `ALSO` and `lim`).
+- **Minnesota fish models:** Eight models including LakeWhitefish come from `python -B tools/stanley/lake.py`. The whitefish model is 48 cm and its gameplay midpoint remains 39 cm. All far shapes of that map are in `assets/fish/far_minnesota.bin`, so a new model needs its far shape put in there too.
 - **Fish on several maps:** `ALSO` in `src/fish/data.js`, with the count and the limits there. Ask with `fishOf`, `limOf` and `mixOf`, never by comparing `map`.
 - **Cabins stay as they are:** no new ones on the outer land, so the drive gives people a reason to buy the side by side.
 - **Flock birds:** species with `flock:1` are never in `S.herd`. `Flocks` makes them near the player and lets them go when far off. `W.beasts` holds both, so check `b.fowl` where a herd rule must not apply. `mig:1` brings the three-shell rule, `water:1` the lead ban.
@@ -99,7 +99,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 ## Not checked yet
 - The newest release was tested in a desktop browser at phone size, not on a real iPhone.
 - Tree stands were tried in Maine only, not in Alaska.
-- Birds, birdshot and the three new shotguns were tested in a desktop browser at phone size only. Bird calls and wingbeats are made in code until recordings arrive (names in `src/core/audio.js`, `bird` and `wings`).
+- Birds, birdshot and the three new shotguns were tested in a desktop browser at phone size only. The newer 01h birds, decoys and fish still need a browser hunt. Field and tackle clips in sounds/field.bin and sounds/tackle.bin have offsets in sounds/index.json. Keep the procedural audio fallbacks. Painted decoys and optional props come from tools/stanley/gear.py.
 - Bait numbers may be generous, above all corn in Texas.
 
 ## History

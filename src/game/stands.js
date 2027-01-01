@@ -1,4 +1,5 @@
 // Tree stands, tripods, pop-up blinds and bait you carry out and set up yourself. They stay where you put them, map by map, until you take them down.
+import {gltf} from '../core/assets.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {S,save} from './save.js';
@@ -69,7 +70,46 @@ const SHAPE={
 /* ---------- decoys: the live birds' own models, standing still. They sit in a loose hook with a hole left in the middle to land in */
 const spread=(k,id)=>{const R=rnd(id|0||3),n={duck:12,goose:8,dove:6}[k],q={duck:1.5,goose:1.9,dove:.6}[k],L=[];for(let i=0;i<n;i++){const a=-2.1+4.2*i/(n-1)+(R()-.5)*.25,r=q*(2.1+.9*(i%3===1)+R()*.7);L.push({x:Math.sin(a)*r,z:Math.cos(a)*r*.8,h:R()*TAU,s:.95+R()*.1})}return L};
 const dkind=k=>SAV&&!TEX&&DECOYS[k].af||DECOYS[k].show[0];
-function decoys(d){const g=new THREE.Group(),D=DECOYS[d.k];g.userData.rock=D.water;lib.preload(dkind(d.k),'far').then(s=>{let m=null;(s.scene||s).traverse(o=>{if(o.isMesh&&/Guard coat/.test(o.material.name))m=o});if(!m)return;const L=spread(d.k,d.id),I=new THREE.InstancedMesh(m.geometry,new THREE.MeshLambertMaterial({map:m.material.map}),L.length),q=new THREE.Object3D,c=Math.cos(d.r),sn=Math.sin(d.r);m.geometry.computeBoundingBox();const tall=m.geometry.boundingBox.max.y;L.forEach((e,i)=>{let wx,wz,w;/* a floating one is pulled in to where it floats */for(let k=0;k<9;k++){wx=d.x+e.x*c+e.z*sn;wz=d.z-e.x*sn+e.z*c;w=waterAt(wx,wz)-heightAt(wx,wz);if(!D.water||w>tall*.42)break;e.x*=.86;e.z*=.86}const y=w>.05?waterAt(wx,wz)-Math.min(w,tall*.43):heightAt(wx,wz);q.position.set(e.x,y-g.position.y,e.z);q.rotation.set(0,e.h,0);q.scale.setScalar(e.s);q.updateMatrix();I.setMatrixAt(i,q.matrix)});I.frustumCulled=false;I.castShadow=!D.water;I.receiveShadow=true;g.add(I)}).catch(()=>{});return g}
+function localDecoys(d){const g=new THREE.Group(),D=DECOYS[d.k];g.userData.rock=D.water;lib.preload(dkind(d.k),'far').then(s=>{let m=null;(s.scene||s).traverse(o=>{if(o.isMesh&&/Guard coat/.test(o.material.name))m=o});if(!m)return;const L=spread(d.k,d.id),I=new THREE.InstancedMesh(m.geometry,new THREE.MeshLambertMaterial({map:m.material.map}),L.length),q=new THREE.Object3D,c=Math.cos(d.r),sn=Math.sin(d.r);m.geometry.computeBoundingBox();const tall=m.geometry.boundingBox.max.y;L.forEach((e,i)=>{let wx,wz,w;/* a floating one is pulled in to where it floats */for(let k=0;k<9;k++){wx=d.x+e.x*c+e.z*sn;wz=d.z-e.x*sn+e.z*c;w=waterAt(wx,wz)-heightAt(wx,wz);if(!D.water||w>tall*.42)break;e.x*=.86;e.z*=.86}const y=w>.05?waterAt(wx,wz)-Math.min(w,tall*.43):heightAt(wx,wz);q.position.set(e.x,y-g.position.y,e.z);q.rotation.set(0,e.h,0);q.scale.setScalar(e.s);q.updateMatrix();I.setMatrixAt(i,q.matrix)});I.frustumCulled=false;I.castShadow=!D.water;I.receiveShadow=true;g.add(I)}).catch(()=>{});return g}
+// Painted shells share geometry within each spread. Preserve local species in Africa.
+const shells=new Map()
+function decoys(d){
+ if(SAV&&!TEX&&DECOYS[d.k].af)return localDecoys(d)
+ const g=new THREE.Group(),floating=DECOYS[d.k].water
+ g.userData.rock=floating
+ const names=d.k==='duck'?['mallard','mallard_hen']:[d.k]
+ const model=n=>{
+  if(!shells.has(n))shells.set(n,gltf('gear/decoy_'+n+'.glb').catch(e=>{shells.delete(n);throw e}))
+  return shells.get(n)
+ }
+ Promise.all(names.map(model)).then(models=>{
+  if(!g.parent)return
+  const c=Math.cos(d.r),sn=Math.sin(d.r),list=spread(d.k,d.id)
+  for(const [i,asset] of models.entries()){
+   const set=list.filter((_,k)=>k%models.length===i),body=asset.scene.getObjectByName('body')
+   const batch=new THREE.InstancedMesh(body.geometry.clone(),body.material,set.length)
+   const wing=asset.scene.getObjectByName('wings')
+   const q=new THREE.Object3D()
+   set.forEach((e,k)=>{
+    let x,z
+    for(let j=0;j<10;j++){
+     x=d.x+e.x*c+e.z*sn;z=d.z-e.x*sn+e.z*c
+     if(!floating||depthAt(x,z)>.12)break
+     e.x*=.8;e.z*=.8
+    }
+    const y=floating?waterAt(x,z)-waterAt(d.x,d.z):heightAt(x,z)-g.position.y
+    q.position.set(e.x,y,e.z);q.rotation.y=e.h;q.scale.setScalar(e.s);q.updateMatrix()
+    batch.setMatrixAt(k,q.matrix)
+    if(wing){
+     const mount=q.clone(),spin=wing.clone();spin.geometry=wing.geometry.clone()
+     mount.add(spin);g.add(mount);(g.userData.spinners??=[]).push(spin)
+    }
+   })
+   batch.castShadow=!floating;batch.receiveShadow=true;g.add(batch)
+  }
+ }).catch(()=>{if(g.parent){const backup=localDecoys(d);backup.position.y=g.position.y;const anchor=new THREE.Group();anchor.position.y=-g.position.y;anchor.add(backup);g.add(anchor)}})
+ return g
+}
 const ghost=k=>{const g=new THREE.Group(),b=[];for(const e of spread(k,7))b.push(new THREE.SphereGeometry({duck:.2,goose:.34,dove:.1}[k],8,6).scale(1.5,.8,.8).rotateY(e.h).translate(e.x,.12,e.z));g.add(mesh(b,mats().ok));return g};
 /* ---------- where it all goes */
 export class Stands{
@@ -98,7 +138,7 @@ export class Stands{
  gather(d){S.decoys.splice(S.decoys.indexOf(d),1);S.gear.decoy[d.k]=(S.gear.decoy[d.k]||0)+1;this.sync();save(1)}
  spreads(p,m){let g=null,gd=m;for(const o of this.L)if(o.dec){const r=Math.hypot(o.d.x-p.x,o.d.z-p.z);if(r<gd){gd=r;g=o.d}}return g}
  // the chop on the water
- rock(t){for(const o of this.L)if(o.dec&&o.g.userData.rock)o.g.position.y=Math.max(heightAt(o.d.x,o.d.z),waterAt(o.d.x,o.d.z))+Math.sin(t*1.5)*.008}
+ rock(t){for(const o of this.L)if(o.dec&&o.g.userData.spinners)o.g.userData.spinners.forEach((w,i)=>w.rotation.z=t*22+i);for(const o of this.L)if(o.dec&&o.g.userData.rock)o.g.position.y=Math.max(heightAt(o.d.x,o.d.z),waterAt(o.d.x,o.d.z))+Math.sin(t*1.5)*.008}
  // the nearest one in reach, or the bait under your nose
  near(p,m=2.6){let g=null,gd=m;for(const o of this.L)if(o.stand){const d=o.d,r=Math.hypot(d.x-p.x,d.z-p.z)-(d.k==='tree'?d.tr:.6);if(r<gd){gd=r;g=d}}return g}
  // Sitting in one. eye = height of your eyes over its floor, standing and seated
