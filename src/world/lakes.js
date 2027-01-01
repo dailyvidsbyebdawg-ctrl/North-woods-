@@ -23,7 +23,8 @@ const ell=(x,z,e)=>{const c=Math.cos(e.r),s=Math.sin(e.r),dx=x-e.x,dz=z-e.z,u=(d
 const seg=(x,z,a)=>{const dx=a[2]-a[0],dz=a[3]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-a[4]};
 const isle=(x,z,i)=>{const c=Math.cos(i.t),s=Math.sin(i.t),dx=x-i.x,dz=z-i.z,a=Math.atan2(dz,dx);return(Math.hypot((dx*c+dz*s)/i.k,-dx*s+dz*c)/(1+.14*Math.sin(a*3+i.x)+.09*Math.sin(a*5+i.z))-i.r)};
 // [metres to the shore (under 0 in the water), deepest the water gets around here, metres to the nearest island shore]
-export function lakeD(x,z){let d=1e9,w=0,dp=0;/* points and coves of every size */const q=x+330*(fbm(x/400+6.2,z/400+1.3,2,305)-.5)+150*(fbm(x/150+3.1,z/150,3,301)-.5)+18*(noise2(x/31,z/31,303)-.5),v=z+330*(fbm(x/400-2.7,z/400+9.1,2,306)-.5)+150*(fbm(x/150,z/150+8.4,3,302)-.5)+18*(noise2(x/31,z/31+5,304)-.5);
+const AWAY=[400,10,1e9];
+export function lakeD(x,z){if(z<-1115||z>1600)return AWAY;/* too far for the lake to matter */let d=1e9,w=0,dp=0;/* points and coves of every size */const q=x+330*(fbm(x/400+6.2,z/400+1.3,2,305)-.5)+150*(fbm(x/150+3.1,z/150,3,301)-.5)+18*(noise2(x/31,z/31,303)-.5),v=z+330*(fbm(x/400-2.7,z/400+9.1,2,306)-.5)+150*(fbm(x/150,z/150+8.4,3,302)-.5)+18*(noise2(x/31,z/31+5,304)-.5);
  const add=(e,D)=>{const k=26,h=clamp(.5+.5*(d-e)/k);d=lerp(d,e,h)-k*h*(1-h);const g=Math.exp(-Math.max(-40,e)/34);w+=g;dp+=g*D};
  for(const b of BASINS)add(ell(q,v,b),b.deep);for(const n of NARROWS)add(seg(q,v,n),n[5]);
  let is=1e9;if(d<20)for(const i of ISLES){const e=isle(x,z,i);if(e<is)is=e}return[Math.max(d,-is),dp/w,is]}

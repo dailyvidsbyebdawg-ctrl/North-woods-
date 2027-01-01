@@ -12,7 +12,8 @@ export const over=(map,sp,r)=>{if((map==='alaska'&&BIG.test(sp)||map==='minnesot
 export const fine=fee=>Math.max(150,Math.round(fee*.6/10)*10);
 // One line for the workbench and the hunt screen
 export function legal(map,r){const bad=ofMap(map).filter(s=>over(map,s,r));if(!bad.length)return'';if(over(map,bad[0],r)<0)return map==='minnesota'?'Minnesota deer and bear take a centerfire rifle. A .22 is fine for fox, coyote, bobcat and hare, but a deer or bear with it costs a fine and the pay.':'Alaska big game takes a centerfire rifle. A .22 is fine for fox, coyote, hare and ptarmigan, but moose, caribou, sheep, bear, wolf or bison with it costs a fine and the pay.';const all=ofMap(map);const m=magMax(map,bad[0],r);return bad.length===all.length?`${PLACE[map]} allows ${m} rounds in a semi-auto for hunting. This one holds ${r.cap}, so every animal costs a fine and the pay.`:`This gun holds ${r.cap}. ${bad.map(s=>SPECIES[s].n).join(', ')}: ${m} in the magazine at most here, or you pay a fine.`}
-export const where=r=>{const no=Object.keys(PLACE).filter(m=>legal(m,r)),ok=Object.keys(PLACE).filter(m=>!legal(m,r)).map(m=>PLACE[m]);return no.length?`Fine for hunting in ${ok.join(' and ')}. In ${no.map(m=>PLACE[m]).join(' and ')} it breaks a rule for some animals there, and tagging one brings a fine.`:'No limit on it anywhere you hunt.'};
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+export const where=r=>{const no=Object.keys(PLACE).filter(m=>legal(m,r)),ok=Object.keys(PLACE).filter(m=>!legal(m,r)).map(m=>PLACE[m]);return no.length?`Fine for hunting in ${list(ok)}. In ${list(no.map(m=>PLACE[m]))} it breaks a rule for some animals there, and tagging one brings a fine.`:'No limit on it anywhere you hunt.'};
 
 // Bait. Checked against the state pages in December 2026.
 // Maine: no deer bait June 1 to December 15, nor hunting from a stand or blind over it; no moose or turkey bait September 1 to December 15; bears may be

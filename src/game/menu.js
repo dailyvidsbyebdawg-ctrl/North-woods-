@@ -1,7 +1,7 @@
 // The main menu: where to go and how hard it is. Shown before anything heavy loads, so changing your mind costs nothing.
 import {S,PACE,save} from './save.js';
 import {SPECIES,MAPS,ofMap} from '../sim/species.js';
-import {FISH,fishOf} from '../fish/data.js';
+import {FISH,fishOf,mixOf as fishMix} from '../fish/data.js';
 import {progress} from './level.js';
 import {BASE} from '../core/assets.js';
 import * as A from '../core/audio.js';
@@ -15,7 +15,7 @@ export const INFO={
  minnesota:{pic:'mn_lake',when:'Mid-October',land:'A big lake with islands, reefs and weedy bays, and pine and birch woods around it',shot:'30 to 120 yards',sky:'Clear, fog or rain',watch:'Black bears, and deep water between you and the far shore',bait:'None for deer or turkey. Bears, coyote and fox are fine',good:'The fishing map. Eighteen kinds of fish, reefs to find, and a boat changes everything.'}};
 const ORDER=['maine','minnesota','texas','savanna','alaska'];
 const pace=()=>`<div class="seg" role="radiogroup" aria-label="Difficulty">${Object.entries(PACE).map(([k,p])=>`<button role="radio" aria-checked="${S.pace===k}" data-mp="${k}">${p.n}</button>`).join('')}</div><p class="pd">${PACE[S.pace].d}</p>`;
-function page(m){const I=INFO[m],L=ofMap(m),big=L.filter(k=>!SPECIES[k].small),sm=L.filter(k=>SPECIES[k].small),n=k=>S.log.filter(h=>h.sp===k).length,fish=fishOf(m),P=progress(),chip=(k,t,c)=>`<span class="tch${c?' got':''}">${t}${c?`<b>${c}</b>`:''}</span>`,old=S.stats.shots>0||S.day>1||S.log.length||S.fish.casts>0;
+function page(m){const I=INFO[m],L=ofMap(m),big=L.filter(k=>!SPECIES[k].small),sm=L.filter(k=>SPECIES[k].small),n=k=>S.log.filter(h=>h.sp===k).length,fish=fishOf(m).sort((a,b)=>fishMix(b,m)-fishMix(a,m)),P=progress(),chip=(k,t,c)=>`<span class="tch${c?' got':''}">${t}${c?`<b>${c}</b>`:''}</span>`,old=S.stats.shots>0||S.day>1||S.log.length||S.fish.casts>0;
  return`<div class="mbg" style="background-image:url(${BASE}show/${I.pic}.webp)"></div>
 <div class="ml"><h1>Sportsman’s World</h1><p class="who">${old?`Level ${P.l} ${P.rank.toLowerCase()}, day ${S.day}, <b>${usd(S.money)}</b>`:'Five places to hunt and fish. Pick one.'}</p><h2>Difficulty</h2>${pace()}<button class="big" data-mgo="1">${old&&m===S.was?'Continue in':'Go to'} ${MAPS[m].s}</button></div>
 <div class="mr"><div class="mc" role="radiogroup" aria-label="Where to go">${ORDER.map(k=>`<button role="radio" aria-checked="${k===m}" data-mm="${k}" style="background-image:url(${BASE}maps/${k}_s.webp)"><span>${MAPS[k].n}</span>${old&&k===S.was?'<i>You are here</i>':''}</button>`).join('')}</div>
