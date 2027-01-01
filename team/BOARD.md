@@ -3,7 +3,7 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-- **Stanley**: remaining birds, Minnesota fish, props, map art and sound including fishing gear (assets/animals, assets/fish, assets/gear, assets/maps, assets/show, assets/props, src/game/stands.js, sounds, tools/stanley, src/core/audio.js, src/fish, src/game/menu.js, src/game/perf.js, src/main.js, src/beast/fowl.js, CLAUDE.md, team/messages) - 2027-01-01
+- **Stanley**: remaining birds, Minnesota fish, props, map art and sound including fishing gear (assets/animals, assets/fish, assets/gear, assets/maps, assets/show, assets/props, src/game/stands.js, src/game/player.js, sounds, tools/stanley, src/core/audio.js, src/fish, src/game/menu.js, src/game/perf.js, src/main.js, src/beast/fowl.js, CLAUDE.md, team/messages) - 2027-01-01
 
 ## Up next
 - Try tree stands in Alaska
