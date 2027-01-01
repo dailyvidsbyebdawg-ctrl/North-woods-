@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01l` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01m` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -86,11 +86,14 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **Decoys:** ducks on shallow water, geese and doves on dry ground, one spread on foot. Birds that fall on the water are pulled in with a throw line or picked up from the boat.
 - **No seasons:** the owner wants regulations and tags, not hunting seasons. Every animal on a map can be hunted there with a tag.
 - **Map marks:** up to 24 per map. Marks on things that are gone (a stand taken down) disappear.
+- **Fish pay:** `worth()` in `src/fish/ui.js`, made from a kind's `fee` and its size. Two good walleye come to about a deer. Change it there, not in each `fee`.
+- **Automatic resolution:** `detail()` in `src/main.js` moves one size at a time through `post.levels`, judges each step by the next full second, and gives detail back only when two steps in a row gain nothing.
+- **Deep lake beds** are drawn as one plain color where the water hides them (`bdK` in `src/world/terrain.js`). It reads the same depth picture as the water, at the spot where the line of sight meets the surface. Change `CLARITY` in `water.js` and `BEDK` together.
 - **Dressing:** quality moves the payout. Elephant and rhino are a village job.
 
 ## Traps already hit
 - Short CSS class names clash (`.mt`, `.cs`, `.ch` are taken). Check `style.css` first.
-- Building shaders during play freezes phones. Warm them up while loading (`src/core/warm.js`).
+- Building shaders during play freezes phones. Warm them up while loading (`src/core/warm.js`), or use `compile` for models that load later, as the boats do.
 - Too much graphics memory freezes the picture on iPhone. Keep shadows and textures lean.
 - Dead bodies: anything that limits how fast a body part moves up must never hold it below the ground, or bodies vanish into steep hills (`src/beast/ragdoll.js`).
 - Animals slow down uphill by species (`CLIMB` in `src/beast/ai.js`), and hurt ones go around steep faces.

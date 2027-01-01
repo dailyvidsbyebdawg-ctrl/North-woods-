@@ -1,7 +1,7 @@
 // Lakes and running water you can see into, with docks, a bridge, lily pads, reeds and sunken cover.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {AK,SAV,TEX,MIN,H,N,HALF,CELL,WL,WET,LAKE,STREAMS,PONDS,DECKS,STRUCT,WATERS,waterId,heightAt,depthAt,waterAt} from './terrain.js';
+import {BEDT,AK,SAV,TEX,MIN,H,N,HALF,CELL,WL,WET,LAKE,STREAMS,PONDS,DECKS,STRUCT,WATERS,waterId,heightAt,depthAt,waterAt} from './terrain.js';
 import {WEEDS_MN} from './lakes.js';
 import {patch,DAPPLE,VPARS,E} from '../core/env.js';
 import {rng,lerp,clamp} from '../core/util.js';
@@ -13,11 +13,11 @@ const glv=v=>`vec3(${v.map(x=>x.toFixed(4)).join()})`;
 export class Water{
  constructor(A){this.group=new THREE.Group();const C=this.C=CLARITY();this.pol={value:0};this.dr={value:new THREE.Vector2()};
   // depth of water over the bed, everywhere, in one small picture
-  const d=new Uint8Array(N*N);for(let o=0;o<N*N;o++)d[o]=WET[o]<-50?0:clamp((WET[o]-H[o]+1)*25,0,255);const t=this.dt=new THREE.DataTexture(d,N,N,THREE.RedFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;
-  const mk=run=>{const m=patch(new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}),'water7'+SAV+TEX+AK+run,s=>{s.uniforms.dT={value:t};s.uniforms.rip={value:this.rip};s.uniforms.pol=this.pol;s.uniforms.dr=this.dr;
+  const d=new Uint8Array(N*N);for(let o=0;o<N*N;o++)d[o]=WET[o]<-50?0:clamp((WET[o]-H[o]+1)*25,0,255);const t=this.dt=new THREE.DataTexture(d,N,N,THREE.RedFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;BEDT.value=t;
+  const mk=run=>{const m=patch(new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}),'water8'+SAV+TEX+AK+run,s=>{s.uniforms.dT={value:t};s.uniforms.rip={value:this.rip};s.uniforms.pol=this.pol;s.uniforms.dr=this.dr;
    if(run)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 flow; varying vec3 vFl;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFl=flow;');
    s.fragmentShader=s.fragmentShader.replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+DAPPLE+`\nuniform sampler2D dT; uniform vec4 rip[8]; uniform float pol; uniform vec2 dr; ${run?'varying vec3 vFl;':''}
- float gDs=0.; vec2 wav(vec2 q,float t,float a){vec2 g=vec2(0.);float f=.55;for(int i=0;i<4;i++){/* each size of ripple wanders its own way, so the surface shimmers in place instead of sliding */float e=.09/f,h=float(i)*2.4; vec2 o=float(i)*3.+vec2(cos(h),sin(h))*t*.085*sqrt(f); float c=vt(q*f+o); g+=vec2(vt((q+vec2(e,0.))*f+o)-c,vt((q+vec2(0.,e))*f+o)-c)/e*a/(1.+f*f*gDs*gDs*.00022); a*=.52; f*=2.3; q=mat2(.8,-.6,.6,.8)*q;}return g;}`).replace('#include <opaque_fragment>',`
+ float gDs=0.; vec2 wav(vec2 q,float t,float a){vec2 g=vec2(0.);float f=.55;for(int i=0;i<4;i++){/* each size of ripple wanders its own way, so the surface shimmers in place instead of sliding */if(f*f*gDs*gDs*.00022>60.)break;/* too fine to see from here */ float e=.09/f,h=float(i)*2.4; vec2 o=float(i)*3.+vec2(cos(h),sin(h))*t*.085*sqrt(f); float c=vt(q*f+o); g+=vec2(vt((q+vec2(e,0.))*f+o)-c,vt((q+vec2(0.,e))*f+o)-c)/e*a/(1.+f*f*gDs*gDs*.00022); a*=.52; f*=2.3; q=mat2(.8,-.6,.6,.8)*q;}return g;}`).replace('#include <opaque_fragment>',`
  vec2 p=vWP.xz; float t=uE[0].w; vec2 w=uE[5].xy; float ds=distance(vWP,uE[4].xyz); gDs=ds;
  float dep=texture2D(dT,(p+${HALF}.+${CELL/2}.)/${(N*CELL).toFixed(1)}).r*10.2-1.; if(dep<-.55)discard;
  float a=.055*(.35+uE[5].z*.16);

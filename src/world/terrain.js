@@ -206,6 +206,10 @@ export const coverAt=(x,z,k)=>{const i=clamp((x+HALF)/CELL|0,0,GN-1),j=clamp((z+
 // March a ray to the ground. Returns distance or null.
 export function rayGround(o,d,max=1500){let t=0,p=0;while(t<max){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t,h=y-heightAt(x,z);if(h<0){let a=p,b=t;for(let k=0;k<12;k++){const m=(a+b)/2;if(o.y+d.y*m-heightAt(o.x+d.x*m,o.z+d.z*m)<0)b=m;else a=m}return b}p=t;t+=Math.max(.4,Math.min(h*.6,t*.02+3))}return null}
 
+// The slowest any color fades per metre of water on this map (the smallest k in CLARITY, water.js)
+const BEDK=TEX?'.80':SAV?'1.25':AK?'.20':MIN?'.38':'.40';
+// Depth of water everywhere; water.js fills it in
+export const BEDT={value:null};
 const CH=64,NC=2*HALF/CH,RSZ=13000;
 // Alaska ground: heath of blueberry and dwarf birch, duff under the spruce, gravel by water and on the high slopes, bare rock where it is steep
 const AKW=`float alp=vWP.y+34.*(nA-.5)+16.*(nB-.5); w[0]=(1.-grass)*(1.-con)*(1.02+.4*(nB-.5)); w[1]=(1.-grass)*(.55*con+.34)*(.55+.9*smoothstep(.40,.66,nA*.6+nC*.4)); w[2]=(1.-grass)*con*(1.0+.5*(nA-.5)); w[3]=grass*(1.15+.4*(nB-.5));
@@ -224,14 +228,18 @@ const AKSNOW=`{float lum=dot(g,vec3(.35,.5,.15)),f=smoothstep(122.,190.,vWP.y+40
 export class Terrain{
  constructor(tex){this.tex=tex;
   this.group=new THREE.Group();const cov=new THREE.DataTexture(COVER,GN,GN,THREE.RGBAFormat);cov.magFilter=cov.minFilter=THREE.LinearFilter;cov.needsUpdate=true;this.cover=cov;
-  this.mat=patch(new THREE.MeshLambertMaterial({color:0xffffff}),'terrain3'+(TEX?'t':SAV?'s':AK?'a':''),s=>{
-   Object.assign(s.uniforms,{gA:{value:tex.ground},gN:{value:tex.groundN},cov:{value:cov}});if(AK)s.uniforms.rT={value:tex.rangeT};
+  this.mat=patch(new THREE.MeshLambertMaterial({color:0xffffff}),'terrain6'+(TEX?'t':SAV?'s':AK?'a':''),s=>{
+   Object.assign(s.uniforms,{bdT:BEDT,gA:{value:tex.ground},gN:{value:tex.groundN},cov:{value:cov}});if(AK)s.uniforms.rT={value:tex.rangeT};
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vN3;').replace('#include <begin_vertex>','#include <begin_vertex>\nvN3=normal;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 #include <packing>
-precision highp sampler2DArray; uniform sampler2DArray gA,gN; uniform sampler2D cov; varying vec3 vN3;${AK?' uniform sampler2D rT;':''}`)
+precision highp sampler2DArray; uniform sampler2DArray gA,gN; uniform sampler2D cov,bdT; varying vec3 vN3;${AK?' uniform sampler2D rT;':''}`)
    .replace('#include <fog_pars_fragment>','#include <fog_pars_fragment>\n'+DAPPLE+`\nvec3 gNrm; float gCan; const float HM[6]=float[6](${SAV?'.48,.29,.33,.77,.67,.48':'.57,.43,.28,.70,.21,.47'});`)
    .replace('#include <map_fragment>',`
+ // a lake bed too deep to make out through the water above it gets one plain color in the same light, and the real bed fades into it.
+ // The depth that counts is the one where the line of sight meets the surface, read from the same picture the water uses (water.js)
+ float bdK=0.; vec3 bdC=vec3(0.); if(vWP.y<${WL.toFixed(2)}-1.5&&uE[4].y>${WL.toFixed(2)}&&max(abs(vWP.x),abs(vWP.z))<${HALF}.-4.){vec3 e=uE[4].xyz; vec2 sp=mix(e.xz,vWP.xz,(e.y-${WL.toFixed(2)})/(e.y-vWP.y));
+  float q=(texture2D(bdT,(sp+${HALF}.+${CELL/2}.)/${(N*CELL).toFixed(1)}).r*10.2-1.)*(1.+.75/max(.30,normalize(e-vWP).y/.82))*${BEDK}; bdK=smoothstep(4.2,6.,q); if(bdK>0.)bdC=airlight(vec3(.10,.085,.06)*(uE[8].rgb+uE[7].rgb*.4),vWP); if(bdK>=1.){gl_FragColor=vec4(bdC,1.);return;}}
  vec2 P=vWP.xz; vec4 cv=texture2D(cov,(P+(vt2(P*1.1)-.5)*2.6+${HALF}.)/${2*HALF}.); vec3 n0=normalize(vN3);
  float dist=distance(vWP,uE[4].xyz);
  float far=smoothstep(${HALF-124}.,${HALF+76}.,max(abs(P.x),abs(P.y)));
@@ -262,7 +270,8 @@ precision highp sampler2DArray; uniform sampler2DArray gA,gN; uniform sampler2D 
  diffuseColor.rgb*=1.-.38*gCan;
 ${SAV?'':` // sunlight that finds its way through the leaves, drawn out along the sun's direction like the real gaps are, on top of the far tree shadows
  if(gCan>.05&&distance(vWP,uE[6].xyz)>uE[6].w*.6){vec2 sh=normalize(uE[0].xz),q=vec2(dot(P,vec2(-sh.y,sh.x)),dot(P,sh)*uE[0].y); gFleck=smoothstep(.62,.84,vt(q*.62)*.5+vt(q*1.9+7.)*.5)*.65*smoothstep(.05,.3,gCan);}`}`)
-   .replace('#include <normal_fragment_begin>','vec3 normal=normalize((viewMatrix*vec4(gNrm,0.)).xyz); vec3 nonPerturbedNormal=normal;');
+   .replace('#include <normal_fragment_begin>','vec3 normal=normalize((viewMatrix*vec4(gNrm,0.)).xyz); vec3 nonPerturbedNormal=normal;')
+   .replace('#include <fog_fragment>','#include <fog_fragment>\n gl_FragColor.rgb=mix(gl_FragColor.rgb,bdC,bdK);');
    shadeSun(s,'dapple(vWP,gCan)');
   });
   const idx=new Map();const index=s=>{if(!idx.has(s)){const n=CH/CELL/s+1,a=[],W=n+2;for(let j=0;j<W-1;j++)for(let i=0;i<W-1;i++){const p=j*W+i;a.push(p,p+W,p+1,p+1,p+W,p+W+1)}idx.set(s,new THREE.BufferAttribute(new Uint16Array(a),1))}return idx.get(s)};this.index=index;
