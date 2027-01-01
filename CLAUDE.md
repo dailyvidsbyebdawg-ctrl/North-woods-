@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01b` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01c` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -68,6 +68,8 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **No call on purpose:** kudu, elephant, rhino, Dall sheep, bison and hares.
 - **Cabins:** hunting and fishing cabins are known from the start, three more per map sit by the roads and are found within 100 m. Found ones can be started from and driven to. Saved per map in `S.huts` as `h0` to `h2`, so keep the order of `WANT`.
 - **Knife steps:** `fit()` in `src/game/knife.js` keeps everything a finger must reach on the screen and clear of the text. Steps that need care say to go slowly.
+- **Animals on several maps:** `map` in `src/sim/species.js` is the first map an animal was made for and `mixes` lists the others with its share there. Ask with `onMap` and `ofMap`, never by comparing `map`. Sounds from another map's bundle come along by name (`visits` in `src/core/audio.js`). Nothing from the other maps fits Africa.
+- **No seasons:** the owner wants regulations and tags, not hunting seasons. Every animal on a map can be hunted there with a tag.
 - **Map marks:** up to 24 per map. Marks on things that are gone (a stand taken down) disappear.
 - **Dressing:** quality moves the payout. Elephant and rhino are a village job.
 
