@@ -21,5 +21,7 @@ export class Shot{
    this.done=best;return}
   // twigs: low brush can tip a bullet
   const h=p.y-heightAt(p.x,p.z);if(h<2.4&&B.dist>12&&!this.load.pel){const c=coverAt(p.x,p.z,0)*(.6+.8*coverAt(p.x,p.z,1));if(this.rnd()<c*L*.00052*(h<1?1.6:1)){const k=(60/this.load.gr+.25)*(.6+this.rnd())*.0016;B.v.x+=(this.rnd()-.5)*2*k*B.speed();B.v.y+=(this.rnd()-.5)*2*k*B.speed();B.v.z+=(this.rnd()-.5)*2*k*B.speed();this.brush.push({k:'Clipped a twig at '+(B.dist/YD).toFixed(0)+' yd',p:{...p}})}}}
+ // the rest of the pattern flies on past a bird it hit
+ on(){const e=this.done;if(!this.load.pel||e?.k!=='beast')return false;this.took=(this.took||0)+1;if(this.took>4)return false;this.tried.add(e.b);Object.assign(this.b.p,e.p);this.done=null;return true}
  yards(){return(this.done?.dist||this.b.dist)/YD}
 }

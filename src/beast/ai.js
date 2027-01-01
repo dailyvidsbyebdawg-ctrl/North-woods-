@@ -19,6 +19,9 @@ SENSE.bison={...SENSE.buffalo,nose:241,eye:97,water:.18};
 // Alaska: which clearings each animal keeps to. Sheep stay up on the ridges. Black bears keep to the trees, off the high ground grizzlies use. On other maps the names do not match and any clearing will do
 const HOME={caribou:/Flats|Bench|Moraine/,dall:/Ridge|Bench/,bison:/Bison|Willow|Moraine/,akmoose:/Willow|Flats|Bison/,bear:/Willow|Flats|Bison/,coyote:/Willow|Flats|Bison|Moraine/,snowshoe:/Willow|Flats|Moraine/,grizzly:/Willow|Ridge|Bench/,ptarmigan:/Willow|Flats|Bench|Ridge/};
 const cutsFor=k=>{const L=CUTS.filter(c=>c.n!=='Camp'),H=HOME[k],q=H?L.filter(c=>H.test(c.n)):L;return q.length?q:L};
+SENSE.grouse={...SENSE.bobwhite,eye:55,flee:[3,4.4],walk:.34,tight:8};
+// Flocks: feeding and sitting on the water. Their flying is in fowl.js
+for(const [k,eye,walk]of[['mallard',105,.34],['blackduck',125,.34],['woodduck',90,.3],['teal',85,.26],['pintail',115,.34],['yellowbill',105,.34],['canada',135,.5],['snow',140,.45],['egyptian',120,.5],['dove',55,.2]])SENSE[k]={nose:1,eye,ear:.95,flee:[2.4,3.4],walk,graze:1.6,sit:.4};
 const ALARM={
   akmoose: "akmoose_grunt",
   caribou: "caribou_snort",
@@ -62,7 +65,7 @@ export class Mind{
  shotHeard(d,W,can){this.lost=can?W.clock:-99;if(d<900){if(this.K.small)d*=1.3;d*=1+.55*(1-Math.min(1,W.pace.sense));this.aw=Math.max(this.aw,d<240?1.3:d<500?.8:.45);this.src=[W.player.x,W.player.z]}}
  spook(x,z,far,quiet){far??=this.W?.pace.flee??120;this.at=null;this.full=(this.W?.clock||0)+300;const b=this.b;this.src=[x,z];this.go('flee',0);this.run=far*(.8+Math.random()*.7);this.ran=0;const a=Math.atan2(b.z-z,b.x-x)+(Math.random()-.5)*(this.W&&this.W.clock-(this.lost??-99)<4?3.6:.9);this.dir=Math.atan2(Math.sin(a),-Math.cos(a)); this.sp=lerp(...this.S.flee,Math.random());const g=b.herd?.g;if(g&&!quiet)for(const o of this.W?.beasts||[])if(o!==b&&o.herd?.g===g&&o.alive&&o.mind.st!=='flee'&&o.mind.st!=='fly'&&o.mind.st!=='charge')setTimeout(()=>o.alive&&o.mind.spook(x+(b.x-o.x)*.2,z+(b.z-o.z)*.2,far,1),80+Math.random()*700);if(this.K.bird){const d=Math.hypot(b.x-x,b.z-z);if(d<55||Math.random()<.35)this.launch();}}
  // Birds: up through the canopy, a long flat glide, then down running
- launch(){const b=this.b;this.st='fly';this.t=0;this.fd=130+Math.random()*150;this.ran=0;this.sp=lerp(...this.K.fly,Math.random());this.top=this.b.species==='turkey'?7+Math.random()*5:b.species==='bobwhite'?2.2+Math.random()*1.6:3.5+Math.random()*3.5;this.W?.sound({turkey:'tflush',bobwhite:'bobwhite_flush',ptarmigan:'ptarmigan_flush'}[b.species]||'gflush',b)}
+ launch(){const b=this.b;this.st='fly';this.t=0;this.fd=130+Math.random()*150;this.ran=0;this.sp=lerp(...this.K.fly,Math.random());this.top=this.b.species==='turkey'?7+Math.random()*5:b.species==='bobwhite'?2.2+Math.random()*1.6:b.species==='grouse'?3+Math.random()*2.6:3.5+Math.random()*3.5;this.W?.sound({turkey:'tflush',grouse:'grouse_flush',bobwhite:'bobwhite_flush',ptarmigan:'ptarmigan_flush'}[b.species]||'gflush',b)}
  update(dt,W){this.W=W;const b=this.b,p=W.player,w=b.want,S=this.S;this.t-=dt;if(!b.alive)return;const v=b.vit;
   if(b.hits.length&&!b.rig.fall){const eff=this.st==='flee'||this.st==='charge'?1:this.st==='down'?.02:.2;v.tick(dt,eff);if(!v.up||!v.alive){const run=b.v>3.5;b.v0=b.v;b.collapse(b.hits.at(-1).find.instant?'drop':/^(wbed|down)$/.test(this.st)&&b.rig.s.lie>.6?'bed':run?'run':'fold',{solid:this.solid(W)});b.want={v:0};b.v=0;b.alive=false;b.downAt={x:b.x,z:b.z,t:W.clock};W.onDown(b);return}}
   if(this.st==='down'){ // spine hit or stunned: on the ground but alive

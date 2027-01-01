@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {S,save} from './save.js';
-import {STANDS,BAIT} from '../sim/species.js';
+import {STANDS,BAIT,DECOYS} from '../sim/species.js';
+import {lib} from '../beast/beast.js';
 import {BAITS} from '../beast/ai.js';
-import {nearHut,SAV,TEX,AK,heightAt,depthAt,deckAt,normalAt,coverAt,CABIN,LODGE,RANGE,LIMIT} from '../world/terrain.js';
+import {nearHut,SAV,TEX,AK,heightAt,depthAt,deckAt,normalAt,coverAt,CABIN,LODGE,RANGE,LIMIT,waterAt} from '../world/terrain.js';
 import {TYPES} from '../world/forest.js';
 import {smooth,clamp} from '../core/util.js';
 const V=THREE.Vector3,TAU=Math.PI*2;
@@ -65,29 +66,39 @@ const SHAPE={
   // a strip of ribs on top
   for(let i=0;i<6;i++){const x=-.20+i*.075;b.push(new THREE.TorusGeometry(.17,.010,5,12,2.3).rotateY(Math.PI/2).rotateZ(.1).translate(x,.06+B.gy(x,0),.02))}g.add(mesh(a,m.meat),mesh(f,m.fat),mesh(b,m.bone));return g},
  salt(B){const g=new THREE.Group(),m=mats();g.add(mesh([new THREE.CylinderGeometry(.19,.23,.34,14).translate(0,.13,0)],m.wood));const s=new THREE.BoxGeometry(.23,.23,.23,8,8,8),p=s.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/.115,y=p.getY(i)/.115,z=p.getZ(i)/.115,l=Math.hypot(x,y,z),k=1-.16*Math.max(0,l-1.15)-.10*Math.max(0,y)*(1-Math.min(1,Math.hypot(x-.3,z)))-.03*Math.sin(x*7+z*5);p.setXYZ(i,p.getX(i)*k,p.getY(i)*k,p.getZ(i)*k)}s.computeVertexNormals();g.add(mesh([s.rotateY(.5).translate(0,.405,0)],m.salt));return g}};
+/* ---------- decoys: the live birds' own models, standing still. They sit in a loose hook with a hole left in the middle to land in */
+const spread=(k,id)=>{const R=rnd(id|0||3),n={duck:12,goose:8,dove:6}[k],q={duck:1.5,goose:1.9,dove:.6}[k],L=[];for(let i=0;i<n;i++){const a=-2.1+4.2*i/(n-1)+(R()-.5)*.25,r=q*(2.1+.9*(i%3===1)+R()*.7);L.push({x:Math.sin(a)*r,z:Math.cos(a)*r*.8,h:R()*TAU,s:.95+R()*.1})}return L};
+const dkind=k=>SAV&&!TEX&&DECOYS[k].af||DECOYS[k].show[0];
+function decoys(d){const g=new THREE.Group(),D=DECOYS[d.k];g.userData.rock=D.water;lib.preload(dkind(d.k),'far').then(s=>{let m=null;(s.scene||s).traverse(o=>{if(o.isMesh&&/Guard coat/.test(o.material.name))m=o});if(!m)return;const L=spread(d.k,d.id),I=new THREE.InstancedMesh(m.geometry,new THREE.MeshLambertMaterial({map:m.material.map}),L.length),q=new THREE.Object3D,c=Math.cos(d.r),sn=Math.sin(d.r);m.geometry.computeBoundingBox();const tall=m.geometry.boundingBox.max.y;L.forEach((e,i)=>{let wx,wz,w;/* a floating one is pulled in to where it floats */for(let k=0;k<9;k++){wx=d.x+e.x*c+e.z*sn;wz=d.z-e.x*sn+e.z*c;w=waterAt(wx,wz)-heightAt(wx,wz);if(!D.water||w>tall*.42)break;e.x*=.86;e.z*=.86}const y=w>.05?waterAt(wx,wz)-Math.min(w,tall*.43):heightAt(wx,wz);q.position.set(e.x,y-g.position.y,e.z);q.rotation.set(0,e.h,0);q.scale.setScalar(e.s);q.updateMatrix();I.setMatrixAt(i,q.matrix)});I.frustumCulled=false;I.castShadow=!D.water;I.receiveShadow=true;g.add(I)}).catch(()=>{});return g}
+const ghost=k=>{const g=new THREE.Group(),b=[];for(const e of spread(k,7))b.push(new THREE.SphereGeometry({duck:.2,goose:.34,dove:.1}[k],8,6).scale(1.5,.8,.8).rotateY(e.h).translate(e.x,.12,e.z));g.add(mesh(b,mats().ok));return g};
 /* ---------- where it all goes */
 export class Stands{
  constructor({scene,forest,under,P,toast}){Object.assign(this,{scene,forest,under,P,toast});this.g=new THREE.Group();scene.add(this.g);this.L=[];this.plan=null;this.sync()}
  mine(k){return S.stands.filter(q=>q.map===S.map&&(!k||q.k===k))}
  // put the models where the save says, and tell the animals about the bait
- sync(){const on=[...S.stands.filter(q=>q.map===S.map).map(d=>({d,stand:1})),...S.baits.filter(q=>q.map===S.map).map(d=>({d}))],id=q=>(q.stand?'s':'b')+q.d.id;for(const o of this.L.slice())if(!on.some(q=>id(q)===id(o))){o.g.removeFromParent();o.g.traverse(m=>m.geometry?.dispose());this.L.splice(this.L.indexOf(o),1)}
-  for(const q of on)if(!this.L.some(o=>id(o)===id(q))){q.g=this.build(q.d,q.stand);this.g.add(q.g);this.L.push(q)}this.age()}
- build(d,stand){let g;if(stand){g=d.k==='tree'?treeStand(d.tr,d.h):d.k==='tripod'?tripod():blind();g.position.set(d.x,heightAt(d.x,d.z)+(d.k==='tree'?d.h:0),d.z);g.rotation.y=d.r}else{const y=heightAt(d.x,d.z),c=Math.cos(d.r),s=Math.sin(d.r),gy=(x,z)=>heightAt(d.x+x*c+z*s,d.z-x*s+z*c)-y;g=SHAPE[d.k]({id:d.id,gy});g.position.set(d.x,y,d.z);g.rotation.y=d.r}return g}
+ sync(){const on=[...S.stands.filter(q=>q.map===S.map).map(d=>({d,stand:1})),...S.baits.filter(q=>q.map===S.map).map(d=>({d})),...S.decoys.filter(q=>q.map===S.map).map(d=>({d,dec:1}))],id=q=>(q.stand?'s':q.dec?'d':'b')+q.d.id;for(const o of this.L.slice())if(!on.some(q=>id(q)===id(o))){o.g.removeFromParent();o.g.traverse(m=>m.geometry?.dispose());this.L.splice(this.L.indexOf(o),1)}
+  for(const q of on)if(!this.L.some(o=>id(o)===id(q))){q.g=this.build(q.d,q.stand,q.dec);this.g.add(q.g);this.L.push(q)}this.age()}
+ build(d,stand,dec){let g;if(dec){g=decoys(d);g.position.set(d.x,Math.max(heightAt(d.x,d.z),waterAt(d.x,d.z)),d.z);g.rotation.y=d.r}else if(stand){g=d.k==='tree'?treeStand(d.tr,d.h):d.k==='tripod'?tripod():blind();g.position.set(d.x,heightAt(d.x,d.z)+(d.k==='tree'?d.h:0),d.z);g.rotation.y=d.r}else{const y=heightAt(d.x,d.z),c=Math.cos(d.r),s=Math.sin(d.r),gy=(x,z)=>heightAt(d.x+x*c+z*s,d.z-x*s+z*c)-y;g=SHAPE[d.k]({id:d.id,gy});g.position.set(d.x,y,d.z);g.rotation.y=d.r}return g}
  // hours a bait has been out, twelve to the hunting day
  age(t=S.time){BAITS.length=0;for(const b of S.baits.slice()){const h=Math.max(0,(S.day-b.day)*12+t-b.t);if(b.left<=0||h>BAIT[b.k].last*12){S.baits.splice(S.baits.indexOf(b),1);continue}if(b.map!==S.map)continue;b.w=clamp(.22+h/(b.k==='salt'?16:7));BAITS.push(b)}}
  tick(t){this.at-=1;if(!(this.at>0)){this.at=90;const n=S.baits.length;this.age(t);if(S.baits.length!==n){this.sync();this.toast('A bait has been cleaned up',2.5);save()}}}
  /* ---- setting up */
- start(k,bait){this.stop();this.plan={k,bait,ok:0,g:null};this.move()}
+ start(k,bait,dec){this.stop();this.plan={k,bait,dec,ok:0,g:null};this.move()}
  stop(){if(this.plan?.g){this.plan.g.removeFromParent()}this.plan=null}
  // where it would go right now, and why not
  spot(){const p=this.P,q=this.plan,fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw);if(q.k==='tree'){let best=null,bs=9;this.forest.each(p.x+fx*1.6,p.z+fz*1.6,3.4,k=>{const t=this.forest.t,T=TYPES[t[k+5]],s=t[k+3],r=T.r*s,d=Math.hypot(t[k]-p.x,t[k+2]-p.z),c=((t[k]-p.x)*fx+(t[k+2]-p.z)*fz)/(d||1),b=bare(T.n)*s;if(c<.35)return;const why=!bare(T.n)?'Too many limbs on that one':r<.095?'That tree is too thin':r>.42?'That tree is too thick':b<4.4?'The limbs start too low on that one':'';const sc=d-c*1.5+(why?3:0);if(sc<bs){bs=sc;best={x:t[k],z:t[k+2],y:t[k+1],r,b,why}}});if(!best)return{x:p.x+fx*2,z:p.z+fz*2,r:p.yaw,tr:.16,h:4.4,why:'Walk up to a straight tree'};const a=Math.atan2(p.x-best.x,p.z-best.z);return{x:best.x,z:best.z,r:a,tr:best.r*.97,h:Math.min(5.2,best.b-1.05),why:best.why}}
+  if(q.dec){const D=DECOYS[q.k],d=D.water?8:5.5,x=p.x+fx*d,z=p.z+fz*d,w=depthAt(x,z),c=Math.cos(p.yaw),s=Math.sin(p.yaw);return{x,z,r:p.yaw,why:D.water?w<.25?'These float. Face some open water':w>6?'Too deep to anchor them':!this.P.boat&&depthAt(p.x+fx*3.2,p.z+fz*3.2)>1.25?'Too deep to wade out from here':'':w>.02?'These go on dry ground':''}}
   const d=q.bait?1.9:q.k==='tripod'?2.9:2.6,x=p.x+fx*d,z=p.z+fz*d,r=q.bait?p.yaw*1.7:p.yaw+Math.PI;let why='';const n=normalAt(x,z);if(!q.bait&&n.y<.93)why='The ground is too steep here';const R=q.bait?.5:q.k==='tripod'?1.4:1.15;this.forest.each(x,z,R+.8,k=>{const t=this.forest.t,m=TYPES[t[k+5]].r*t[k+3];if(Math.hypot(t[k]-x,t[k+2]-z)<R+m){why='A tree is in the way';return false}});if(!why){const w={x,z};this.under.collide(w,R*.8);if(Math.hypot(w.x-x,w.z-z)>.05)why='A rock is in the way'}return{x,z,r,why}}
- common(s){if(deckAt(s.x,s.z)>-50||depthAt(s.x,s.z)>-.12)return'Not in the water';if(Math.abs(s.x)>LIMIT-8||Math.abs(s.z)>LIMIT-8)return'Too close to the posted line';const near=(q,m)=>Math.hypot(q.x-s.x,q.z-s.z)<m;if(near(CABIN,55)||near(LODGE,55)||nearHut(s.x,s.z,45)||near({x:RANGE.x0,z:RANGE.z0},60))return'Too close to camp';if(this.plan.bait){if(S.baits.some(b=>b.map===S.map&&near(b,40)))return'You already have bait here'}else if(S.stands.some(b=>b.map===S.map&&near(b,8)))return'You already have a stand here';return''}
- move(){const q=this.plan;if(!q)return;const s=this.spot(),why=s.why||this.common(s),key=[s.x.toFixed(1),s.z.toFixed(1),(s.r||0).toFixed(1),(s.h||0).toFixed(1),(s.tr||0).toFixed(2)].join();if(!q.g||q.k==='tree'&&q.tk!==(s.tr+','+s.h)){q.g?.removeFromParent();q.tk=s.tr+','+s.h;q.g=q.bait?SHAPE[q.k]({id:7,gy:()=>0}):q.k==='tree'?treeStand(s.tr,s.h):q.k==='tripod'?tripod():blind();q.g.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=false});this.scene.add(q.g);q.was=null}
-  q.s=s;q.why=why;if(key!==q.key){q.key=key;q.g.position.set(s.x,heightAt(s.x,s.z)+(q.k==='tree'?s.h:.02),s.z);q.g.rotation.y=s.r}const ok=!why;if(q.was!==ok){q.was=ok;const m=ok?mats().ok:mats().no;q.g.traverse(o=>{if(o.isMesh)o.material=m})}q.ok=ok}
+ common(s){if(this.plan.dec){if(deckAt(s.x,s.z)>-50)return'The dock is in the way';if(S.decoys.some(b=>b.map===S.map&&Math.hypot(b.x-s.x,b.z-s.z)<9))return'You already have decoys here'}else if(deckAt(s.x,s.z)>-50||depthAt(s.x,s.z)>-.12)return'Not in the water';if(Math.abs(s.x)>LIMIT-8||Math.abs(s.z)>LIMIT-8)return'Too close to the posted line';const near=(q,m)=>Math.hypot(q.x-s.x,q.z-s.z)<m;if(near(CABIN,55)||near(LODGE,55)||nearHut(s.x,s.z,45)||near({x:RANGE.x0,z:RANGE.z0},60))return'Too close to camp';if(this.plan.dec)return'';if(this.plan.bait){if(S.baits.some(b=>b.map===S.map&&near(b,40)))return'You already have bait here'}else if(S.stands.some(b=>b.map===S.map&&near(b,8)))return'You already have a stand here';return''}
+ move(){const q=this.plan;if(!q)return;const s=this.spot(),why=s.why||this.common(s),key=[s.x.toFixed(1),s.z.toFixed(1),(s.r||0).toFixed(1),(s.h||0).toFixed(1),(s.tr||0).toFixed(2)].join();if(!q.g||q.k==='tree'&&q.tk!==(s.tr+','+s.h)){q.g?.removeFromParent();q.tk=s.tr+','+s.h;q.g=q.dec?ghost(q.k):q.bait?SHAPE[q.k]({id:7,gy:()=>0}):q.k==='tree'?treeStand(s.tr,s.h):q.k==='tripod'?tripod():blind();q.g.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=false});this.scene.add(q.g);q.was=null}
+  q.s=s;q.why=why;if(key!==q.key){q.key=key;q.g.position.set(s.x,Math.max(heightAt(s.x,s.z),q.dec?waterAt(s.x,s.z):-99)+(q.k==='tree'?s.h:.02),s.z);q.g.rotation.y=s.r}const ok=!why;if(q.was!==ok){q.was=ok;const m=ok?mats().ok:mats().no;q.g.traverse(o=>{if(o.isMesh)o.material=m})}q.ok=ok}
  // done: it is in the ground
- set(time){const q=this.plan;if(!q?.ok)return null;const s=q.s,id=Date.now()%1e9,d=q.bait?{id,k:q.k,map:S.map,x:s.x,z:s.z,r:s.r,day:S.day,t:time,left:1,w:.22}:{id,k:q.k,map:S.map,x:s.x,z:s.z,r:s.r,tr:s.tr,h:q.k==='tree'?s.h:STANDS[q.k].h};(q.bait?S.baits:S.stands).push(d);this.stop();this.sync();save(1);return d}
+ set(time){const q=this.plan;if(!q?.ok)return null;const s=q.s,id=Date.now()%1e9,d=q.dec?{id,k:q.k,map:S.map,x:s.x,z:s.z,r:s.r}:q.bait?{id,k:q.k,map:S.map,x:s.x,z:s.z,r:s.r,day:S.day,t:time,left:1,w:.22}:{id,k:q.k,map:S.map,x:s.x,z:s.z,r:s.r,tr:s.tr,h:q.k==='tree'?s.h:STANDS[q.k].h};(q.dec?S.decoys:q.bait?S.baits:S.stands).push(d);this.stop();this.sync();save(1);return d}
  take(d){S.stands.splice(S.stands.indexOf(d),1);S.gear.stand[d.k]=(S.gear.stand[d.k]||0)+1;this.sync();save(1)}
+ gather(d){S.decoys.splice(S.decoys.indexOf(d),1);S.gear.decoy[d.k]=(S.gear.decoy[d.k]||0)+1;this.sync();save(1)}
+ spreads(p,m){let g=null,gd=m;for(const o of this.L)if(o.dec){const r=Math.hypot(o.d.x-p.x,o.d.z-p.z);if(r<gd){gd=r;g=o.d}}return g}
+ // the chop on the water
+ rock(t){for(const o of this.L)if(o.dec&&o.g.userData.rock)o.g.position.y=Math.max(heightAt(o.d.x,o.d.z),waterAt(o.d.x,o.d.z))+Math.sin(t*1.5)*.008}
  // the nearest one in reach, or the bait under your nose
  near(p,m=2.6){let g=null,gd=m;for(const o of this.L)if(o.stand){const d=o.d,r=Math.hypot(d.x-p.x,d.z-p.z)-(d.k==='tree'?d.tr:.6);if(r<gd){gd=r;g=d}}return g}
  // Sitting in one. eye = height of your eyes over its floor, standing and seated
@@ -95,5 +106,5 @@ export class Stands{
  leave(){const P=this.P,d=P.perch?.d;if(!d)return;const s=Math.sin(d.r),c=Math.cos(d.r),o=d.k==='blind'?-1.75:d.k==='tree'?d.tr+1.15:-1.9;P.perch=null;P.x=d.x+s*o;P.z=d.z+c*o;P.gy=heightAt(P.x,P.z);P.stance(0)}
  // you cannot walk through your own blind, or a tripod's legs
  solid(q){for(const o of this.L){if(!o.stand||o.d.k==='tree')continue;const d=o.d,dx=q.x-d.x,dz=q.z-d.z;if(Math.abs(dx)>2||Math.abs(dz)>2)continue;const R=d.k==='blind'?1.22:.55,c=Math.cos(d.r),s=Math.sin(d.r),u=dx*c-dz*s,v=dx*s+dz*c;if(d.k==='blind'){if(Math.abs(u)<R&&Math.abs(v)<R){const pu=R-Math.abs(u),pv=R-Math.abs(v);let a=u,b=v;if(pu<pv)a=Math.sign(u||1)*R;else b=Math.sign(v||1)*R;q.x=d.x+a*c+b*s;q.z=d.z-a*s+b*c}}else{const l=Math.hypot(dx,dz);if(l<R&&l>1e-4){q.x=d.x+dx/l*R;q.z=d.z+dz/l*R}}}}
- pins(){return this.L.map(o=>({x:o.d.x,z:o.d.z,n:o.stand?STANDS[o.d.k].n.replace(/,.*/,''):BAIT[o.d.k].n.replace(/,.*/,''),t:o.stand?'stand':'bait',s:1}))}
+ pins(){return this.L.map(o=>({x:o.d.x,z:o.d.z,n:o.dec?DECOYS[o.d.k].n.replace(/,.*/,''):o.stand?STANDS[o.d.k].n.replace(/,.*/,''):BAIT[o.d.k].n.replace(/,.*/,''),t:o.stand||o.dec?'stand':'bait',s:1}))}
 }

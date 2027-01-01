@@ -24,6 +24,9 @@ export const BUILD={
  lrn:{n:'Plated lead round nose',vm:9999,vf:9999,e:1.02,keep:.99,dl:0,ol:.05,brk:.05,mep:1.3,sph:1},
  lrhp:{n:'Rimfire hollow point',vm:900,vf:1230,e:1.55,keep:.93,dl:.004,ol:.03,brk:.5},
  pellet:{n:'Lead shot',vm:9999,vf:9999,e:1.04,keep:.99,dl:0,ol:.05,brk:.05,mep:1,sph:1},
+ psteel:{n:'Steel shot',vm:9999,vf:9999,e:1,keep:1,dl:0,ol:.05,brk:0,mep:1,sph:1,clean:1},
+ pbis:{n:'Bismuth shot',vm:9999,vf:9999,e:1.02,keep:.97,dl:0,ol:.05,brk:.08,mep:1,sph:1,clean:1},
+ ptung:{n:'Tungsten shot',vm:9999,vf:9999,e:1,keep:1,dl:0,ol:.05,brk:0,mep:1,sph:1,clean:1},
  slug:{n:'Rifled lead slug',vm:750,vf:1300,e:1.32,keep:.95,dl:0,ol:.05,brk:.3},
  solid:{n:'Non-expanding solid',vm:9999,vf:9999,e:1,keep:1,dl:0,ol:.05,brk:0,mep:.66}};
 // rho kg/m3, s strength Pa, el pressure for temporary cavity Pa, tear = share of the temporary cavity that stays torn, bone flag

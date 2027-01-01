@@ -99,7 +99,7 @@ export class Ragdoll{
   let z=swing(qc,'Neck','N1','N2');z=swing(z,'Neck2','N2','H');const hf=f=>basis(new V().subVectors(f('EL'),f('ER')),new V().subVectors(f('H'),f('M')).cross(new V().subVectors(f('EL'),f('ER'))).negate()),qh=hf(at).multiply(hf(rs).invert());set('Head',z.clone().invert().multiply(qh));
   for(const l of this.legs){let w=l.front?qc:qp;for(let i=0;i<l.bn.length;i++)w=swing(w,l.bn[i],this.names[l.id[i]],this.names[l.id[i+1]])}
   for(const c of this.chains){let w=c.g==='H'?qh:qp;for(let i=0;i<c.bn.length;i++)w=swing(w,c.bn[i],this.names[c.id[i]],this.names[c.id[i+1]])}
-  if(this.bird){const f=this.kick*.9,t=this.t;for(const [k,s]of[['WingL',1],['WingR',-1]]){const w=o[k];if(!w)continue;const e=Math.min(1,.16+f);w.rotation.set(-s*f*.8*Math.sin(t*31+s),-s*1.1*e,0);w.scale.set(1+.7*e,1+.3*e,1)}}
+  if(R.shut){if(R.wOut&&this.t>.35)R.shut()}else if(this.bird){const f=this.kick*.9,t=this.t;for(const [k,s]of[['WingL',1],['WingR',-1]]){const w=o[k];if(!w)continue;const e=Math.min(1,.16+f);w.rotation.set(-s*f*.8*Math.sin(t*31+s),-s*1.1*e,0);w.scale.set(1+.7*e,1+.3*e,1)}}
   if(o.Trunk0)for(const k of['EarL','EarR'])if(o[k]&&this.q0[k])o[k].quaternion.slerpQuaternions(this.q0[k],ONE,smooth(0,.8,this.t));
   // the animal is wherever its body came to rest
   const s=Math.sin(this.yaw),k=Math.cos(this.yaw),x=(pc.x+cc.x*0+at('CT').x+at('CB').x)/3,zz=(pc.z+at('CT').z+at('CB').z)/3;B.x=this.g0.x+x*k+zz*s;B.z=this.g0.z-x*s+zz*k;B.y=heightAt(B.x,B.z);B.alt=0;B.grp.updateMatrixWorld(true)}

@@ -7,7 +7,7 @@ import * as A from '../core/audio.js';
 import {crew} from './village.js';
 const V=THREE.Vector3,H=Math.PI/2,NO=/jugular|carotid|brachial|femoral/;
 const v=(x,y,z,bone)=>{const o=new V(x,y,z);if(bone)o.bone=bone;return o};
-export const KIND={elephant:'giant',rhino:'giant',wolf:'pelt',coyote:'pelt',fox:'pelt',arcticfox:'pelt',bobcat:'pelt',bear:'bear',grizzly:'bear',snowshoe:'hare',scrub:'hare',jackrabbit:'hare',turkey:'bird',guinea:'bird',bobwhite:'quail',ptarmigan:'quail',moose:'big',akmoose:'big',bison:'big',buffalo:'big',kudu:'big',caribou:'big'};
+export const KIND={elephant:'giant',rhino:'giant',wolf:'pelt',coyote:'pelt',fox:'pelt',arcticfox:'pelt',bobcat:'pelt',bear:'bear',grizzly:'bear',snowshoe:'hare',scrub:'hare',jackrabbit:'hare',turkey:'bird',guinea:'bird',bobwhite:'quail',ptarmigan:'quail',grouse:'quail',dove:'quail',mallard:'bird',blackduck:'bird',woodduck:'bird',teal:'quail',pintail:'bird',yellowbill:'bird',canada:'bird',snow:'bird',egyptian:'bird',moose:'big',akmoose:'big',bison:'big',buffalo:'big',kudu:'big',caribou:'big'};
 export const kindOf=s=>KIND[s]||'deer';
 /* ---------- the carcass */
 export function carcass(b,env){const R=b.rig,P={...R.P},body=b.kit.body,sk=new Set,ms=[];b.drop();if(b.anat){b.xray(0);b.anat.removeFromParent();b.anat=null}b.hold=null;body.traverse(o=>{if(o.isSkinnedMesh){sk.add(o.skeleton);if(/Guard|Pinna|coat|hair|Keratin|Claw/i.test(o.material.name))ms.push(o)}});const sc=new Map;for(const s of sk)for(const q of s.bones)sc.set(q,q.scale.clone());for(const s of sk)s.pose();for(const[q,c]of sc)q.scale.copy(c);

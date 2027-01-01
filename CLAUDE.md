@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01e` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01f` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -44,6 +44,8 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 | Bullet flight and wounds | `src/sim/ballistics.js`, `drag.js`, `terminal.js` |
 | Rifle models, parts, recovered bullets | `src/gun/` |
 | Animal behavior, movement, ragdoll, anatomy | `src/beast/`; coats, antlers and size variation in `src/wildlife/` |
+| Ducks, geese and doves: flocks, flight, decoys, falling, floating | `src/beast/fowl.js`; the rig is `FowlRig` in `src/beast/animate.js`; models come from `tools/birds/make.py` |
+| Shotgun models | `tools/guns/make.py` writes the `.glb` files and their entries in `assets/guns/guns.json` |
 | Blood and sign | `src/game/blood.js` |
 | Hit report, X-ray | `src/game/autopsy.js`, `cine.js` |
 | Field dressing, fish cleaning | `src/game/dressing.js`, `knife.js`, `src/fish/clean.js`, `src/game/village.js` |
@@ -76,6 +78,10 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **Minnesota fish models:** walleye, muskellunge, black crappie, lake sturgeon, pumpkinseed, rock bass and cisco were reshaped and repainted from related fish already here, and lake whitefish uses the humpback whitefish. All far shapes of that map are in `assets/fish/far_minnesota.bin`, so a new model needs its far shape put in there too.
 - **Fish on several maps:** `ALSO` in `src/fish/data.js`, with the count and the limits there. Ask with `fishOf`, `limOf` and `mixOf`, never by comparing `map`.
 - **Cabins stay as they are:** no new ones on the outer land, so the drive gives people a reason to buy the side by side.
+- **Flock birds:** species with `flock:1` are never in `S.herd`. `Flocks` makes them near the player and lets them go when far off. `W.beasts` holds both, so check `b.fowl` where a herd rule must not apply. `mig:1` brings the three-shell rule, `water:1` the lead ban.
+- **Bird rules** (`birdLaw`, `bagLaw` in `src/sim/law.js`): shotgun only, no lead on ducks and geese, a day's limit per map. Action difficulty skips them. The sources are in the comments there. A gun's `cap` counts every shell in it, so the plug makes it 3.
+- **Leading birds:** Action leads a flying bird for you when you are on it, Balanced goes part of the way, True to life does nothing (`lead` in `src/main.js`).
+- **Decoys:** ducks on shallow water, geese and doves on dry ground, one spread on foot. Birds that fall on the water are pulled in with a throw line or picked up from the boat.
 - **No seasons:** the owner wants regulations and tags, not hunting seasons. Every animal on a map can be hunted there with a tag.
 - **Map marks:** up to 24 per map. Marks on things that are gone (a stand taken down) disappear.
 - **Dressing:** quality moves the payout. Elephant and rhino are a village job.
@@ -86,11 +92,14 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - Too much graphics memory freezes the picture on iPhone. Keep shadows and textures lean.
 - Dead bodies: anything that limits how fast a body part moves up must never hold it below the ground, or bodies vanish into steep hills (`src/beast/ragdoll.js`).
 - Animals slow down uphill by species (`CLIMB` in `src/beast/ai.js`), and hurt ones go around steep faces.
+- Rig code divides by time: never call a bird's `step(0)`, use a few milliseconds.
+- Anything timed in a flock uses `Flock.later`, not `setTimeout`, so that a pause holds it.
 - Blood must sit on the real ground or plant surface, or it looks like it floats.
 
 ## Not checked yet
 - The newest release was tested in a desktop browser at phone size, not on a real iPhone.
 - Tree stands were tried in Maine only, not in Alaska.
+- Birds, birdshot and the three new shotguns were tested in a desktop browser at phone size only. Bird calls and wingbeats are made in code until recordings arrive (names in `src/core/audio.js`, `bird` and `wings`).
 - Bait numbers may be generous, above all corn in Texas.
 
 ## History

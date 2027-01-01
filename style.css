@@ -92,7 +92,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background
 
 /* side-by-side and boat */
 #act2{position:absolute;left:50%;bottom:calc(var(--sb) + 82px);transform:translateX(-50%);background:#0e1511d9;border:1.5px solid var(--or);white-space:nowrap}
-#hud.ride #btns,#hud.ride #zoom,#hud.ride #turret,#hud.ride #act,#hud.ride #act2{display:none!important}
+#hud.ride #btns,#hud.ride #zoom,#hud.ride #turret,#hud.ride #act:not(.fetch),#hud.ride #act2{display:none!important}
 #rideb{position:absolute;right:calc(var(--sr) + 16px);bottom:calc(var(--sb) + 20px);display:grid;gap:8px;justify-items:stretch;width:138px}#rideb button{background:#0e1511c9;border:1.5px solid #efe6d24d}#rideb .go{background:var(--or);color:#1c0d05;border-color:var(--or);min-height:54px;font-size:21px}
 #spd{text-align:right;text-shadow:0 1px 4px #000c;pointer-events:none;line-height:1;margin-bottom:4px}#spd b{font:700 46px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#spd span{font:600 17px "Barlow Condensed",sans-serif;margin-left:6px}
 #hud.deck #rideb{right:auto;bottom:auto;left:calc(var(--sl) + 14px);top:calc(var(--st) + 46px);display:flex;width:auto}
