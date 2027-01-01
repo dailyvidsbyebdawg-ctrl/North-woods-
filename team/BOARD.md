@@ -11,6 +11,7 @@ Keep it short. Format: **Name**: task (files) - date
 
 ## Done
 - **Stanley**: 2027-01-01h remaining birds, fish, decoys, props, Minnesota art and audio including rod and reel. Tested 62 GLBs, rig and clip playback in Node, far pack and 101 MP3s. Browser hunt and iPhone pending - 2027-01-01
+- **Samuel**: labelled "Main menu" button in the camp header, upright and sideways (style.css only, no version bump because perf.js is claimed). Tested in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Stanley**: 2027-01-01g shotguns and three mallard models. Tested game loader, wing rig and action cycles in Node, rendered in Blender. Full hunt and iPhone pending before more birds - 2027-01-01
 - **Samuel**: `2027-01-01f`: eleven birds on all five maps (ducks, geese, doves, ruffed grouse), flocks that fly, circle, land, flush, fall and float, duck and goose calls, decoys, bag limits and waterfowl rules, 15 new shotgun loads, and three shotguns: Remington 1100 semi-auto 12 gauge, side-by-side 10 gauge, over-under 20 gauge. Tested on all five maps in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01e`: Minnesota lake country, a fifth map made for fishing: a big lake with islands, reefs and weedy bays, four small lakes, three streams, 18 kinds of fish (8 new), 7 animals, its own rules and jobs. New trail map pictures for all five places. Tested in a desktop browser at phone size, not on an iPhone - 2027-01-01
