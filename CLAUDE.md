@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01h` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01i` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -76,7 +76,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **Small waters:** `PONDS3` and `BROOKS3` in `src/world/outland.js` say where each one is, how deep, and which fish it holds (`fish`) and how big they grow (`size`). `waterId(x,z)` and `WATERS` match a place to its water. No list means the same fish as the main lake and river. Boats work on the main lake only.
 - **Minnesota lake map:** northeast Minnesota, modelled on Lake Vermilion, and the map for fishing. `MIN` in `src/world/terrain.js` marks it. It uses Maine woods and weather with its own lake beds, loon calls and loading artwork. The big lake is joined basins, narrows, islands and reefs (`BASINS`, `NARROWS`, `ISLES`, `REEFS`) at the one water level boats need. Moose and wolf are left out because the state has no open season on them. Rules are the 2026 ones for that lake, including lengths that must go back (`slot` in `ALSO` and `lim`).
 - **Minnesota fish models:** Eight models including LakeWhitefish come from `python -B tools/stanley/lake.py`. The whitefish model is 48 cm and its gameplay midpoint remains 39 cm. All far shapes of that map are in `assets/fish/far_minnesota.bin`, so a new model needs its far shape put in there too.
-- **Fish on several maps:** `ALSO` in `src/fish/data.js`, with the count and the limits there. Ask with `fishOf`, `limOf` and `mixOf`, never by comparing `map`.
+- **Fish on several maps:** `ALSO` in `src/fish/data.js`, with the count and the limits there. Ask with `fishOf`, `limOf` and `mixOf`, never by comparing `map`. Checked against state surveys: no Minnesota fish fits Alaska or Africa, and no other map's fish fits Minnesota beyond those listed. Walleye and rock bass stay out of Maine.
 - **Cabins stay as they are:** no new ones on the outer land, so the drive gives people a reason to buy the side by side.
 - **Flock birds:** species with `flock:1` are never in `S.herd`. `Flocks` makes them near the player and lets them go when far off. `W.beasts` holds both, so check `b.fowl` where a herd rule must not apply. `mig:1` brings the three-shell rule, `water:1` the lead ban.
 - **Bird rules** (`birdLaw`, `bagLaw` in `src/sim/law.js`): shotgun only, no lead on ducks and geese, a day's limit per map. Action difficulty skips them. The sources are in the comments there. A gun's `cap` counts every shell in it, so the plug makes it 3.

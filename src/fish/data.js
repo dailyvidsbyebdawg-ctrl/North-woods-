@@ -53,9 +53,9 @@ export const FISH={
  lakeWhitefish:F('Lake whitefish','LakeWhitefish','minnesota',.45,[19,39,64],[.14,7.7],{at:{d:[3,12],run:.1,lake:1,rocks:.7,drop:.9,inlet:.4},day:[1,.68,.91],eat:{craw:1,jig:.9,spin:.35,spoon:.35},pull:1,wind:.7,jump:.1,mouth:.7,teeth:0,wary:.48,school:1,fee:9,xp:18,lim:{bag:15},rec:'',tip:'Small jig near the bottom over hard ground. They come shallow on the reefs to spawn in the fall.'}),
  lakeSturgeon:F('Lake sturgeon','LakeSturgeon','minnesota',.03,[60,130,200],[2.5,130],{at:{d:[3,12],run:.9,lake:.8,drop:1,inlet:1.2},day:[.9,.6,.9],eat:{craw:1,cut:.8,min:.6},pull:1.35,wind:2.1,jump:.2,mouth:.95,teeth:0,wary:.1,fee:0,xp:230,lim:{closed:1},rec:'168 lb',tip:'Can outlive you. Worms on the bottom near the river mouth, heavy line, and back it goes.'})};
 // Fish that also live on other maps: how many there are in the main lake, with a tenth of that in its river (0: only in the small waters that list them in world/outland.js), and the rules there
-export const ALSO={maine:{burbot:[.14,{}],largemouthBass:[.22,{bag:2,over:[14,1]}],rainbowTrout:[0,{min:12,bag:2}],arcticChar:[0,{min:6,bag:2,with:'brookTrout'}]},
+export const ALSO={maine:{burbot:[.14,{}],largemouthBass:[.22,{bag:2,over:[14,1]}],rainbowTrout:[0,{min:12,bag:2}],arcticChar:[0,{min:6,bag:2,with:'brookTrout'}],pumpkinseed:[.9,{}],blackCrappie:[.35,{}],lakeWhitefish:[.25,{bag:3}],muskellunge:[.03,{}]},
  alaska:{lakeTrout:[.34,{bag:2}],northernPike:[.10,{bag:5,over:[30,1]}]},
- savanna:{largemouthBass:[.10,{}],bluegill:[.16,{}]},texas:{},
+ savanna:{largemouthBass:[.10,{}],bluegill:[.16,{}]},texas:{blackCrappie:[.55,{min:10,bag:25,with:'whiteCrappie'}]},
  // Lake Vermilion and the northeast pike zone, from the 2026 Minnesota rules. slot: everything between these lengths goes back
  minnesota:{northernPike:[.75,{bag:2,slot:[30,40],over:[40,1]}],smallmouthBass:[1.2,{bag:6,with:'largemouthBass'}],largemouthBass:[.55,{bag:6,with:'smallmouthBass'}],yellowPerch:[1.5,{bag:20}],bluegill:[1.5,{bag:20,with:'pumpkinseed'}],burbot:[.15,{bag:4}],lakeTrout:[.16,{bag:2}],brookTrout:[0,{bag:5,with:'rainbowTrout',over:[16,3]}],rainbowTrout:[0,{bag:5,with:'brookTrout',over:[16,3]}],channelCatfish:[0,{bag:5,over:[24,1]}]}};
 export const fishOf=map=>Object.keys(FISH).filter(k=>FISH[k].map===map||ALSO[map]?.[k]);
