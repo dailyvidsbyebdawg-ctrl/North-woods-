@@ -3,6 +3,7 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
+- **Stanley**: approved Jurassic pack and opening jaws on stanley/dinosaurs only (assets/animals, assets/anat/src, assets/gear, assets/maps, assets/show, sounds/src, team handoff) - 2027-01-01
 
 ## Up next
 - Try tree stands in Alaska
