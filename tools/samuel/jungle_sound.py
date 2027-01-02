@@ -17,7 +17,7 @@ def note(f0,f1,d,vib=0,vf=0,h=(1,.12,.04)):
     return sum(a*np.sin(ph*(k+1))for k,a in enumerate(h))*np.sin(np.pi*np.clip(u,0,1))**.7
 def make(kind,seed):
     r=np.random.default_rng(seed);o=np.zeros((2,N));day=kind=='day'
-    for c in(0,1):o[c]+=.040*norm(np.fft.irfft(np.fft.rfft(r.standard_normal(N))*np.exp(-(f/900)**.8)*(f>60),N))*(.7+.6*slow(r,.12))
+    for c in(0,1):o[c]+=.013*norm(np.fft.irfft(np.fft.rfft(r.standard_normal(N))*np.exp(-(f/900)**.8)*(f>60),N))*(.7+.6*slow(r,.12))
     # insects: rasps with their own beat, each from its own side
     bugs=[(4300,170,57,.030,-.6),(5600,240,83,.022,.5),(7100,300,112,.012,.1)]if day else[(2850,60,17,.022,-.5),(3900,90,24,.020,.6),(4700,110,31,.016,.0),(6100,160,44,.008,-.2)]
     for c0,w,rate,g,p in bugs:
