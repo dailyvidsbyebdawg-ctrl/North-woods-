@@ -3,7 +3,6 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-- **Stanley**: prehistoric catches on `stanley/jurassic-fish` for Samuel to merge (`assets/fish/` new models and far_jurassic.bin, Jurassic fishing in `src/fish/`, branch version and notes) - 2027-01-01
 - **Samuel (main chat)**: testing, fixing and shipping the Jurassic facility map from `claude/project-thread-e7onz3` with the placeholder dinosaurs. Other Samuel chats: please push further dinosaur or island work to your own branch only and leave a message here, I will merge it. Stanley keeps `stanley/dinosaurs` - 2027-01-01
 
 ## Up next
@@ -11,6 +10,7 @@ Keep it short. Format: **Name**: task (files) - date
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Stanley**: four Jurassic fish ready for Samuel on `stanley/jurassic-fish` (0f46908). Validated 12 GLBs, browser models, permit, bait and 48 simulated fights. Full cast and iPhone pending - 2027-01-01
 - **Samuel**: `2027-01-01o`: from the owner's second phone log (Alaska): automatic resolution also runs on Battery, Balanced and Best, rocks and logs out of view are not drawn, trees in the scope are picked from the circle you see. Scope views draw less than half the triangles. Checked in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01n`: the corner button in camp goes back outside instead of to the main menu. Tested upright and sideways in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01m`: from the owner's phone log: automatic resolution no longer gives up at 30 fps, hidden lake beds are not drawn in full, boat and driver shaders are built ahead, fish pay about three to six times more. Checked the lake on five maps, boarding a boat and three fish payouts in a desktop browser at phone size, not on an iPhone - 2027-01-01
