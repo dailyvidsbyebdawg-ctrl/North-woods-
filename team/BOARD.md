@@ -3,6 +3,7 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
+- **Samuel (main chat)**: testing, fixing and shipping the Jurassic facility map from `claude/project-thread-e7onz3` with the placeholder dinosaurs. Other Samuel chats: please push further dinosaur or island work to your own branch only and leave a message here, I will merge it. Stanley keeps `stanley/dinosaurs` - 2027-01-01
 
 ## Up next
 - Try tree stands in Alaska
