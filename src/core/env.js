@@ -74,6 +74,7 @@ export const bloodF=`
  float bA_=0.,bH_=0.;
  if(vBx.w>-.5){ int i_=int(vBx.w+.5); vec4 B_=uBl[i_],K_=uBk[i_]; float sm_=mod(K_.w,2.); bH_=step(1.5,K_.w)*uBt.w; vec3 w_=vBx.xyz+B_.xyz; float l_=length(vBx.xyz*vec3(1.,mix(.9,vBx.y<0.?.45:1.2,sm_),1.))/B_.w;
   if(l_<1.25){ float u_=w_.x*.78+w_.z*.63; for(int o=0;o<2;o++){ vec2 c_=vec2(u_,w_.y*.85)*(o==0?52.:118.),d_=floor(c_); float n_=h12(d_+B_.xz+float(o)*9.),m_=h12(d_+27.3); vec2 f_=fract(c_)-.5-(vec2(n_,m_)-.5)*.5; float r_=.10+.34*m_*m_; if(n_<(1.05-l_)*(o==0?.55:.75))bA_=max(bA_,smoothstep(r_,r_-.11,length(f_))); }
+   if(B_.w>.24){ vec2 c_=vec2(u_,w_.y*.7)*17.,d_=floor(c_); float n_=h12(d_+B_.xz+5.),m_=h12(d_+61.7); vec2 f_=fract(c_)-.5-(vec2(n_,m_)-.5)*.5; float r_=.16+.30*m_; if(n_<(1.10-l_)*.85)bA_=max(bA_,smoothstep(r_,r_-.14,length(f_)+.10*vn(vec2(u_*90.,w_.y*60.)))); }
    float s_=vn(vec2(u_*64.,w_.y*9.))*.6+vn(vec2(u_*23.,w_.y*5.))*.4; bA_=max(bA_,sm_*smoothstep(.02,.24,(1.-l_)*1.05+s_-.92)); if(vBx.y<0.)bA_=max(bA_,sm_*smoothstep(.70,.78,vn(vec2(u_*88.,1.7)))*smoothstep(1.2,.5,l_)*.9);
    bA_*=exp(-max(0.,uBt.z-K_.z)/16.); diffuseColor.rgb=mix(diffuseColor.rgb,bloodCol(K_.x,max(0.,uBt.y-K_.y),.25+.5*s_)*1.15,bA_*.94); } }`;
 export const bloodHi=`outgoingLight+=(diffuseColor.rgb*1.6+vec3(.10,.006,.004))*bA_*bH_*2.4;

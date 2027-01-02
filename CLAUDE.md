@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01q` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-02a` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -109,6 +109,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - Rig code divides by time: never call a bird's `step(0)`, use a few milliseconds.
 - Anything timed in a flock uses `Flock.later`, not `setTimeout`, so that a pause holds it.
 - Feathers and fins are two sheets a hair apart. In the hit report both sides are drawn, so the inside is pushed back in depth (`gl_FragDepth` in `src/wildlife/coat.mjs`), or tails turn flesh pink.
+- Jungle grass is about twice as tall as Maine's, so on the Jurassic map blood on plants sits higher, wider and more often (`JUR` in `src/game/blood.js`). Put low, nobody can see it.
 - Blood must sit on the real ground or plant surface, or it looks like it floats.
 
 ## Not checked yet
