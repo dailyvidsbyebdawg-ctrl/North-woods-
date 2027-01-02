@@ -65,6 +65,8 @@ export const FISH={
 export const ALSO={maine:{burbot:[.14,{}],largemouthBass:[.22,{bag:2,over:[14,1]}],rainbowTrout:[0,{min:12,bag:2}],arcticChar:[0,{min:6,bag:2,with:'brookTrout'}],pumpkinseed:[.9,{}],blackCrappie:[.35,{}],lakeWhitefish:[.25,{bag:3}],muskellunge:[.03,{}]},
  alaska:{lakeTrout:[.34,{bag:2}],northernPike:[.10,{bag:5,over:[30,1]}]},
  savanna:{largemouthBass:[.10,{}],bluegill:[.16,{}]},texas:{blackCrappie:[.55,{min:10,bag:25,with:'whiteCrappie'}]},
+ // the park stocked its lagoon and river with whatever lives in warm water. Its own rules, not a real law
+ jurassic:{alligatorGar:[.16,{bag:1}],largemouthBass:[.9,{}],bluegill:[1.1,{}],threespotTilapia:[1.3,{}],redbreastTilapia:[1,{}],sharptoothCatfish:[.8,{}],channelCatfish:[.5,{}],blueCatfish:[.16,{}],tigerfish:[.45,{}],nembwe:[.5,{}],nilePerch:[.14,{}],vundu:[.05,{}]},
  // Lake Vermilion and the northeast pike zone, from the 2026 Minnesota rules. slot: everything between these lengths goes back
  minnesota:{freshwaterDrum:[0,{}],whiteCrappie:[0,{bag:10}],northernPike:[.75,{bag:2,slot:[30,40],over:[40,1]}],smallmouthBass:[1.2,{bag:6,with:'largemouthBass'}],largemouthBass:[.55,{bag:6,with:'smallmouthBass'}],yellowPerch:[1.5,{bag:20}],bluegill:[1.5,{bag:20,with:'pumpkinseed'}],burbot:[.15,{bag:4}],lakeTrout:[.16,{bag:2}],brookTrout:[0,{bag:5,with:'rainbowTrout',over:[16,3]}],rainbowTrout:[0,{bag:5,with:'brookTrout',over:[16,3]}],channelCatfish:[0,{bag:5,over:[24,1]}]}};
 export const fishOf=map=>Object.keys(FISH).filter(k=>FISH[k].map===map||ALSO[map]?.[k]);

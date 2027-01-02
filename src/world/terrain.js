@@ -213,7 +213,7 @@ export const coverAt=(x,z,k)=>{const i=clamp((x+HALF)/CELL|0,0,GN-1),j=clamp((z+
 export function rayGround(o,d,max=1500){let t=0,p=0;while(t<max){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t,h=y-heightAt(x,z);if(h<0){let a=p,b=t;for(let k=0;k<12;k++){const m=(a+b)/2;if(o.y+d.y*m-heightAt(o.x+d.x*m,o.z+d.z*m)<0)b=m;else a=m}return b}p=t;t+=Math.max(.4,Math.min(h*.6,t*.02+3))}return null}
 
 // The slowest any color fades per metre of water on this map (the smallest k in CLARITY, water.js)
-const BEDK=TEX?'.80':SAV?'1.25':AK?'.20':MIN?'.38':'.40';
+const BEDK=TEX?'.80':SAV?'1.25':AK?'.20':MIN?'.38':JUR?'.42':'.40';
 // Depth of water everywhere; water.js fills it in
 export const BEDT={value:null};
 const CH=64,NC=2*HALF/CH,RSZ=13000;

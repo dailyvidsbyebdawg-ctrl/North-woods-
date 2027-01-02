@@ -38,13 +38,15 @@ ROADS3.jurassic=[[[820,-735],[935,-650],[1040,-490],[1090,-330],[1140,-180],[115
  [[-900,-70],[-1060,-40],[-1180,40],[-1260,160],[-1290,330],[-1240,520],[-1130,690],[-1010,790],[-870,870]]];
 // The three cabins to find
 export const WANT_J=[[-810,230],[330,530],[395,-230]];
+// Trees keep off the gate
+export const KEEP_J=[[36,-548,17]];
 const bump=(x,z,cx,cz,sx,sz)=>Math.exp(-(((x-cx)/sx)**2+((z-cz)/sz)**2)),low=(a,b,k=7)=>{const t=clamp(.5+.5*(a-b)/k);return lerp(a,b,t)-k*t*(1-t)};
 const CRATER=PONDS3.jurassic[0];
 // the land before people: knife ridges over rolling ground, walls around the valley, the old crater in the northwest
 function wild(x,z){const e=fbm(x/680+3.3,z/680+8.1,3,1),q=1-Math.abs(2*fbm(x/360+5.7,z/360-2.2,3,7)-1),R=Math.hypot(x,z),gap=x>700?1-.94*Math.exp(-Math.pow((z+812)/150,2))*smooth(700,1150,x):1,rim=smooth(1180,2150,R)*gap*(1-.72*bump(x,z,1200,1120,380,420));
  let h=WL+9+34*smooth(.24,.80,e)+30*q*q*smooth(.25,.7,e)+6*(fbm(x/95,z/95,3,12)-.5)+1.8*(fbm(x/24,z/24,2,20)-.5)+.5*(noise2(x/6.5,z/6.5,31)-.5);
  // fluted green walls
- if(rim>0){const f=1-Math.abs(2*fbm(x/620+1.9,z/620+4.4,3,140)-1),g=1-Math.abs(2*fbm(x/190+7,z/190-3,2,146)-1);h+=rim*(40+210*f*f+46*g*g*f)*(R>1900?1+Math.min(2.2,(R-1900)/900):1)}
+ if(rim>0){const f=1-Math.abs(2*fbm(x/620+1.9,z/620+4.4,3,140)-1),g=1-Math.abs(2*fbm(x/190+7,z/190-3,2,146)-1);h+=rim*(40+210*f*f+46*g*g*f)*(R>1900?1+Math.min(1,(R-1900)/900):1)}
  h+=74*bump(x,z,-980,-1080,330,360)+52*bump(x,z,-880,-1300,300,240)+34*bump(x,z,980,-420,260,180)+30*bump(x,z,-120,1420,420,170);
  // the crater: a level floor inside a broken rim
  const c=Math.hypot(x-CRATER.x,z-CRATER.z)+14*(noise2(x/40,z/40,151)-.5);if(c<330)h=lerp(96,h+14*Math.exp(-Math.pow((c-215)/42,2)),smooth(118,205,c));

@@ -6,7 +6,7 @@ import {S,save} from './save.js';
 import {STANDS,BAIT,DECOYS} from '../sim/species.js';
 import {lib} from '../beast/beast.js';
 import {BAITS} from '../beast/ai.js';
-import {nearHut,SAV,TEX,AK,heightAt,depthAt,deckAt,normalAt,coverAt,CABIN,LODGE,RANGE,LIMIT,waterAt} from '../world/terrain.js';
+import {nearHut,SAV,TEX,AK,JUR,heightAt,depthAt,deckAt,normalAt,coverAt,CABIN,LODGE,RANGE,LIMIT,waterAt} from '../world/terrain.js';
 import {TYPES} from '../world/forest.js';
 import {smooth,clamp} from '../core/util.js';
 const V=THREE.Vector3,TAU=Math.PI*2;
@@ -15,10 +15,10 @@ const box=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z);
 const clean=gs=>gs.map(g=>{for(const k of Object.keys(g.attributes))if(!/^(position|normal|uv)$/.test(k))g.deleteAttribute(k);return g.index?g:g});
 const rnd=s=>()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0,(s^s>>>14)>>>0)/4294967296);
 // Trees a stand will hang on: how high up the first limbs start, by kind, for a tree of ordinary size
-const BARE={'White pine':9,'Paper birch':AKh=>AKh?4.1:6.1,'Red maple':5.1,'Sugar maple':6.3,'Bare hardwood':6.5,'Quaking aspen':4.4,'Balsam poplar':5.7};
+const BARE={'White pine':9,'Paper birch':AKh=>AKh?4.1:6.1,'Red maple':5.1,'Sugar maple':6.3,'Bare hardwood':6.5,'Quaking aspen':4.4,'Balsam poplar':5.7,'Strangler fig':6.6,'Rain tree':5.2,'Coconut palm':8.5};
 const bare=(n)=>{const b=BARE[n];return typeof b==='function'?b(AK):b||0};
 /* ---------- cloth and steel */
-let M=null;function mats(){if(M)return M;const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d'),R=rnd(41),pal=SAV&&!TEX?['#8d7b4e','#6d5f3c','#b09a63','#54492f','#3d3724']:TEX?['#7f7a50','#5d5c3b','#a39a66','#454630','#33321f']:AK?['#6f6a3e','#4c4d30','#8f6a35','#37402c','#272b1e']:['#6b5c36','#4b4a2c','#8a5a2a','#34371f','#23251a'];
+let M=null;function mats(){if(M)return M;const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d'),R=rnd(41),pal=SAV&&!TEX?['#8d7b4e','#6d5f3c','#b09a63','#54492f','#3d3724']:TEX?['#7f7a50','#5d5c3b','#a39a66','#454630','#33321f']:JUR?['#4f5f2c','#36471f','#75853f','#26341a','#18210f']:AK?['#6f6a3e','#4c4d30','#8f6a35','#37402c','#272b1e']:['#6b5c36','#4b4a2c','#8a5a2a','#34371f','#23251a'];
  x.fillStyle=pal[0];x.fillRect(0,0,512,512);for(let i=0;i<150;i++){x.fillStyle=pal[1+(R()*2|0)];x.globalAlpha=.5;x.beginPath();x.ellipse(R()*512,R()*512,20+R()*60,10+R()*26,R()*3,0,7);x.fill()}x.globalAlpha=1;
  // trunks and limbs, then leaves with a shadow under each
  for(let i=0;i<26;i++){let a=R()*512,b=-20,w=3+R()*8;x.strokeStyle=pal[R()<.5?4:3];x.lineWidth=w;x.globalAlpha=.8;x.beginPath();x.moveTo(a,b);while(b<530){a+=(R()-.5)*34;b+=24+R()*30;x.lineTo(a,b)}x.stroke()}
