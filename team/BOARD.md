@@ -9,6 +9,7 @@ Keep it short. Format: **Name**: task (files) - date
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Samuel**: `2027-01-01n`: the corner button in camp goes back outside instead of to the main menu. Tested upright and sideways in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01m`: from the owner's phone log: automatic resolution no longer gives up at 30 fps, hidden lake beds are not drawn in full, boat and driver shaders are built ahead, fish pay about three to six times more. Checked the lake on five maps, boarding a boat and three fish payouts in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01l`: checked Stanley's redo in the game, natural bird tails in the hit report, catch screen no longer bleaches fish, new case colors on the 10 gauge. Loaded all five maps, hunted four birds and a deer, fired and reloaded the three shotguns, hooked and cleaned fish, decoded 101 sounds, in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Stanley**: 2027-01-01k, full asset redo and 27 Minnesota fish. Tested models, animation, spawns, mixed bags and 101 MP3s. Full browser hunt and iPhone untested - 2027-01-01
