@@ -43,15 +43,14 @@ def make(kind,seed):
             for q in range(14):put(b,note(3300,2900,.045),at+q*.062,p,g*.7)
         else: # rising question
             for q in range(3):put(b,note(1700,2250,.17),at+q*.42,p,g)
-    b=np.stack([room(b[0],r,.55),room(b[1],r,.55)]);o+=b
+    b=np.stack([room(b[0],r,.55)[0],room(b[1],r,.55)[1]]);o+=b
     # drops off the leaves
     for _ in range(60):put(o,note(r.uniform(900,2600),r.uniform(700,1500),.018),r.uniform(0,T),r.uniform(-1,1),r.uniform(.002,.010))
-    return o*(.085/np.sqrt(np.mean(o*o)))
+    return o*(.045/np.sqrt(np.mean(o*o)))
 ix=json.load(open('sounds/index.json'))
 for kind,seed in(('dawn',3),('day',7),('dusk',12)):
     o=np.clip(make(kind,seed),-.98,.98);d=tempfile.mkdtemp();w=d+'/a.raw';m=d+'/a.mp3';(o.T*32767).astype('<i2').tofile(w)
     subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar',str(SR),'-ac','2','-i',w,'-b:a','128k',m],check=True);b=open(m,'rb').read();n=f'amb_jungle_{kind}';open(f'sounds/{n}.bin','wb').write(b);ix[n]=[[n+'.bin',0,len(b)]];print(n,len(b),round(float(np.abs(o).max()),2))
-json.dump(ix,open('/tmp/w/ix.json','w'))
 raw=open('sounds/index.json').read()
 add=','.join(json.dumps(k,)+':'+json.dumps(ix[k],separators=(',',':'))for k in ix if k.startswith('amb_jungle'))
 if 'amb_jungle_day'not in raw:
