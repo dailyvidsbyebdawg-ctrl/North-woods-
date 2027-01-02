@@ -3,7 +3,7 @@ import {CART,RIFLES,byId} from './data.js';
 import {GR,JFT,FPS} from './ballistics.js';
 // a magazine of n rounds: capacity, and the weight of the bigger box and what is in it
 const RW={'22LR':.0075,'223':.027,'300BLK':.035,'65G':.038,'308':.053,'65CM':.052,'12':.11,'10':.15,'20':.08},holds=(n,box=.12)=>(o,r)=>{o.lb+=(n-r.cap)*(RW[r.c]||.05)+(n>r.cap?box:0);o.cap=n};
-const sporter=r=>r.act==='bolt'&&r.id!=='mosin',scoped=r=>sporter(r)&&r.id!=='cz457'&&r.id!=='cz550'&&r.id!=='guide',ar=r=>r.act==='semi',sg=r=>!!CART[r.c].hull,tube=r=>r.id==='r870'||r.id==='r1100',f1=v=>+v.toFixed(2);
+const sporter=r=>r.act==='bolt'&&r.id!=='mosin',scoped=r=>sporter(r)&&r.id!=='cz457'&&r.id!=='cz550'&&r.id!=='guide'&&r.id!=='hannibal',ar=r=>r.act==='semi',sg=r=>!!CART[r.c].hull,tube=r=>r.id==='r870'||r.id==='r1100',f1=v=>+v.toFixed(2);
 const inch=v=>(Math.round(v*10)/10)+' in.';
 // n name, d what it does, lv level, p price, fit which rifles take it, m how it changes the numbers. Lengths in inches, weights in lb
 export const SLOTS={barrel:'Barrel',muzzle:'Muzzle',trigger:'Trigger',stock:'Stock',bipod:'Bipod',mag:'Mag',sling:'Sling'};
@@ -27,7 +27,7 @@ export const PARTS={
   {id:'match',n:()=>'Match trigger, 1.5 lb',d:'Breaks the instant you touch it, with almost no pull on the sights. Keep your finger off until you mean it.',lv:6,p:250,fit:r=>sporter(r)||ar(r),m:o=>{o.trig=1.5}}],
  stock:[
   {id:'syn',n:()=>'Synthetic stock',d:'Light, tough and dull. Shaves half a pound.',lv:2,p:140,fit:r=>/^(m70|r700|cz550|cz457|r870|guide)$/.test(r.id),m:(o,r)=>{o.lb-=r.id==='cz457'?.35:.55}},
-  {id:'lam',n:()=>'Laminated stock, bedded',d:'Layered hardwood glued solid. Heavier, steadier and shoots a little tighter.',lv:4,p:260,fit:r=>sporter(r)&&r.id!=='guide',m:o=>{o.lb+=.6;o.moa*=.9;o.kick*=.97}},
+  {id:'lam',n:()=>'Laminated stock, bedded',d:'Layered hardwood glued solid. Heavier, steadier and shoots a little tighter.',lv:4,p:260,fit:r=>sporter(r)&&!/^(guide|hannibal)$/.test(r.id),m:o=>{o.lb+=.6;o.moa*=.9;o.kick*=.97}},
   {id:'carb',n:()=>'Carbon fiber stock',d:'Stiff as steel and almost weightless. Kicks harder for it.',lv:9,p:940,fit:r=>scoped(r)||r.id==='guide',m:(o,r)=>{o.lb-=/walnut|lam/.test(r.wood||'')?.95:.75;o.moa*=.88}},
   {id:'prec',n:r=>ar(r)?'Adjustable precision stock':'Precision stock',d:'Raised cheekpiece and a flat, wide fore-end. Your eye lands in the scope every time.',lv:7,p:520,fit:r=>scoped(r)||ar(r),m:o=>{o.lb+=1.05;o.moa*=.85;o.steady*=.88;o.kick*=.92}}],
  bipod:[
@@ -57,7 +57,7 @@ const made=new Map;
 export function build(r,pt){const L=Object.entries(pt||{}).filter(([s,id])=>id&&PARTS[s]?.some(p=>p.id===id&&p.fit(r)));const key=r.id+L.map(q=>q.join('.')).sort().join('-');let o=made.get(key);if(o)return o;o={...r,key,pt:Object.fromEntries(L),base:r,kick:1,steady:1,rest:0,loop:1,carry:1,choke:r.ch||1};for(const s in SLOTS)if(o.pt[s])partOf(s,o.pt[s]).m(o,r);o.lb=f1(o.lb);o.moa=f1(o.moa);o.bbl=f1(o.bbl);if(o.rifled)o.tw=35;made.set(key,o);return o}
 export const speed=(l,r)=>(l.mv+(r.bbl-(l.bb||CART[l.c].barrel))*CART[l.c].fpi);
 // Free recoil in ft-lb. lb = rifle and scope. A brake turns the powder gas sideways, a suppressor slows it down
-export function recoil(l,r,lb){const m=l.gr*(l.pel?l.pel.n:1)*GR,ch=m*(l.mv>2500?.36:l.c==='22LR'||l.mv<1060?.06:.20),p=m*speed(l,r)*FPS+ch*1400*(r.brake?.12:r.can?.55:1);return p*p/(2*lb*.4536)*JFT*(r.brake?.84:1)*(r.kick||1)}
+export function recoil(l,r,lb){const m=l.gr*(l.pel?l.pel.n:1)*GR,ch=m*(l.mv>2500?.36:l.c==='22LR'||l.mv<1060?.06:l.c==='577'?.237:.20),p=m*speed(l,r)*FPS+ch*1400*(r.brake?.12:r.can?.55:1);return p*p/(2*lb*.4536)*JFT*(r.brake?.84:1)*(r.kick||1)}
 // How much farther or nearer the shot seems to game, as a multiple of the real distance. Above 1 is quieter
 export const hush=(l,r)=>{const sub=l.mv<1125&&!l.pel;let k=sub?3:l.c==='22LR'?2.2:1;if(r.can)k*=sub?2.4:l.c==='22LR'?1.7:2.4;if(r.brake)k*=.8;return k};
 // Pattern spread and slug accuracy depend on what the shotgun is wearing

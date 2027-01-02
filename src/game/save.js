@@ -38,7 +38,7 @@ export function doneJobs(h){const a=ensureJobs(),o=[];a.forEach(j=>{const k=j.k;
 export const rifle=()=>build(byId(RIFLES,S.cur),S.rifles[S.cur]?.pt),kit=()=>S.rifles[S.cur],loadNow=()=>byId(LOADS,kit().load),optic=()=>byId(OPTICS,kit().optic);
 
 // What one person really carries on foot, in rounds: pockets, a belt or a spare magazine. Bigger cartridges take more room
-const ROOM={'22LR':100,'223':60,'300BLK':60,'65G':60,'7PRC':20,'300WM':20,'338WM':20,'375':20,'4570':20,'12':25,'10':20,'20':30};
+const ROOM={'22LR':100,'223':60,'300BLK':60,'65G':60,'7PRC':20,'300WM':20,'338WM':20,'375':20,'577':12,'4570':20,'12':25,'10':20,'20':30};
 export const pocketRoom=c=>ROOM[c]||30,stepOf=c=>c==='22LR'?25:ROOM[c]===60?10:5;
 // What you leave camp with: your own choice if you made one, or else mostly the load in the rifle and a few of two others
 export function packed(){const k=kit(),c=rifle().c,M=pocketRoom(c),st=stepOf(c),own=loadsFor(c).filter(l=>S.ammo[l.id]>0).map(l=>l.id),main=own.includes(k.load)?k.load:null,o={};

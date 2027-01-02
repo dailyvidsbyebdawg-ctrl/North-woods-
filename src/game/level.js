@@ -10,7 +10,8 @@ export const RANK=['Greenhorn','Camp hand','Stalker','Tracker','Still hunter','W
 const XP={akmoose:260,bison:320,caribou:135,dall:180,grizzly:220,wolf:96,arcticfox:45,ptarmigan:25,snowshoe:20,scrub:20,guinea:20,turkey:40,fox:40,duiker:45,deer:80,bear:130,kudu:160,moose:220,buffalo:340,elephant:700,rhino:620,coyote:45,hog:75,axis:95,pronghorn:110,javelina:55,bobcat:70,jackrabbit:20,bobwhite:20,mallard:22,blackduck:26,woodduck:22,pintail:24,teal:18,yellowbill:22,canada:38,snow:32,egyptian:34,grouse:24,dove:12,...pick('xp')};
 export const levelAt=x=>{let l=1;while(l<NEED.length&&x>=NEED[l])l++;return l};
 export const level=()=>levelAt(S.xp||0);
-export const lockOf=o=>o.lv||1;
+// park: the level that opens it while you hunt the Jurassic facility, whose own armory stocks it
+export const lockOf=o=>o.park&&S.map==='jurassic'?o.park:o.lv||1;
 export const open=o=>level()>=lockOf(o)||!!S.rifles[o.id]||S.optics.includes(o.id)||S.ammo[o.id]!==undefined;
 const PN={barrel:{long:'Long barrels',short:'Short barrels',heavy:'Heavy barrels',carbon:'Carbon barrels'},muzzle:{brake:'Muzzle brakes',can:'Suppressors'},trigger:{tuned:'Tuned triggers',match:'Match triggers'},stock:{syn:'Synthetic stocks',lam:'Laminated stocks',carb:'Carbon stocks',prec:'Precision stocks'},bipod:{fold:'Bipods',light:'Carbon bipods'}};
 export const opensAt=l=>{const own=LOADS.filter(q=>q.lv===l),pr=l>1?Object.entries(PARTS).flatMap(([s,a])=>a.filter(p=>(typeof p.lv==='function'?6:p.lv)===l&&PN[s]?.[p.id]).map(p=>PN[s][p.id])):[];return[...RIFLES.filter(r=>r.lv===l).map(r=>`${r.n}, ${CART[r.c].n}`),...OPTICS.filter(o=>o.lv===l).map(o=>o.n+' scope'),...pr,...RODS.filter(r=>l>1&&r.lv===l).map(r=>r.n.split(',')[0]+' rod'),...LINES.filter(r=>l>1&&r.lv===l).map(r=>r.n),...LURES.filter(r=>r.lv===l).map(r=>r.n.split(',')[0]),...(own.length?[own.length>2?own.length+' premium loads':own.map(q=>q.n).join(', ')]:[])]};

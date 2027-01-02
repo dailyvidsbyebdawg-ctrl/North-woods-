@@ -67,7 +67,7 @@ def write(D,V,F,out):
  longbone('femur','legbone','Rear','RearUpper','RearLower',.33,'Femur');longbone('tibia','legbone','Rear','RearLower','RearCannon',.38,'Tibia');longbone('hind cannon bone','legbone','Rear','RearCannon','RearFoot',.48,'Hind cannon bone')
  for s,S_,m in(('left','L',1),('right','R',-1)):
   for pre,n,g in(('Front',f[3],'Foot bones'),('Rear','hind foot bones','Hind foot bones')):
-   o=J[pre+'Foot.'+S_];r=lp[pre+S_].R[-1].min();e=o+(A([-r*2.2,-o[1]*.5,0]) if pre=='Rear' or not bip else A([-r,-r*2.,0]));add(f'{s} {n}',ty if pre=='Front' else 'legbone',tube([o,(o+e)/2,e],np.stack([A([.5,.45,.3])*r,A([.6,.9,.9])*r],1),8),pre+'Foot.'+S_,g)
+   o=J[pre+'Foot.'+S_];r=lp[pre+S_].R[-1].min();e=o+(A([-r*2.2,-o[1]*.5,0]) if pre=='Rear' or not bip else A([-r,-r*2.,0]));e[1]=max(e[1],min(r*.45,o[1]*.5));add(f'{s} {n}',ty if pre=='Front' else 'legbone',tube([o,(o+e)/2,e],np.stack([A([.5,.45,.3])*r,A([.6,.9,.9])*r],1),8),pre+'Foot.'+S_,g)
   sh=J['FrontUpper.'+S_];i=iC;R=ax.R[int((iC+iN)/2)];top=sh+A([R[1]*.45,R[0]*.35+abs(ax.C[iC,1]-sh[1])*.75,0]);top[2]=m*R[2]*.72;q0=sh*1.;q0[2]=m*min(abs(sh[2]),R[2]*.9)
   L=np.linalg.norm(top-q0);add(s+(' shoulder girdle' if bip else ' shoulder blade'),'scapula',tube([q0,q0*.6+top*.4,top],np.stack([A([.10,.13,.20])*L,A([.05,.025,.02])*L],1),10),'Chest','Shoulder blades')
   hp=J['RearUpper.'+S_];R=ax.R[iP];pv=ax.C[iP]+ax.N[iP]*R[0]*.35;ln=np.linalg.norm(J['Tail']-J['Pelvis'])*.62+R[0]*.3;z=m*min(abs(hp[2])*.55,R[2]*.5);add(s+' pelvis','bone',tube([pv+[-ln,0,z],pv+[-ln*.3,-R[0]*.10,z],pv+[ln*.3,-R[0]*.1,z],pv+[ln,0,z*.8]],np.stack([A([.18,.34,.36,.14])*R[0],A([.05,.09,.09,.05])*R[0]],1),10),'Pelvis','Pelvis')

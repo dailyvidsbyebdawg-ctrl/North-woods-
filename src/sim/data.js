@@ -20,6 +20,7 @@ export const CART={
  '300WM':{n:'.300 Winchester Magnum',d:.308,case:[66.5,13,8.6,55.9],oal:84.8,rim:13.5,barrel:24,fpi:27,belt:1},
  '338WM':{n:'.338 Winchester Magnum',d:.338,case:[63.5,13,9.4,51.8],oal:84.8,rim:13.5,barrel:24,fpi:25,belt:1},
  '375':{n:'.375 H&H Magnum',d:.375,case:[72.4,13,10.3,61.2],oal:91.4,rim:13.5,barrel:24,fpi:22,belt:1},
+ '577':{n:'.577 Tyrannosaur',d:.585,case:[75.9,17.4,15.58,60],oal:94.2,rim:17.5,barrel:26,fpi:18},
  '4570':{n:'.45-70 Government',d:.458,case:[53.5,12.8,12.2,53.4],oal:64.8,rim:15.4,barrel:24,fpi:12}};
 export const LOADS=[
  {id:'mm36',c:'22LR',n:'CCI Mini-Mag 36 gr Hollow Point',gr:36,mv:1260,bc:.125,len:.46,k:'lrhp',sd:18,p:9,box:50,moa:.4,look:'hp22'},
@@ -113,6 +114,9 @@ export const LOADS=[
  {id:'saf300',c:'375',n:'Federal Safari 300 gr Swift A-Frame',gr:300,mv:2450,bc:.325,len:1.33,k:'aframe',sd:16,p:148,moa:.2,look:'sp'},
  {id:'tsx300',c:'375',n:'Barnes VOR-TX Safari 300 gr TSX',gr:300,mv:2540,bc:.357,len:1.53,k:'mono',sd:15,p:109,moa:.1,look:'hpcu'},
  {id:'dgs300',c:'375',n:'Hornady 300 gr DGS Solid',gr:300,mv:2530,bc:.275,len:1.33,k:'solid',sd:15,p:112,moa:.2,look:'dgs'},
+ // .577 Tyrannosaur: A-Square's own 750 grain solid at 2,460 fps (10,180 ft-lb). The soft point is a hand load with the speed Accurate Reloading measured. Nobody published a drag figure for either, so bc is worked out from their shape and weight
+ {id:'asq750',c:'577',n:'A-Square 750 gr Monolithic Solid',gr:750,mv:2460,bc:.318,len:1.58,k:'solid',sd:18,p:165,box:10,moa:.3,look:'solid'},
+ {id:'wl750',c:'577',n:'Hand load, Woodleigh 750 gr Weldcore SP',gr:750,mv:2405,bc:.346,len:1.42,k:'bonded',sd:18,p:180,box:10,moa:.3,look:'rnsp'},
  {id:'sledge300',c:'375',n:'Federal 300 gr Sledgehammer Solid',gr:300,mv:2440,bc:.253,len:1.30,k:'solid',sd:16,p:152,moa:.3,look:'solid'},
  {id:'ps300',c:'4570',n:'Federal Power-Shok 300 gr HP',gr:300,mv:1850,bc:.287,len:.83,k:'flat',vm:1150,sd:20,p:52,moa:.5,look:'hpfn'},
  {id:'lev325',c:'4570',n:'Hornady LEVERevolution 325 gr FTX',gr:325,mv:2050,bc:.230,len:.97,k:'cup',vm:1200,sd:16,p:63,moa:.2,look:'ftx'},
@@ -137,6 +141,7 @@ export const RIFLES=[
  {id:'m1895',lv:8,n:'Marlin 1895 SBL',c:'4570',act:'lever',bbl:19.1,tw:20,lb:7.3,cap:6,moa:1.5,p:1490,trig:4.5,cyc:.95,sights:'peep',cls:'Big bore',year:2022,note:'Stainless big-loop lever gun with a ghost ring. A bear thumper.'},
  {id:'guide',lv:11,n:'Ruger Hawkeye Guide Gun',c:'338WM',act:'bolt',bbl:20,tw:10,lb:8.1,cap:3,moa:1.1,p:1390,trig:4,cyc:1.15,sights:'peep',brake:1,cls:'Big bore',year:2013,note:'Short, laminated and tough. Made for close work on big bears.'},
  {id:'cz550',lv:12,n:'CZ 550 Safari Magnum',c:'375',act:'bolt',bbl:25,tw:12,lb:9.4,cap:5,moa:1.2,p:1850,trig:3,cyc:1.25,sights:'express',cls:'Big bore',year:2005,note:'A real magnum Mauser action with express sights and a hogback walnut stock.'},
+ {id:'hannibal',lv:12,park:6,n:'A-Square Hannibal',c:'577',act:'bolt',bbl:24,tw:12,lb:13.6,cap:4,moa:1.5,p:4000,trig:3.5,cyc:1.4,sights:'express',cls:'Big bore',year:1993,fat:1.42,note:'The .577 Tyrannosaur, made for stopping whatever is already coming. Ten thousand foot-pounds at your end of the jungle, and a good part of it comes back into your shoulder. Three down and one up.'},
  {id:'ar556',lv:2,n:'Ruger AR-556',c:'223',act:'semi',bbl:16.1,tw:8,lb:6.5,cap:5,moa:1.5,p:840,trig:5.5,cyc:.11,sights:'peep',cls:'Semi-auto',year:2014,note:'Light and quick with a 5-round hunting magazine. Legal on deer; pick bullets carefully.'},
  {id:'blk',lv:2,n:'CMMG Resolute .300',c:'300BLK',act:'semi',bbl:16.1,tw:7,lb:6.3,cap:5,moa:1.4,p:1280,trig:4.5,cyc:.11,sights:null,cls:'Semi-auto',year:2018,note:'Short range by design. Subsonic loads are very quiet and drop like a stone.'},
  {id:'grendel',lv:3,n:'Alexander Arms Grendel Hunter',c:'65G',act:'semi',bbl:18,tw:8,lb:7.2,cap:5,moa:1.0,p:1420,trig:4,cyc:.12,sights:null,cls:'Semi-auto',year:2010,note:'The most reach you can get out of an AR-15 sized rifle.'}];

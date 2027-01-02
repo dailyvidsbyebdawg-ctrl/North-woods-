@@ -14,7 +14,7 @@ export const rideOf=id=>RIDES.find(r=>r.id===id),cur=k=>rideOf(S.rides[k]);
 // Things for the box besides guns and ammunition: [pounds, spaces]
 export const EXTRA={rod:{n:'Rod and tackle',d:'Fish any water you can drive to.',w:9,s:4},cooler:{n:'Cooler with ice',d:'Pays 12% more for game you tag within 200 yards of the side-by-side.',w:18,s:5,p:70},aid:{n:'First-aid kit',d:'Halves the bill if something runs you over nearby. One use.',w:3,s:1,p:35}};
 // Whole cartridge in grains, less the bullet
-const CASE={'22LR':12,'223':120,'300BLK':125,'65G':145,'65CM':190,'3030':170,'308':215,'3006':240,'762x54R':215,'270':245,'7PRC':310,'300WM':320,'338WM':325,'375':350,'4570':270,'12':190,'10':260,'20':150};
+const CASE={'22LR':12,'223':120,'300BLK':125,'65G':145,'65CM':190,'3030':170,'308':215,'3006':240,'762x54R':215,'270':245,'7PRC':310,'300WM':320,'338WM':325,'375':350,'577':640,'4570':270,'12':190,'10':260,'20':150};
 export const boxOf=l=>l.box||20,ammoLb=l=>((CASE[l.c]||200)+l.gr*(l.pel?l.pel.n:1))*boxOf(l)/7000+.05;
 const B=()=>S.rides.box,packs=(id,n)=>Math.ceil(n/boxOf(byId(LOADS,id)));
 export function used(){const b=B();let w=0,s=0;for(const id in b.ammo){const l=byId(LOADS,id);if(!l||!(b.ammo[id]>0))continue;w+=ammoLb(l)*b.ammo[id]/boxOf(l);s+=packs(id,b.ammo[id])}for(const k in EXTRA)if(b[k]){w+=EXTRA[k].w;s+=EXTRA[k].s}return{w,s}}

@@ -1,13 +1,13 @@
 // The paper map: drag to slide it, pinch, scroll or double tap to zoom, tap a mark to see what it is and how far.
 import {clamp,lerp,TAU} from '../core/util.js';
-import {AK,SAV,TEX,H,N,HALF,CELL,WL,CUTS,CABIN,LODGE,RANGE,ROAD,LAKE,FEEDERS,BLINDS,SPOTS,STREAMS,DECKS,heightAt,depthAt,normalAt,coverAt} from '../world/terrain.js';
+import {AK,SAV,TEX,JUR,H,N,HALF,CELL,WL,CUTS,CABIN,LODGE,RANGE,ROAD,LAKE,FEEDERS,BLINDS,SPOTS,STREAMS,DECKS,heightAt,depthAt,normalAt,coverAt} from '../world/terrain.js';
 import {PIN,KINDS,MOST,mine,badge,icon} from './pins.js';
 const S0=2*HALF,FAR=S0/2048,YD=.9144;
 let base=null;
 // colour of one spot of ground. sh: slope shading 0.2..1.3
 const cov=(x,z,k)=>{x-=1;z-=1;const u=x/2-Math.floor(x/2),v=z/2-Math.floor(z/2),X=Math.floor(x/2)*2+1,Z=Math.floor(z/2)*2+1;return(coverAt(X,Z,k)*(1-u)+coverAt(X+2,Z,k)*u)*(1-v)+(coverAt(X,Z+2,k)*(1-u)+coverAt(X+2,Z+2,k)*u)*v};
 function ink(X,Z,h,nx,nz,step,out,wd=1.5,soft=0){const C=soft?cov:coverAt,w=depthAt(X,Z),d=C(X,Z,0),g=C(X,Z,1),r=C(X,Z,3);if(w>.04){const t=clamp(Math.sqrt(w/12));out[0]=lerp(118,42,t);out[1]=lerp(148,74,t);out[2]=lerp(158,96,t);const c=Math.abs(w/2-Math.round(w/2))<.05&&w>1;if(c)for(let q=0;q<3;q++)out[q]*=.9;return}
- const s=clamp(.62+(nx*-.8+nz*-.6)*.9,.2,1.3),e=h/step,gr=Math.hypot(nx,nz),ct=gr>.012&&Math.abs(e-Math.round(e))*step/gr<wd?.78:1;let a,b,c;if(r>.4){a=205;b=190;c=160}else if(d<.3){a=186;b=172;c=122;if(AK){const t=clamp((h-92)/34),k=clamp((h-138)/30);a=lerp(lerp(184,158,t),228,k);b=lerp(lerp(152,154,t),232,k);c=lerp(lerp(112,148,t),236,k)}}else{a=lerp(158,84,g);b=lerp(120,104,g);c=lerp(66,74,g)}out[0]=a*s*ct;out[1]=b*s*ct;out[2]=c*s*ct}
+ const s=clamp(.62+(nx*-.8+nz*-.6)*.9,.2,1.3),e=h/step,gr=Math.hypot(nx,nz),ct=gr>.012&&Math.abs(e-Math.round(e))*step/gr<wd?.78:1;let a,b,c;if(r>.4){a=205;b=190;c=160}else if(d<.3){a=186;b=172;c=122;if(AK){const t=clamp((h-92)/34),k=clamp((h-138)/30);a=lerp(lerp(184,158,t),228,k);b=lerp(lerp(152,154,t),232,k);c=lerp(lerp(112,148,t),236,k)}else if(JUR){a=172;b=178;c=112}}else if(JUR){a=lerp(112,66,g);b=lerp(134,98,g);c=lerp(74,68,g)}else{a=lerp(158,84,g);b=lerp(120,104,g);c=lerp(66,74,g)}out[0]=a*s*ct;out[1]=b*s*ct;out[2]=c*s*ct}
 function paper(){if(base)return base;const n=N-1,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n),o=[0,0,0];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=j*N+i,a=H[q-1]??H[q],b=H[q+1],u=H[q-N]??H[q],v=H[q+N],l=Math.hypot(b-a,v-u,4);ink(i*CELL-HALF,j*CELL-HALF,H[q],(a-b)/l,(u-v)/l,10,o);const k=(j*n+i)*4;im.data[k]=o[0];im.data[k+1]=o[1];im.data[k+2]=o[2];im.data[k+3]=255}x.putImageData(im,0,0);return base=c}
 export function openMap(cv,{P,flags,mill,rides=[],homes=[],from=()=>'',sticky,card,changed=()=>{},tick=()=>{}}){const st=sticky.v||(sticky.v={x:P.x,z:P.z,z0:0}),pts=new Map;let W=0,Hh=0,k=1,D=1,fine=null,tm=0,sel=null,raf=0,moved=0,tap=null,lastTap=0;const x=cv.getContext('2d');
  const min=()=>Math.min(W,Hh)/S0*1.02,max=()=>Math.min(W,Hh)/170;
