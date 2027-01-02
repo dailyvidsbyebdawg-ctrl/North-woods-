@@ -11,6 +11,7 @@ Keep it short. Format: **Name**: task (files) - date
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Samuel**: `2027-01-01q`: two 3½ inch slugs for the 12 gauges, as hand loads with estimated speeds. Bought-in save, ammo screen, and shots on a moose, deer and bear in Maine in a desktop browser, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01p`: the Jurassic facility, a sixth map. Ten dinosaurs by Stanley with fitted bones and organs, recorded voices, four prehistoric fish, map art and tour car; the .577 Tyrannosaur; dead animals no longer slide. Played shots, charges, falls, hit reports and field work in a desktop browser at phone size. Shipped before fishing, vehicles and the other maps were checked, as the owner asked. Not on an iPhone - 2027-01-01
 - **Stanley**: four Jurassic fish ready for Samuel on `stanley/jurassic-fish` (0f46908). Validated 12 GLBs, browser models, permit, bait and 48 simulated fights. Full cast and iPhone pending - 2027-01-01
 - **Samuel**: `2027-01-01o`: from the owner's second phone log (Alaska): automatic resolution also runs on Battery, Balanced and Best, rocks and logs out of view are not drawn, trees in the scope are picked from the circle you see. Scope views draw less than half the triangles. Checked in a desktop browser at phone size, not on an iPhone - 2027-01-01

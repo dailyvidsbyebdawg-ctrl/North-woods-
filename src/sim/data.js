@@ -45,6 +45,9 @@ export const LOADS=[
  {id:'ss20',c:'20',n:'Federal Speed-Shok 3 in., ⅞ oz #4 steel',gr:2.28,d:0.130,mv:1550,bc:0.0125,len:0.13,k:'psteel',pel:{n:168,s:23},oz:0.875,shot:'4',hul:3.0,sd:14,p:26,box:25,moa:0,look:'shell'},
  {id:'kb20',lv:3,c:'20',n:'Kent Bismuth 3 in., 1⅛ oz #4',gr:2.80,d:0.130,mv:1350,bc:0.0153,len:0.13,k:'pbis',pel:{n:176,s:24},oz:1.125,shot:'4',hul:3.0,sd:14,p:48,box:25,moa:0,look:'shell'},
  {id:'bk00',c:'12',n:'Federal Power-Shok 00 Buck, 9 pellets',gr:53.8,d:.33,mv:1325,bc:.045,len:.33,k:'pellet',pel:{n:9,s:22},oz:1.1,sd:14,p:14,box:10,moa:0,look:'shell'},
+ // 3½ inch slugs. Nobody makes these in a factory shell, so they are hand loads and their speeds are estimates: Brenneke's 1½ oz Magnum Crush does 1,604 fps from a 3 inch shell, and the longer one may run at higher pressure
+ {id:'slug35h',lv:3,c:'12',n:'Hand load 3½ in., Brenneke 1½ oz hard slug',gr:656,d:.728,mv:1740,bc:.098,len:1.05,k:'hardslug',hul:3.5,oz:1.5,sd:18,p:22,box:5,moa:4.5,look:'shell'},
+ {id:'slug35',lv:2,c:'12',n:'Hand load 3½ in., 1 oz rifled slug',gr:437.5,d:.700,mv:1880,bc:.071,len:.72,k:'slug',hul:3.5,oz:1,sd:18,p:15,box:5,moa:5.5,look:'shell'},
  {id:'slug1',c:'12',n:'Federal Power-Shok 1 oz Rifled Slug',gr:437.5,d:.700,mv:1610,bc:.071,len:.72,k:'slug',sd:18,p:16,box:10,moa:5,look:'shell'},
  {id:'ppu150',c:'762x54R',n:'PPU 150 gr SP Boat Tail',gr:150,mv:2838,bc:.408,len:1.12,k:'cup',sd:24,p:27,moa:.5,look:'sp'},
  {id:'ppu182',c:'762x54R',n:'PPU 182 gr FMJ Boat Tail',gr:182,mv:2624,bc:.473,len:1.32,k:'fmj',sd:20,p:26,moa:.3,look:'fmj'},

@@ -28,7 +28,7 @@ const KIND={
  lrhp:{n:4,nk:.44,turn:168,th:[0,0],w:0,rag:0,cap:[1,.66,.10,.17],allLead:1,tilt:.08},
  slug:{n:5,nk:.28,turn:160,th:[0,0],w:0,rag:0,cap:[1,.42,.12,.16],allLead:1,tilt:.10}};
 KIND.tmk={...KIND.match,bits:9,nk:.30};
-export const styleOf=l=>/^(tbt|ta)\d/.test(l.id)?'shank':l.k;
+export const styleOf=l=>/^(tbt|ta)\d/.test(l.id)?'shank':l.k==='hardslug'?'slug':l.k;
 let bumpT=null;const bump=()=>{if(bumpT)return bumpT;const k=document.createElement('canvas'),S=128;k.width=k.height=S;const x=k.getContext('2d'),d=x.createImageData(S,S);for(let j=0;j<S;j++)for(let i=0;i<S;i++){let v=0,a=.5;for(let f=8;f<=64;f*=2){const X=i/S*f,Y=j/S*f,p=Math.floor(X),q=Math.floor(Y),u=X-p,w=Y-q,g=(m,n)=>h3((m%f+f)%f,(n%f+f)%f,f);v+=a*lp(lp(g(p,q),g(p+1,q),u),lp(g(p,q+1),g(p+1,q+1),u),w);a*=.62}const o=(j*S+i)*4;d.data[o]=d.data[o+1]=d.data[o+2]=cl(v)*255;d.data[o+3]=255}x.putImageData(d,0,0);bumpT=new THREE.CanvasTexture(k);bumpT.wrapS=bumpT.wrapT=THREE.RepeatWrapping;return bumpT};
 const matOf=(kind,env)=>new THREE.MeshStandardMaterial({vertexColors:true,metalness:kind==='lead'?.82:1,roughness:kind==='lead'?.56:.33,envMap:env,bumpMap:bump(),bumpScale:kind==='lead'?1.5:.45,side:THREE.DoubleSide});
 // a heap of surfaces that share one material

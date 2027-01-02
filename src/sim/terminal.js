@@ -28,6 +28,7 @@ export const BUILD={
  pbis:{n:'Bismuth shot',vm:9999,vf:9999,e:1.02,keep:.97,dl:0,ol:.05,brk:.08,mep:1,sph:1,clean:1},
  ptung:{n:'Tungsten shot',vm:9999,vf:9999,e:1,keep:1,dl:0,ol:.05,brk:0,mep:1,sph:1,clean:1},
  slug:{n:'Rifled lead slug',vm:750,vf:1300,e:1.32,keep:.95,dl:0,ol:.05,brk:.3},
+ hardslug:{n:'Hard lead slug',vm:1150,vf:2000,e:1.16,keep:.98,dl:0,ol:.05,brk:.10},
  solid:{n:'Non-expanding solid',vm:9999,vf:9999,e:1,keep:1,dl:0,ol:.05,brk:0,mep:.66}};
 // rho kg/m3, s strength Pa, el pressure for temporary cavity Pa, tear = share of the temporary cavity that stays torn, bone flag
 export const TIS={

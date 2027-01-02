@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01p` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01q` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -60,6 +60,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **Menus:** map and difficulty are chosen only on the main menu. Camp holds tags, gear, rifles and the rest. "Main menu" saves and reloads the page. The button in the corner of camp goes back outside once you have been out (`W.been`), because the owner kept landing on the main menu by mistake; the main menu is under the jobs on the Hunt tab and at the top of Settings. Scopes are in the Gunsmith.
 - **Ammo:** several loads can be carried, with limits on foot. Hold reload to switch. Sights stay set for the load you left with. The side-by-side box refills you.
 - **Bullets:** each recovered bullet is modeled by construction (copper petals, bonded mushroom, cup and core, partition and so on).
+- **3½ inch slugs** work in every 12 gauge in the game, whatever the real chamber. The owner asked for that. Speeds are estimates.
 - **Muzzle devices:** a brake cuts recoil and is heard farther. A suppressor means game spooks from less than half as far, with **no velocity loss**. Every rifle takes one except the Model 94; the 870 shotgun does not either.
 - **Stands:** one on foot, or as many as you own near the side-by-side. They stay until taken down. A tree stand needs a straight, bare trunk. Up high, animals see and smell you less, but moving shows you. A blind hides movement.
 - **Bait:** two on foot. Game comes over hours, mostly early and late.
