@@ -3,13 +3,15 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-- **Samuel (main chat)**: testing, fixing and shipping the Jurassic facility map from `claude/project-thread-e7onz3` with the placeholder dinosaurs. Other Samuel chats: please push further dinosaur or island work to your own branch only and leave a message here, I will merge it. Stanley keeps `stanley/dinosaurs` - 2027-01-01
 
 ## Up next
+- **Jurassic facility checks** (anyone): land each new lagoon fish, drive the side-by-side and boat there, find the three cabins, load the other five maps, old saves
+- **Stanley**: a proper A-Square Hannibal model (`assets/guns/hannibal.glb`), see the message
 - Try tree stands in Alaska
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Samuel**: `2027-01-01p`: the Jurassic facility, a sixth map. Ten dinosaurs by Stanley with fitted bones and organs, recorded voices, four prehistoric fish, map art and tour car; the .577 Tyrannosaur; dead animals no longer slide. Played shots, charges, falls, hit reports and field work in a desktop browser at phone size. Shipped before fishing, vehicles and the other maps were checked, as the owner asked. Not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01o`: from the owner's second phone log (Alaska): automatic resolution also runs on Battery, Balanced and Best, rocks and logs out of view are not drawn, trees in the scope are picked from the circle you see. Scope views draw less than half the triangles. Checked in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01n`: the corner button in camp goes back outside instead of to the main menu. Tested upright and sideways in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01m`: from the owner's phone log: automatic resolution no longer gives up at 30 fps, hidden lake beds are not drawn in full, boat and driver shaders are built ahead, fish pay about three to six times more. Checked the lake on five maps, boarding a boat and three fish payouts in a desktop browser at phone size, not on an iPhone - 2027-01-01

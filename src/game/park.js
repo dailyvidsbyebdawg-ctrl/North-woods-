@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CUTS,ROADS,heightAt,waterAt,depthAt,normalAt,coverAt,nearHut,CABIN,LODGE,STREAMS} from '../world/terrain.js';
 import {patch} from '../core/env.js';
+import {gltf} from '../core/assets.js';
 import {AT} from '../world/forest.js';
 import {rng,hash2,lerp,clamp,smooth,noise2,fbm} from '../core/util.js';
 const V=THREE.Vector3,TAU=Math.PI*2;
@@ -60,7 +61,7 @@ class Kit{
  brush(x,z,n,rad,seed){const R=rng(seed),K=[AT.phi,AT.fern,AT.gun,AT.cyc,AT.phi];for(let i=0;i<n;i++){const a=R()*TAU,d=rad*Math.sqrt(R()),u=x+Math.cos(a)*d,v=z+Math.sin(a)*d,k=K[R()*5|0],w=1+R()*.9,r=R()*3,[X,Z]=this.w(u,v),y=heightAt(X,Z)-this.y-.05;this.leaf(k,u,y,v,r,w,w*.95);this.leaf(k,u,y,v,r+1.5,w,w*.95)}return this}
  rubble(x,z,n,rad,seed,m='conc'){const R=rng(seed);for(let i=0;i<n;i++){const a=R()*TAU,d=rad*Math.pow(R(),.7),s=.18+Math.pow(R(),2)*1.1,u=x+Math.cos(a)*d,v=z+Math.sin(a)*d,[X,Z]=this.w(u,v);this.box(m,u,heightAt(X,Z)-this.y+s*.12,v,s*(1+R()),s*(.4+.5*R()),s,{rx:(R()-.5)*.9,ry:R()*3,rz:(R()-.5)*.9,hit:0})}return this}
  sign(i,x,y,z,r,w=1,h=w,tilt=0){const g=new THREE.PlaneGeometry(w,h).toNonIndexed(),uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,(i%4+.01+uv.getX(k)*.98)/4,1-((i/4|0)+.99-uv.getY(k)*.98)/2);return this.put('sign',g,this.mx(x,y,z,tilt,r,0),{uv:uv,old:0})}
- done(){const G=new THREE.Group;G.position.set(this.x,this.y,this.z);G.rotation.y=this.r;for(const m in this.L){const o=new THREE.Mesh(mergeGeometries(this.L[m]),this.park.m[m]);o.castShadow=m!=='wire'&&m!=='leaf'&&m!=='sign';o.receiveShadow=true;if(m==='wire')o.renderOrder=1;G.add(o)}G.far=Math.max(...Object.values(this.L).flat().map(g=>{g.computeBoundingBox();return g.boundingBox.max.y-g.boundingBox.min.y}))>9?1400:this.fine?460:760;this.park.g.add(G);return G}
+ done(){const G=new THREE.Group;G.position.set(this.x,this.y,this.z);G.rotation.y=this.r;for(const m in this.L){const o=new THREE.Mesh(mergeGeometries(this.L[m]),this.park.m[m]);o.castShadow=m!=='wire'&&m!=='leaf'&&m!=='sign';o.receiveShadow=true;if(m==='wire')o.renderOrder=1;G.add(o)}G.far=Math.max(...Object.values(this.L).flat().map(g=>{g.computeBoundingBox();return g.boundingBox.max.y-g.boundingBox.min.y}))>9?1400:this.fine?460:760;if(this.more)G.add(this.more);this.park.g.add(G);return G}
 }
 const CELL=24,key=(i,j)=>i*4096+j;
 export class Park{
@@ -78,6 +79,8 @@ export class Park{
  async init(A){const L=(o,k,f)=>patch(new THREE.MeshLambertMaterial({vertexColors:true,...o}),'park'+k,f||(()=>{}));
   this.m={conc:L({map:concrete()},'c'),steel:L({map:steel()},'s'),sheet:L({map:sheet(),side:THREE.DoubleSide},'s2'),sign:L({map:signs(),side:THREE.DoubleSide},'s3'),dark:L({color:0x0d1213},'d'),glass:L({color:0x7f9a92,transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false},'g'),wire:L({map:wire(),transparent:true,side:THREE.DoubleSide,depthWrite:false},'w'),
    leaf:L({map:A.foliage,side:THREE.DoubleSide,alphaTest:.42},'l',s=>{s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','float fw=max(fwidth(diffuseColor.a),.08); if(diffuseColor.a<.30)discard; diffuseColor.a=1.;')})};
+  // one picture and one drawing call for every car
+  this.auto=await gltf('gear/tour_car.glb').then(g=>{g.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;o.material=patch(new THREE.MeshLambertMaterial({map:m.map,normalMap:m.normalMap,vertexColors:!!o.geometry.attributes.color,side:m.side}),'parkcar',()=>{});o.castShadow=o.receiveShadow=true});return g.scene}).catch(()=>null);
   const cut=n=>CUTS.find(c=>c.n===n);this.cut=cut;
   this.gate();this.center(cut('Visitor center'));this.raptor(cut('Raptor pen'));this.power(cut('Power station'));this.lab(cut('Hatchery lab'));this.strip(cut('Airstrip'));
   const taken=[['Rex paddock',.99,5,0,7.2],['Triceratops flats',.98,4,2.4,5],['Hadrosaur valley',.97,3,1.2,4.4],['Gallimimus run',.98,6,.4,4.4],['Stegosaurus meadow',.98,4,2,4.4],['Ankylosaurus basin',.98,4,1,4.4],['Pachy ridge',1,0,.6,4.4]];taken.forEach((p,i)=>this.pen(cut(p[0]),p[1],p[2]===6?0:p[2],p[3],p[4],i));
@@ -132,9 +135,8 @@ export class Park{
   // cars left where they stopped
   for(const[x,z,r,k]of[[-168,-352,1.2,0],[-148,-346,1.75,1],[-120,-356,-.5,2]])this.car(x,z,r,k);this.flag(c.x+22,c.z-20,8.5)}
  // a tour car: open-sided body on high wheels, glass roof, paint going
- car(x,z,r,k){const n=normalAt(x,z),K=new Kit(this,x,z,r);const P=[[.44,.50,.34],[.72,.62,.30],[.50,.24,.18]][k%3],S=new THREE.Shape();S.moveTo(-2.25,.55);S.lineTo(-2.3,1.02);S.lineTo(-1.15,1.14);S.lineTo(-1.1,1.1);S.lineTo(2.2,1.1);S.lineTo(2.25,.55);S.lineTo(1.95,.5);S.absarc(1.45,.48,.52,0,Math.PI);S.lineTo(-.95,.5);S.absarc(-1.45,.48,.52,0,Math.PI);S.closePath();const lay=k===2?.5:.04*(k-.5),M=K.mx(0,k===2?.35:-.06,0,lay,0,.02),p=(m,g,o)=>K.put(m,g.applyMatrix4(M),null,o);p('steel',new THREE.ExtrudeGeometry(S,{depth:1.7,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2}).translate(0,0,-.85),{k:2.4,tint:P});
-  const b=(m,x,y,z,a,h,c,o={})=>p(m,new THREE.BoxGeometry(a,h,c).applyMatrix4(K.mx(x,y,z,0,0,o.rz||0)),{k:2,...o});for(const s of[-1,1]){b('steel',-.92,1.52,s*.82,.07,.98,.07,{rz:-.42,tint:P});b('steel',.45,1.55,s*.84,.08,.95,.07,{tint:P});b('steel',2.1,1.55,s*.84,.08,.95,.07,{tint:P});b('steel',.72,2.0,s*.84,2.9,.08,.08,{tint:P});for(const u of[-1.45,1.45]){p('dark',new THREE.CylinderGeometry(k===1&&u>0?.36:.44,.44,.3,20).rotateX(Math.PI/2).translate(u,k===1&&u>0?.36:.44,s*.82),{});p('steel',new THREE.CylinderGeometry(.22,.22,.32,12).rotateX(Math.PI/2).translate(u,.44,s*.83),{tint:[.7,.7,.66]})}b('dark',-2.31,.84,s*.58,.05,.17,.3);b('sheet',2.28,.9,s*.62,.04,.2,.2,{tint:[.7,.2,.14]})}
-  b('steel',-2.36,.56,0,.16,.2,1.8,{tint:[.3,.3,.28]});b('steel',-1.0,1.28,0,.5,.3,1.5,{tint:[.18,.18,.17]});for(const u of[-.1,1.25]){b('dark',u+.2,1.12,0,.55,.16,1.45);b('dark',u+.5,1.45,0,.14,.62,1.45)}b('glass',.72,2.06,0,2.9,.03,1.66,{old:0});if(k!==1)b('glass',-.95,1.5,0,.03,.86,1.5,{rz:-.42,old:0});K.sign(0,0,0,0,0,.01);K.hit(0,0,2.3,.95,0,0,1.9,1);K.brush(0,0,9,2.5,k+500);K.leaf(AT.fern,.4,1.1,0,.3,1.5,1.3).leaf(AT.vine,-.2,2.15,.9,0,1.6,1.9,{up:-1,tint:[.62,.74,.5]}).done()}
+ // Stanley's tour car, left where it stopped. k 2 lies half on its side in the ditch
+ car(x,z,r,k){const K=new Kit(this,x,z,r);if(this.auto){const g=this.auto.clone();g.position.set(0,k===2?.30:-.10,0);g.rotation.set(k===1?.05:-.02,Math.PI/2,k===2?.42:.03,'YXZ');K.more=g}K.hit(0,0,2.3,1.1,0,0,1.9,1);K.brush(0,0,9,2.7,k+500);K.leaf(AT.fern,1.6,1.05,0,.3,1.5,1.3).leaf(AT.vine,-.2,2.1,.95,0,1.6,1.9,{up:-1,tint:[.62,.74,.5]}).done()}
  flag(x,z,H){const K=new Kit(this,x,z);K.cyl('steel',0,H/2,0,.09,H+1,{r2:.05,n:8,tint:[.75,.75,.7],hit:0}).cyl('conc',0,.1,0,.6,.5,{hit:0});K.hit(0,0,.1,.1,0,0,H,1);K.done()}
  // ---- raptor pen: high concrete, a way in by crane, and one wall pushed out from inside
  raptor(c){const K=new Kit(this,c.x,c.z,.1,46),A=25,B=17,H=5.8,T=.7,hole=u=>H-5.5*smooth(0,1,1-Math.abs(u-31)/5.2)-.35*noise2(u*.9,3);K.wall('conc',-A,-B,0,2*A,H,T,[],hole);K.wall('conc',-A,B,0,2*A,H,T,[[7,0,10.4,3.6]]);K.wall('conc',-A,B,Math.PI/2,2*B,H,T);K.wall('conc',A,B,Math.PI/2,2*B,H,T,[],u=>H-(u>22?1.6*noise2(u*.7,5):.1*noise2(u,1)));

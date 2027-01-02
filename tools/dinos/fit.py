@@ -27,7 +27,7 @@ def pack(src,dst,lod):
  use=[i for i in range(len(j['accessors'])) if i not in drop];re={a:i for i,a in enumerate(use)}
  for m in j['meshes']:
   for p in m['primitives']:p['attributes']={k:re[v] for k,v in p['attributes'].items()};p['indices']=re[p['indices']]
- for s in j['skins']:s['inverseBindMatrices']=re[s['inverseBindMatrices']]
+ for s in j.get('skins',[]):s['inverseBindMatrices']=re[s['inverseBindMatrices']]
  j['accessors']=[j['accessors'][i] for i in use];keep=sorted({a['bufferView'] for a in j['accessors']}|set(pic));rv={a:i for i,a in enumerate(keep)};data=bytearray();V=[]
  for i in keep:
   v=j['bufferViews'][i];d=pic.get(i) or b[v.get('byteOffset',0):][:v['byteLength']];v={**v,'byteOffset':len(data),'byteLength':len(d)};V.append(v);data+=d;data+=bytes(-len(data)%4)

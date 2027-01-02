@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01o` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01p` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -83,7 +83,10 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **Fish on several maps:** `ALSO` in `src/fish/data.js`, with the count and the limits there. Ask with `fishOf`, `limOf` and `mixOf`, never by comparing `map`. Walleye and rock bass stay out of Maine.
 - **Cabins stay as they are:** no new ones on the outer land, so the drive gives people a reason to buy the side by side.
 - **Dinosaurs** (map id `jurassic`): one table, `src/sim/dinos.js`, and the other files read their part with `pick()`. Ten kinds. `biped` walks on the hind pair in the normal `Rig` with the arms tucked, and one broken hind leg puts it down. `rally`: packmates join a charge. `tailer`: Stegosaurus and Ankylosaurus turn round and swing. `dine`: Tyrannosaurus (and now and then a raptor) walks toward a gunshot. Field work is the `cull` job in `dressing.js`: chip, muscle sample, claw. No bag, magazine or bait rules there, only tags ("cull orders").
-- **Dinosaur models are stand-ins** made by `python3 tools/dinos/make.py [ids]` (needs numpy, scipy, scikit-image, pillow, xatlas, fast-simplification). Stanley's replace them under the same file names with the same bones. Do not run the script over Stanley's files. The `body_<id>.bin` anatomy comes from the same script, so a model with other proportions needs its own. Their voices are made in `audio.js` (`DV`) until clips named `<id>_call`, `_alarm`, `_hurt`, `_charge` exist.
+- **Dinosaur models** are Stanley's (branch `stanley/dinosaurs`), fitted with `python3 tools/dinos/fit.py <folder with the delivered .glb files> [ids]`: it packs the three detail levels and builds `body_<id>.bin` (bones and organs) to the shape of that model. Run it again for any changed model. Do not run `make.py`, which makes the old stand-ins under the same names. In `src/sim/dinos.js`, `p` is measured from the model; the width is the trunk without the legs, or dead bodies get propped up by their own legs. The jaw is shut at rest; `gape` in `animate.js` is how far it opens and `b.roar` opens it with the voice.
+- **Dinosaur voices** are recordings in `sounds/jurassic.bin`. The made-up voices in `audio.js` (`DV`) only play if those are missing.
+- **Dead bodies** (`ragdoll.js`): joints may not move the middle of the body sideways. Leave that rule in, or heavy animals slide metres.
+- **.577 Tyrannosaur** (`hannibal` rifle, `577` cartridge): level 12, or level 6 while hunting the Jurassic facility (`park`). The model is a stand-in made from the CZ 550 by `tools/samuel/hannibal.py`; a real one goes in under the same file name, with its own entry in `guns.json`. No drag figures were published for its bullets, so `bc` is worked out from shape and weight.
 - **Flock birds:** species with `flock:1` are never in `S.herd`. `Flocks` makes them near the player and lets them go when far off. `W.beasts` holds both, so check `b.fowl` where a herd rule must not apply. `mig:1` brings the three-shell rule, `water:1` the lead ban.
 - **Bird rules** (`birdLaw`, `bagLaw` in `src/sim/law.js`): shotgun only, no lead on ducks and geese, a day's limit per map. Action difficulty skips them. The sources are in the comments there. A gun's `cap` counts every shell in it, so the plug makes it 3.
 - **Leading birds:** Action leads a flying bird for you when you are on it, Balanced goes part of the way, True to life does nothing (`lead` in `src/main.js`).
@@ -108,6 +111,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - Blood must sit on the real ground or plant surface, or it looks like it floats.
 
 ## Not checked yet
+- `2027-01-01p` went out early at the owner's request. On the Jurassic map these are untested: landing the four new fish, the boat and side-by-side, found cabins, how the sounds come across, and speed on a real iPhone. The other maps were not reloaded after the dinosaur merge, apart from a few deer falls in Maine.
 - The newest release was tested in a desktop browser at phone size, not on a real iPhone.
 - Tree stands were tried in Maine only, not in Alaska.
 - Mallard, snow goose, dove and grouse hunts, the three shotguns and several Minnesota fish were played in a desktop browser at phone size. The other birds, the decoys and real iPhone memory use are still unchecked with the redone models. Field and tackle clips in sounds/field.bin and sounds/tackle.bin have offsets in sounds/index.json. Keep the procedural audio fallbacks. Painted decoys and optional props come from tools/stanley/gear.py.
