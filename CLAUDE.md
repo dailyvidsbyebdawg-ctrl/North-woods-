@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01n` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01o` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -87,7 +87,8 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **No seasons:** the owner wants regulations and tags, not hunting seasons. Every animal on a map can be hunted there with a tag.
 - **Map marks:** up to 24 per map. Marks on things that are gone (a stand taken down) disappear.
 - **Fish pay:** `worth()` in `src/fish/ui.js`, made from a kind's `fee` and its size. Two good walleye come to about a deer. Change it there, not in each `fee`.
-- **Automatic resolution:** `detail()` in `src/main.js` moves one size at a time through `post.levels`, judges each step by the next full second, and gives detail back only when two steps in a row gain nothing.
+- **Automatic resolution:** `detail()` in `src/main.js` moves one size at a time through `post.levels`, judges each step by the next full second, and gives detail back only when two steps in a row gain nothing. It runs in every graphics setting except Manual, which stays exactly where it is set.
+- **Heat:** the owner's phone holds 60 fps for about a minute, then iOS slows the graphics chip to roughly half. Judge speed by the warm part of a log. On Alaska the warm cost was about 16 ms plus 2.3 ms per 100,000 triangles.
 - **Deep lake beds** are drawn as one plain color where the water hides them (`bdK` in `src/world/terrain.js`). It reads the same depth picture as the water, at the spot where the line of sight meets the surface. Change `CLARITY` in `water.js` and `BEDK` together.
 - **Dressing:** quality moves the payout. Elephant and rhino are a village job.
 

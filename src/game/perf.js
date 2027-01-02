@@ -1,7 +1,7 @@
 // Performance recorder: one row per frame plus a list of what the game was doing, saved as a small zip.
 const N=36000,C=['t','raw','late','cpu','sim','env','ground','grass','trees','misc','scene','gun','post','hud','gpu','draws','trisK','textures','uploadKB','shaders','glWait','images','animals','loading','x','z','yaw','flags','pitch','scale','shadow'],W=C.length,ix=Object.fromEntries(C.map((c,i)=>[c,i]));
 let D=null,n=0,on=false,t0=0,mark=0,row=null,gl=null,R=null,Q=[],pt=0,lastTick=0,load=0;const ev=[],cur={tex:0,kb:0,prog:0,wait:0,img:0};const now=()=>performance.now(),sec=()=>((now()-t0)/1000).toFixed(2);
-export const VERSION='2027-01-01n';
+export const VERSION='2027-01-01o';
 const kept=[];export function event(s,keep){if(keep)kept.push(s);if(!on)return;ev.push([sec(),s]);if(ev.length>6000)ev.splice(0,1000)}
 // Count what goes to the graphics chip and how long the driver makes us wait. Installed once, costs nothing until recording
 export function hook(renderer){R=renderer;gl=R.getContext();const w=(k,f)=>{const o=gl[k];if(o)gl[k]=function(...a){if(!on)return o.apply(gl,a);const t=now(),r=o.apply(gl,a),d=now()-t;cur.wait+=d;f&&f(a,d);return r}};
@@ -19,7 +19,7 @@ export const recording=()=>on;export const length=()=>n;
 let ids=null;
 export function begin(ts,raw){row=null;if(!on)return;const t=now();if(!ids)ids=new Set(R.info.programs.map(p=>p.id));row=new Float32Array(W);row[0]=(t-t0)/1000;row[1]=raw;row[2]=Math.max(0,t-ts);mark=t}
 export function m(k){if(!row)return;const t=now();row[ix[k]]+=t-mark;mark=t}
-export function end(info){if(!row)return;const t=now(),i=n%N;row[3]=t-(row[0]*1000+t0);if(cur.prog)for(const p of R.info.programs)if(!ids.has(p.id)){ids.add(p.id);event('new shader: '+(p.name||p.type||'?'))}
+export function end(info){if(!row)return;const t=now(),i=n%N;row[3]=t-(row[0]*1000+t0);if(cur.prog)for(const p of R.info.programs)if(!ids.has(p.id)){ids.add(p.id);event('new shader: '+(p.name||p.type||'?')+' '+String(p.cacheKey||'').split(',').filter(k=>/^[a-z][\w-]{2,24}$/i.test(k)&&!/^(physical|lambert|basic|standard|highp|srgb|srgb-linear|FARSH|USE_)/i.test(k)).slice(0,3).join(' '))}
  const r=R.info.render;row[ix.draws]=r.calls;row[ix.trisK]=r.triangles/1000;row[ix.textures]=cur.tex;row[ix.uploadKB]=cur.kb;row[ix.shaders]=cur.prog;row[ix.glWait]=cur.wait;row[ix.images]=cur.img;row[ix.loading]=load;for(const k in info)row[ix[k]]=info[k];cur.tex=cur.kb=cur.prog=cur.wait=cur.img=0;D.set(row,i*W);n++;
  // A fence tells when the graphics chip has really finished this frame
  if(Q.length<8){const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();Q.push([s,i,t]);if(!pt)pt=setTimeout(poll,2)}row=null}
