@@ -3,13 +3,13 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-- **Stanley**: T. rex approval sample on `stanley/dinosaurs` only (assets/animals/Tyrannosaurus_high.glb, sounds/src/trex_call_1.mp3, team handoff). No game changes - 2027-01-01
 
 ## Up next
 - Try tree stands in Alaska
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Stanley**: T. rex high GLB and first far call on `stanley/dinosaurs` only. Checked geometry, Blender, game loader, 29 joints and audio decode in desktop Chromium. Owner approval, iPhone and hunt pending - 2027-01-01
 - **Samuel**: `2027-01-01o`: from the owner's second phone log (Alaska): automatic resolution also runs on Battery, Balanced and Best, rocks and logs out of view are not drawn, trees in the scope are picked from the circle you see. Scope views draw less than half the triangles. Checked in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01n`: the corner button in camp goes back outside instead of to the main menu. Tested upright and sideways in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01m`: from the owner's phone log: automatic resolution no longer gives up at 30 fps, hidden lake beds are not drawn in full, boat and driver shaders are built ahead, fish pay about three to six times more. Checked the lake on five maps, boarding a boat and three fish payouts in a desktop browser at phone size, not on an iPhone - 2027-01-01
