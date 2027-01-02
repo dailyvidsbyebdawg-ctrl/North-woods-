@@ -1,6 +1,6 @@
 # Sportsman's World: project memory
 
-Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01j` when last updated). Update this file when something here changes.
+Read this first. It is everything a new chat or another assistant needs to keep building the game. Current version: see `VERSION` in `src/game/perf.js` (`2027-01-01o` when last updated). Update this file when something here changes.
 
 **Three assistants share this repo: Samuel, Jesper and Stanley.** Before doing anything, read `team/README.md` for the rules, then `team/BOARD.md` and `team/messages/`. The owner will tell you which one you are; if not, ask.
 
@@ -56,7 +56,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 | Graphics settings and performance log | `src/game/gfx.js`, `perf.js`, `gputest.js` |
 
 ## Decisions worth knowing
-- **Menus:** map and difficulty are chosen only on the main menu. Camp holds tags, gear, rifles and the rest. "Main menu" saves and reloads the page. Scopes are in the Gunsmith.
+- **Menus:** map and difficulty are chosen only on the main menu. Camp holds tags, gear, rifles and the rest. "Main menu" saves and reloads the page. The button in the corner of camp goes back outside once you have been out (`W.been`), because the owner kept landing on the main menu by mistake; the main menu is under the jobs on the Hunt tab and at the top of Settings. Scopes are in the Gunsmith.
 - **Ammo:** several loads can be carried, with limits on foot. Hold reload to switch. Sights stay set for the load you left with. The side-by-side box refills you.
 - **Bullets:** each recovered bullet is modeled by construction (copper petals, bonded mushroom, cup and core, partition and so on).
 - **Muzzle devices:** a brake cuts recoil and is heard farther. A suppressor means game spooks from less than half as far, with **no velocity loss**. Every rifle takes one except the Model 94; the 870 shotgun does not either.
@@ -75,10 +75,10 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **Map size:** 2 miles across (`LIMIT` 1609 m from the middle, land to `HALF` 1664). The old 1.2 mile middle (`OLD`) is the same ground as before, apart from a few new roads and streams near its edge, so saved marks and stands still fit. Grids and hashes there count from `-OLD`; keep that if the size changes again.
 - **Small waters:** `PONDS3` and `BROOKS3` in `src/world/outland.js` say where each one is, how deep, and which fish it holds (`fish`) and how big they grow (`size`). `waterId(x,z)` and `WATERS` match a place to its water. No list means the same fish as the main lake and river. Boats work on the main lake only.
 - **Minnesota lake map:** northeast Minnesota, modelled on Lake Vermilion, and the map for fishing. `MIN` in `src/world/terrain.js` marks it. It uses Maine woods and weather with its own lake beds, loon calls and loading artwork. The big lake is joined basins, narrows, islands and reefs (`BASINS`, `NARROWS`, `ISLES`, `REEFS`) at the one water level boats need. Moose and wolf are left out because the state has no open season on them. Rules are the 2026 ones for that lake, including lengths that must go back (`slot` in `ALSO` and `lim`).
-- **Minnesota fish models:** walleye, muskellunge, black crappie, lake sturgeon, rock bass, pumpkinseed and cisco are the first set (repainted from related fish), put back on the owner's word because they look better than the painted ones from `tools/stanley/lake.py`. That script writes over them, so do not run it for these species. Lake whitefish uses the `HumpbackWhitefish` model. All far shapes of that map are in `assets/fish/far_minnesota.bin`, and the same shapes are also saved as `_far.glb` for the other maps, so a new model needs both.
-- **Shotgun finish and grouse:** the Remington, Matador and Citori are Stanley's shapes with calmer wood, neutral blueing and softer case colours painted over the first picture in each file. Ruffed grouse is the first version, without the neck plate. `tools/stanley/shotguns.py` and `flocks.py` would undo both.
+- **Minnesota fish models** now cover 27 species across all waters. Seven new models join the eight remade ones. White crappie and freshwater drum reuse the Texas files with Minnesota entries in `ALSO`. A zero mix keeps a fish on named waters in `src/world/lakes.js`. Use `mnBag` for the shared sunfish and crappie counts. Lake whitefish has its own 48 cm model, scaled separately from the 39 cm gameplay midpoint. Keep the shapes in `assets/fish/far_minnesota.bin` in sync with individual `_far.glb` files used elsewhere.
+- **Stanley's January asset pass** uses new textures and geometry for the birds, shotguns, decoys and lake props. The grouse ruff is part of the neck. Keep the separate Fold bones used by FowlRig. The checked-in GLBs are the masters. Earlier scripts in `tools/stanley`, `tools/guns` and `tools/birds` produce older models and can overwrite these. The six audio banks and byte ranges in `sounds/index.json` must ship together.
 - **Lake props:** `lakeLife` in `src/world/water.js` puts wild rice in the rice beds and a canoe by two docks (`assets/gear/`). `lodge.glb` and `throwline.glb` are not used yet.
-- **Fish on several maps:** `ALSO` in `src/fish/data.js`, with the count and the limits there. Ask with `fishOf`, `limOf` and `mixOf`, never by comparing `map`. Checked against state surveys: no Minnesota fish fits Alaska or Africa, and no other map's fish fits Minnesota beyond those listed. Walleye and rock bass stay out of Maine.
+- **Fish on several maps:** `ALSO` in `src/fish/data.js`, with the count and the limits there. Ask with `fishOf`, `limOf` and `mixOf`, never by comparing `map`. Walleye and rock bass stay out of Maine.
 - **Cabins stay as they are:** no new ones on the outer land, so the drive gives people a reason to buy the side by side.
 - **Flock birds:** species with `flock:1` are never in `S.herd`. `Flocks` makes them near the player and lets them go when far off. `W.beasts` holds both, so check `b.fowl` where a herd rule must not apply. `mig:1` brings the three-shell rule, `water:1` the lead ban.
 - **Bird rules** (`birdLaw`, `bagLaw` in `src/sim/law.js`): shotgun only, no lead on ducks and geese, a day's limit per map. Action difficulty skips them. The sources are in the comments there. A gun's `cap` counts every shell in it, so the plug makes it 3.
@@ -86,22 +86,27 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **Decoys:** ducks on shallow water, geese and doves on dry ground, one spread on foot. Birds that fall on the water are pulled in with a throw line or picked up from the boat.
 - **No seasons:** the owner wants regulations and tags, not hunting seasons. Every animal on a map can be hunted there with a tag.
 - **Map marks:** up to 24 per map. Marks on things that are gone (a stand taken down) disappear.
+- **Fish pay:** `worth()` in `src/fish/ui.js`, made from a kind's `fee` and its size. Two good walleye come to about a deer. Change it there, not in each `fee`.
+- **Automatic resolution:** `detail()` in `src/main.js` moves one size at a time through `post.levels`, judges each step by the next full second, and gives detail back only when two steps in a row gain nothing. It runs in every graphics setting except Manual, which stays exactly where it is set.
+- **Heat:** the owner's phone holds 60 fps for about a minute, then iOS slows the graphics chip to roughly half. Judge speed by the warm part of a log. On Alaska the warm cost was about 16 ms plus 2.3 ms per 100,000 triangles.
+- **Deep lake beds** are drawn as one plain color where the water hides them (`bdK` in `src/world/terrain.js`). It reads the same depth picture as the water, at the spot where the line of sight meets the surface. Change `CLARITY` in `water.js` and `BEDK` together.
 - **Dressing:** quality moves the payout. Elephant and rhino are a village job.
 
 ## Traps already hit
 - Short CSS class names clash (`.mt`, `.cs`, `.ch` are taken). Check `style.css` first.
-- Building shaders during play freezes phones. Warm them up while loading (`src/core/warm.js`).
+- Building shaders during play freezes phones. Warm them up while loading (`src/core/warm.js`), or use `compile` for models that load later, as the boats do.
 - Too much graphics memory freezes the picture on iPhone. Keep shadows and textures lean.
 - Dead bodies: anything that limits how fast a body part moves up must never hold it below the ground, or bodies vanish into steep hills (`src/beast/ragdoll.js`).
 - Animals slow down uphill by species (`CLIMB` in `src/beast/ai.js`), and hurt ones go around steep faces.
 - Rig code divides by time: never call a bird's `step(0)`, use a few milliseconds.
 - Anything timed in a flock uses `Flock.later`, not `setTimeout`, so that a pause holds it.
+- Feathers and fins are two sheets a hair apart. In the hit report both sides are drawn, so the inside is pushed back in depth (`gl_FragDepth` in `src/wildlife/coat.mjs`), or tails turn flesh pink.
 - Blood must sit on the real ground or plant surface, or it looks like it floats.
 
 ## Not checked yet
 - The newest release was tested in a desktop browser at phone size, not on a real iPhone.
 - Tree stands were tried in Maine only, not in Alaska.
-- Birds, birdshot and the three new shotguns were tested in a desktop browser at phone size only. The newer 01h birds, decoys and fish still need a browser hunt. Field and tackle clips in sounds/field.bin and sounds/tackle.bin have offsets in sounds/index.json. Keep the procedural audio fallbacks. Painted decoys and optional props come from tools/stanley/gear.py.
+- Mallard, snow goose, dove and grouse hunts, the three shotguns and several Minnesota fish were played in a desktop browser at phone size. The other birds, the decoys and real iPhone memory use are still unchecked with the redone models. Field and tackle clips in sounds/field.bin and sounds/tackle.bin have offsets in sounds/index.json. Keep the procedural audio fallbacks. Painted decoys and optional props come from tools/stanley/gear.py.
 - Bait numbers may be generous, above all corn in Texas.
 
 ## History

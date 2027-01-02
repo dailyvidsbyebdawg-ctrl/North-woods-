@@ -2,7 +2,7 @@
 // It is redrawn only when you have walked a few steps or the sun has moved, so it costs next to nothing, and the detailed shadows blend into it.
 import * as THREE from 'three';
 import {FS} from '../core/env.js';
-import {SAV} from './terrain.js';
+import {SAV,JUR} from './terrain.js';
 const RF=150,PX=1024,DEEP=300,V=THREE.Vector3;
 export class FarShadow{
  constructor(forest,max=14000){this.f=forest;const d=new THREE.DepthTexture(PX,PX,THREE.UnsignedIntType);d.compareFunction=THREE.LessEqualCompare;d.minFilter=d.magFilter=THREE.LinearFilter;this.rt=new THREE.WebGLRenderTarget(PX,PX,{depthTexture:d,generateMipmaps:false});FS.fsT.value=d;this.max=max;

@@ -132,7 +132,9 @@ export function coatMaterial(source, traits, wounds) {
       float st=1.-smoothstep(wB[i].x*.35,wB[i].x,r*(1.+.30*nz)); float side=smoothstep(.16,.05,abs(d.z)); float wd=wB[i].x*(.34+.16*furWave(vec3(furP.x*60.,d.y*14.,2.))); float run=d.y<0.?(1.-smoothstep(wd*.5,wd,abs(d.x+.012*furWave(vec3(d.y*22.,1.,2.)))))*(1.-smoothstep(wB[i].y*.72,wB[i].y,-d.y))*side:0.;
       float b=clamp(max(st,run*.92),0.,1.)*(.72+.28*nz); vec3 bc=wB[i].z<.5?vec3(.155,.006,.006):wB[i].z<1.5?vec3(.24,.028,.026):wB[i].z<2.5?vec3(.060,.004,.005):vec3(.080,.062,.020); diffuseColor.rgb=mix(diffuseColor.rgb,bc*(.55+.6*luma*2.),b*.93); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.002,.002),hole); wetB=max(wetB,max(b*.85,hole)); }
     #ifdef CUTAWAY
-    if(!gl_FrontFacing&&CUTAWAY==0){ diffuseColor.rgb=mix(vec3(.20,.045,.040),vec3(.34,.13,.10),.5+.5*furWave(furP*60./uCb.w)); wetB=.6; }
+    gl_FragDepth=gl_FragCoord.z;
+    /* feathers are two sheets a hair apart: sink the underside so the flesh color never wins over the outside */
+    if(!gl_FrontFacing&&CUTAWAY==0){ gl_FragDepth=min(1.,gl_FragCoord.z+.02*.02*uCb.w/max(vViewPosition.z*vViewPosition.z,1e-4)); diffuseColor.rgb=mix(vec3(.20,.045,.040),vec3(.34,.13,.10),.5+.5*furWave(furP*60./uCb.w)); wetB=.6; }
     diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.62,.30,.24),vec3(.24,.012,.014),smoothstep(-.2,.35,furWave(furP*210./uCb.w))),skinE); wetB=max(wetB,skinE*.8);
     #endif
   `,

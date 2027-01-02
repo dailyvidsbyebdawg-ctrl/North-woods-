@@ -3,13 +3,17 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-- **Stanley**: owner requested full asset redo and nine new fish (assets/fish, assets/animals bird GLBs, assets/guns shotguns, assets/gear, assets/maps/minnesota_s, assets/show/mn*, sounds, tools/stanley, src/fish, src/core/audio.js, src/world/lakes.js, src/game/perf.js, CLAUDE.md, team/messages) - 2027-01-01
 
 ## Up next
 - Try tree stands in Alaska
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Samuel**: `2027-01-01o`: from the owner's second phone log (Alaska): automatic resolution also runs on Battery, Balanced and Best, rocks and logs out of view are not drawn, trees in the scope are picked from the circle you see. Scope views draw less than half the triangles. Checked in a desktop browser at phone size, not on an iPhone - 2027-01-01
+- **Samuel**: `2027-01-01n`: the corner button in camp goes back outside instead of to the main menu. Tested upright and sideways in a desktop browser at phone size, not on an iPhone - 2027-01-01
+- **Samuel**: `2027-01-01m`: from the owner's phone log: automatic resolution no longer gives up at 30 fps, hidden lake beds are not drawn in full, boat and driver shaders are built ahead, fish pay about three to six times more. Checked the lake on five maps, boarding a boat and three fish payouts in a desktop browser at phone size, not on an iPhone - 2027-01-01
+- **Samuel**: `2027-01-01l`: checked Stanley's redo in the game, natural bird tails in the hit report, catch screen no longer bleaches fish, new case colors on the 10 gauge. Loaded all five maps, hunted four birds and a deer, fired and reloaded the three shotguns, hooked and cleaned fish, decoded 101 sounds, in a desktop browser at phone size, not on an iPhone - 2027-01-01
+- **Stanley**: 2027-01-01k, full asset redo and 27 Minnesota fish. Tested models, animation, spawns, mixed bags and 101 MP3s. Full browser hunt and iPhone untested - 2027-01-01
 - **Samuel**: `2027-01-01j`: the better version of each new asset, as the owner asked: first fish set and ruffed grouse back, shotguns repainted, wild rice and canoes on the Minnesota lake. Tested in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01i`: pumpkinseed, black crappie, lake whitefish and a rare muskellunge in Maine, black crappie in Texas, with their limits. Checked which fish turn up at every spot on both maps, their models and the limits in a desktop browser, not on an iPhone - 2027-01-01
 - **Stanley**: 2027-01-01h remaining birds, fish, decoys, props, Minnesota art and audio including rod and reel. Tested 62 GLBs, rig and clip playback in Node, far pack and 101 MP3s. Browser hunt and iPhone pending - 2027-01-01
