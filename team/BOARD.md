@@ -3,13 +3,13 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
-- **Stanley**: approved Jurassic pack and opening jaws on stanley/dinosaurs only (assets/animals, assets/anat/src, assets/gear, assets/maps, assets/show, sounds/src, team handoff) - 2027-01-01
 
 ## Up next
 - Try tree stands in Alaska
 - Check the newest release on the owner's iPhone (owner)
 
 ## Done
+- **Stanley**: Jurassic Facility on `stanley/dinosaurs` only, 151 assets including opening jaws at all three detail levels. Validated 61 GLBs, rendered dinosaurs and scenery, checked audio and images in desktop Chromium. Live integration, hunt and iPhone pending - 2027-01-01
 - **Stanley**: T. rex high GLB and first far call on `stanley/dinosaurs` only. Checked geometry, Blender, game loader, 29 joints and audio decode in desktop Chromium. Owner approval, iPhone and hunt pending - 2027-01-01
 - **Samuel**: `2027-01-01o`: from the owner's second phone log (Alaska): automatic resolution also runs on Battery, Balanced and Best, rocks and logs out of view are not drawn, trees in the scope are picked from the circle you see. Scope views draw less than half the triangles. Checked in a desktop browser at phone size, not on an iPhone - 2027-01-01
 - **Samuel**: `2027-01-01n`: the corner button in camp goes back outside instead of to the main menu. Tested upright and sideways in a desktop browser at phone size, not on an iPhone - 2027-01-01
