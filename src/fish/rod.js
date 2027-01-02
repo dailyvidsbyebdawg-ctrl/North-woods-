@@ -61,6 +61,13 @@ export function lureMesh(l){const g=new THREE.Group(),[a,b]=cols[l.id]||[0x8a4a3
  else if(l.k==='soft'||l.k==='craw'){const c=new THREE.CatmullRomCurve3([[-.5,.02],[-.2,-.03],[.1,.03],[.35,-.02],[.5,.05]].map(([x,y])=>new V(x*L,y*L,0)));add(new THREE.TubeGeometry(c,20,L*.032,8),M(l.k==='craw'?0x8a4a3a:a,0,.35))}
  else if(l.k==='jig'){add(new THREE.SphereGeometry(L*.13,12,10).translate(-L*.30,0,0),M(b,.3,.4));add(new THREE.ConeGeometry(L*.15,L*.75,10).rotateZ(Math.PI/2).translate(L*.12,0,0),M(a,0,.95))}
  else if(l.k==='blade'){add(new THREE.ConeGeometry(L*.13,L*.65,10).rotateZ(Math.PI/2).translate(L*.1,0,0),M(a,0,.9));const q=add(new THREE.SphereGeometry(1,14,8).scale(L*.20,L*.12,L*.03).translate(L*.05,L*.36,0),M(b,.95,.2));q.name='blade';add(rodd([-L*.35,0,0],[0,L*.36,0],.0006,5),M(0x9aa0a4,.9,.3))}
+ else if(l.id==='slab'){
+  const strip=new THREE.CatmullRomCurve3([new V(-.09,0,0),new V(-.03,-.008,0),new V(.05,.005,.005),new V(.1,-.01,0)]);
+  add(new THREE.TubeGeometry(strip,16,.014,9).scale(1,1,.48),M(0xb66959,0,.4));
+  add(new THREE.TubeGeometry(strip,16,.012,9).scale(1,.35,.52).translate(0,.01,0),M(0x8d9c9d,.38,.36));
+  add(new THREE.SphereGeometry(1,12,10).scale(.021,.012,.012).translate(-.113,0,0),M(0x626765,.6,.4));
+  add(new THREE.TorusGeometry(.017,.0015,6,22,4.6).translate(-.061,-.012,0),M(0x494f51,.8,.3))
+ }
  else if(l.k==='min')add(new THREE.SphereGeometry(1,16,10).scale(L*.5,L*.13,L*.07),M(0xaeb6b8,.4,.3));
  else add(new THREE.BoxGeometry(L*.8,L*.35,L*.3),M(l.k==='dough'?0x5a3a22:0x9a5a4a,0,.7));
  g.traverse(o=>{o.frustumCulled=false});return g}

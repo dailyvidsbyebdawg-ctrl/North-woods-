@@ -104,7 +104,7 @@ export class Angler{
    if(!fs.dir){const a=(Math.random()-.5)*2.4;let dx=out[0]*Math.cos(a)-out[1]*Math.sin(a),dz=out[1]*Math.cos(a)+out[0]*Math.sin(a);if(cover&&Math.random()<.35+.25*Math.min(1,F.at.timber||0)&&fs.k==='run'){dx=cover.x-f.x;dz=cover.z-f.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;fs.cover=1}else fs.cover=0;fs.dir=[dx,dz];fs.dy=fs.k==='jump'?1:f.bot||/Trout/.test(f.sp)?-.5:(Math.random()-.55)*.5}if(fs.k==='shake')this.thump=1}
   // close to your feet it finds one more gear
   if(far<5.5&&f.E>.3&&!f.seen){f.seen=1;Object.assign(fs,{k:'run',t:1.5,dir:out.slice(),dy:-.3,push:1})}if(far>9)f.seen=0;
-  const n=6,h=dt/n;let Tm=0,pay=0;const E=this.strength,D=this.dragN,mouth=f.len*.47,kk=1/(1/this.rod.k/1.15+this.line.st*Math.max(4,this.len)/30/(this.line.lb*LBN*.5)),turn=this.rod.turn*.0254,cr=26*Math.sqrt(this.rod.k/30)*(this.rod.drag/12);
+  const n=6,h=dt/n;let Tm=0,pay=0;const E=this.strength,D=this.dragN,mouth=f.len*(F.hookOffset??.47),kk=1/(1/this.rod.k/1.15+this.line.st*Math.max(4,this.len)/30/(this.line.lb*LBN*.5)),turn=this.rod.turn*.0254,cr=26*Math.sqrt(this.rod.k/30)*(this.rod.drag/12);
   for(let i=0;i<n;i++){const ch=Math.cos(f.h),sh=Math.sin(f.h);this.L.set(f.x-ch*mouth,f.y,f.z+sh*mouth);const d=this.L.distanceTo(this.tip0);let e=d-this.len,T=e>0?e*kk:0;
    const hold=pay>.01?D:D*1.12;if(T>hold){const give=(T-D)/kk;const cap=Math.min(give,9*h);this.len+=cap;pay+=cap;T=Math.max(D,T-cap*kk)}
    if(rps>0&&T<cr){const r=rps*turn*(1-Math.pow(T/cr,1.5))*h;this.len=Math.max(1.0,this.len-r)}else if(rps>0)this.slip=true;
