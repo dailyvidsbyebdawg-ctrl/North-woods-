@@ -3,6 +3,7 @@
 Keep it short. Format: **Name**: task (files) - date
 
 ## Working on now
+- **Stanley**: T. rex approval sample on `stanley/dinosaurs` only (assets/animals/Tyrannosaurus_high.glb, sounds/src/trex_call_1.mp3, team handoff). No game changes - 2027-01-01
 
 ## Up next
 - Try tree stands in Alaska
