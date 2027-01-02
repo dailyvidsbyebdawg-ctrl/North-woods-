@@ -5,7 +5,7 @@ import {gltf,gltfFrom,BASE,unpack} from '../core/assets.js';
 import {upload} from '../core/warm.js';
 import {patch,DAPPLE} from '../core/env.js';
 import {clamp,lerp,damp,smooth,wrap,TAU} from '../core/util.js';
-import {AK,SAV,TEX,MIN,WL,LAKE,STREAMS,STRUCT,SPOTS,DECKS,WATERS,waterId,waterAt,depthAt,heightAt,flowAt} from '../world/terrain.js';
+import {AK,SAV,TEX,MIN,JUR,WL,LAKE,STREAMS,STRUCT,SPOTS,DECKS,WATERS,waterId,waterAt,depthAt,heightAt,flowAt} from '../world/terrain.js';
 import {CLARITY} from '../world/water.js';
 import {FISH,TINT,fishOf,mixOf,roll,active} from './data.js';
 const V=THREE.Vector3,cache=new Map;
@@ -21,7 +21,7 @@ const farPack={},farOne=async sp=>{const {file}=FISH[sp];/* a few Minnesota fish
 export async function body(s,lod,raw){const src=await model(s.sp,lod);if(!raw)await upload(src);const o=clone(src.scene),k=s.cm/(s.sp==='lakeWhitefish'?48:FISH[s.sp].cm[1]);o.scale.set(k,k*Math.sqrt(s.build),k*s.build);const surf={value:WL},mats=[];o.traverse(q=>{if(!q.isMesh)return;q.frustumCulled=false;if(!raw){q.material=skin(q.material,/Cornea/.test(q.material.name)?[1,1,1]:TINT[s.coat],s.coat==='leucistic');q.material.userData.surf=surf;q.renderOrder=2;mats.push(q.material)}else{q.material=q.material.clone();if(!/Cornea/.test(q.material.name)){q.material.color.fromArray(TINT[s.coat]);if(s.coat==='leucistic')q.material.emissive.setRGB(.33,.29,.24)}mats.push(q.material)}});const mix=new THREE.AnimationMixer(o);let cur=null,nm='';const g=new THREE.Group();g.add(o);
  return{g,o,mix,surf,lod,play(n,f=.2,sp=1){if(nm!==n){nm=n;const c=src.animations.find(a=>a.name===n);if(!c)return;const a=mix.clipAction(c);cur?.fadeOut(f);a.reset().fadeIn(f).play();a.time=Math.random()*c.duration;cur=a}if(cur)cur.timeScale=sp},drop(){g.removeFromParent();mix.stopAllAction();mix.uncacheRoot(o);o.traverse(q=>q.skeleton?.dispose());mats.forEach(m=>m.dispose())}}}
 export class School{
- constructor(scene,water,W){Object.assign(this,{scene,water,W});this.list=[];this.map=AK?'alaska':SAV&&!TEX?'savanna':TEX?'texas':MIN?'minnesota':'maine';this.L=fishOf(this.map);this.see=CLARITY().see;this.t=0;this.next=0;this.rise=6;this.loading=0}
+ constructor(scene,water,W){Object.assign(this,{scene,water,W});this.list=[];this.map=AK?'alaska':SAV&&!TEX?'savanna':TEX?'texas':MIN?'minnesota':JUR?'jurassic':'maine';this.L=fishOf(this.map);this.see=CLARITY().see;this.t=0;this.next=0;this.rise=6;this.loading=0}
  preload(){return Promise.all(this.L.map(s=>model(s,'far')))}
  // What this spot offers a fish
  place(x,z){const d=depthAt(x,z);if(d<.3)return null;const y=waterAt(x,z),w=WATERS[waterId(x,z)]||null,lake=w?!!w.still:Math.abs(y-WL)<.02&&(MIN||Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r*1.5),near={};for(const s of STRUCT){const q=Math.hypot(s.x-x,s.z-z);if(q<s.r+5)near[s.k]=Math.max(near[s.k]||0,1-Math.max(0,q-s.r*.7)/8)}for(const s of SPOTS)if(s.k==='inlet'){const q=Math.hypot(s.x-x,s.z-z);if(q<30)near.inlet=1-q/30}for(const k of DECKS)if(!k.bridge){const u=clamp((x-k.x)*k.dx+(z-k.z)*k.dz,0,k.L),q=Math.hypot(k.x+k.dx*u-x,k.z+k.dz*u-z);if(q<9)near.dock=Math.max(near.dock||0,1-q/9)}

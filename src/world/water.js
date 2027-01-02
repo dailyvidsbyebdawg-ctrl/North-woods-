@@ -1,14 +1,14 @@
 // Lakes and running water you can see into, with docks, a bridge, lily pads, reeds and sunken cover.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BEDT,AK,SAV,TEX,MIN,H,N,HALF,CELL,WL,WET,LAKE,STREAMS,PONDS,DECKS,STRUCT,WATERS,waterId,heightAt,depthAt,waterAt} from './terrain.js';
+import {BEDT,AK,SAV,TEX,MIN,JUR,H,N,HALF,CELL,WL,WET,LAKE,STREAMS,PONDS,DECKS,STRUCT,WATERS,waterId,heightAt,depthAt,waterAt} from './terrain.js';
 import {WEEDS_MN} from './lakes.js';
 import {patch,DAPPLE,VPARS,E} from '../core/env.js';
 import {rng,lerp,clamp} from '../core/util.js';
 import {tex} from '../core/assets.js';
 const V=THREE.Vector3;
 // Water colour by map: how fast each colour is lost per metre, and what deep water looks like
-export const CLARITY=()=>TEX?{k:[1.05,.80,1.15],deep:[.044,.046,.022],see:1.6}:SAV?{k:[1.25,1.35,1.75],deep:[.052,.038,.020],see:1.1}:AK?{k:[.60,.24,.20],deep:[.012,.050,.056],see:4.6}:MIN?{k:[.58,.38,.56],deep:[.014,.026,.022],see:3.6}:{k:[.52,.40,.62],deep:[.012,.018,.012],see:4};
+export const CLARITY=()=>TEX?{k:[1.05,.80,1.15],deep:[.044,.046,.022],see:1.6}:SAV?{k:[1.25,1.35,1.75],deep:[.052,.038,.020],see:1.1}:AK?{k:[.60,.24,.20],deep:[.012,.050,.056],see:4.6}:JUR?{k:[.78,.42,.60],deep:[.016,.040,.028],see:2.6}:MIN?{k:[.58,.38,.56],deep:[.014,.026,.022],see:3.6}:{k:[.52,.40,.62],deep:[.012,.018,.012],see:4};
 const glv=v=>`vec3(${v.map(x=>x.toFixed(4)).join()})`;
 export class Water{
  constructor(A){this.group=new THREE.Group();const C=this.C=CLARITY();this.pol={value:0};this.dr={value:new THREE.Vector2()};
@@ -72,4 +72,4 @@ export class Water{
 }
 // plants of a wide map go in blocks, so only the ones in view are drawn
 const tiles=L=>{if(!MIN)return[L];const o={};for(const p of L)(o[Math.floor(p[0]/420)+','+Math.floor(p[1]/420)]??=[]).push(p);return Object.values(o)};
-function reedTex(){const c=document.createElement('canvas');c.width=256;c.height=358;const x=c.getContext('2d'),R=rng(77);const pal=TEX?['#8a8a4c','#a09a5c','#6f7a3c','#b0a568']:SAV?['#7f8a44','#94964e','#66763a','#a89c58']:['#7d7c3c','#98893f','#6a7236','#b09a55'];for(let i=0;i<34;i++){const b=30+R()*196,h=170+R()*170,l=(R()-.5)*90,w=3+R()*4.5;x.fillStyle=pal[R()*4|0];x.beginPath();x.moveTo(b-w/2,358);x.quadraticCurveTo(b-w/2+l*.2,358-h*.6,b+l,358-h);x.quadraticCurveTo(b+w/2+l*.2,358-h*.6,b+w/2,358);x.fill()}for(let i=0;i<7;i++){const b=40+R()*176,h=230+R()*105;x.strokeStyle='#7a6a3c';x.lineWidth=3;x.beginPath();x.moveTo(b,358);x.lineTo(b+(R()-.5)*14,358-h);x.stroke();if(!SAV||TEX){x.fillStyle='#4a2c16';x.beginPath();x.ellipse(b,358-h+22,5.5,24,0,0,7);x.fill()}}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+function reedTex(){const c=document.createElement('canvas');c.width=256;c.height=358;const x=c.getContext('2d'),R=rng(77);const pal=TEX?['#8a8a4c','#a09a5c','#6f7a3c','#b0a568']:JUR?['#5f8a34','#77a03e','#4c7230','#8fae4c']:SAV?['#7f8a44','#94964e','#66763a','#a89c58']:['#7d7c3c','#98893f','#6a7236','#b09a55'];for(let i=0;i<34;i++){const b=30+R()*196,h=170+R()*170,l=(R()-.5)*90,w=3+R()*4.5;x.fillStyle=pal[R()*4|0];x.beginPath();x.moveTo(b-w/2,358);x.quadraticCurveTo(b-w/2+l*.2,358-h*.6,b+l,358-h);x.quadraticCurveTo(b+w/2+l*.2,358-h*.6,b+w/2,358);x.fill()}for(let i=0;i<7;i++){const b=40+R()*176,h=230+R()*105;x.strokeStyle='#7a6a3c';x.lineWidth=3;x.beginPath();x.moveTo(b,358);x.lineTo(b+(R()-.5)*14,358-h);x.stroke();if(!SAV||TEX){x.fillStyle='#4a2c16';x.beginPath();x.ellipse(b,358-h+22,5.5,24,0,0,7);x.fill()}}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
