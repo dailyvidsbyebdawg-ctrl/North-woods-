@@ -37,6 +37,7 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 | Map, and your marks on it and the compass | `src/game/map.js`, `src/game/pins.js` |
 | Tree stands, tripod, blind, bait piles | `src/game/stands.js` |
 | Species, calls (`CALLS`), bait (`BAIT`), stands, maps | `src/sim/species.js` |
+| Dinosaurs: everything that sets each one apart (species, body, gait, senses, tags, pay, jobs, calls, tracks, hints) | `src/sim/dinos.js`; models from `tools/dinos/` |
 | Cabins you can start from | `src/game/homes.js`; where they stand: `WANT` and `huts()` in `src/world/terrain.js` |
 | Hunting rules | `src/sim/law.js` |
 | Rifles, cartridges, loads, scopes | `src/sim/data.js` |
@@ -80,6 +81,8 @@ Read this first. It is everything a new chat or another assistant needs to keep 
 - **Lake props:** `lakeLife` in `src/world/water.js` puts wild rice in the rice beds and a canoe by two docks (`assets/gear/`). `lodge.glb` and `throwline.glb` are not used yet.
 - **Fish on several maps:** `ALSO` in `src/fish/data.js`, with the count and the limits there. Ask with `fishOf`, `limOf` and `mixOf`, never by comparing `map`. Walleye and rock bass stay out of Maine.
 - **Cabins stay as they are:** no new ones on the outer land, so the drive gives people a reason to buy the side by side.
+- **Dinosaurs** (map id `jurassic`): one table, `src/sim/dinos.js`, and the other files read their part with `pick()`. Ten kinds. `biped` walks on the hind pair in the normal `Rig` with the arms tucked, and one broken hind leg puts it down. `rally`: packmates join a charge. `tailer`: Stegosaurus and Ankylosaurus turn round and swing. `dine`: Tyrannosaurus (and now and then a raptor) walks toward a gunshot. Field work is the `cull` job in `dressing.js`: chip, muscle sample, claw. No bag, magazine or bait rules there, only tags ("cull orders").
+- **Dinosaur models are stand-ins** made by `python3 tools/dinos/make.py [ids]` (needs numpy, scipy, scikit-image, pillow, xatlas, fast-simplification). Stanley's replace them under the same file names with the same bones. Do not run the script over Stanley's files. The `body_<id>.bin` anatomy comes from the same script, so a model with other proportions needs its own. Their voices are made in `audio.js` (`DV`) until clips named `<id>_call`, `_alarm`, `_hurt`, `_charge` exist.
 - **Flock birds:** species with `flock:1` are never in `S.herd`. `Flocks` makes them near the player and lets them go when far off. `W.beasts` holds both, so check `b.fowl` where a herd rule must not apply. `mig:1` brings the three-shell rule, `water:1` the lead ban.
 - **Bird rules** (`birdLaw`, `bagLaw` in `src/sim/law.js`): shotgun only, no lead on ducks and geese, a day's limit per map. Action difficulty skips them. The sources are in the comments there. A gun's `cap` counts every shell in it, so the plug makes it 3.
 - **Leading birds:** Action leads a flying bird for you when you are on it, Balanced goes part of the way, True to life does nothing (`lead` in `src/main.js`).

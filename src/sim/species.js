@@ -2,6 +2,7 @@
 // k = body scale against a whitetail, hide/fat/skull = thickness in metres, need = chest energy (J) that drops it on the spot,
 // map = where it was first added, mixes = the other maps it lives on, each with its share of the animals there (mix is the share at home).
 // res = seconds it can run on no blood, flow = share of blood volume pumped per second at rest.
+import {DINO_SPECIES,DINO_CALLS,DINO_PLAN,MORE_CALLS,MORE_BAIT} from './dinos.js';
 export const SPECIES={
   akmoose: {"n": "Alaska moose", "map": "alaska", "k": 2.02, "hide": 0.007, "fat": 0.008, "skull": 0.017, "need": 660, "res": 16, "flow": 0.08, "fee": 590, "tag": {"n": "Alaska moose permit", "p": 200, "q": 1}, "have": 0, "mix": 0.14, "down": 1.27, "charge": 19, "stand": 0.35, "hurtCharge": 1.5, "sound": "akmoose_call"},
   caribou: {"n": "Barren-ground caribou", "map": "alaska", "k": 1.28, "hide": 0.004, "fat": 0.004, "skull": 0.009, "need": 354, "res": 12, "flow": 0.09, "fee": 310, "tag": {"n": "Barren-ground caribou permit", "p": 100, "q": 1}, "have": 1, "mix": 0.2, "down": 1.09, "group": [2, 5]},
@@ -45,7 +46,9 @@ export const SPECIES={
  egyptian:{n:'Egyptian goose',map:'savanna',k:.33,small:1,bird:1,flock:1,mig:1,water:1,goose:1,hide:.0011,fat:0,skull:.0006,need:12.5,res:3.5,flow:.17,fee:34,tag:{n:'Egyptian goose licence, 6 a day',p:16,q:6},have:4,mix:.7,group:[4, 9],fly:[15, 19],down:.55},
  yellowbill:{n:'Yellow-billed duck',map:'savanna',k:.21,small:1,bird:1,flock:1,mig:1,water:1,hide:.0009,fat:0,skull:.0006,need:8,res:3.5,flow:.17,fee:22,tag:{n:'Yellowbill licence, 4 a day',p:14,q:4},have:4,mix:.9,group:[5, 12],fly:[17, 22],down:.5},
  dove:{n:'Mourning dove',map:'texas',k:.11,small:1,bird:1,flock:1,mig:1,hide:.0004,fat:0,skull:.0006,need:2.3,res:3.5,flow:.17,fee:9,tag:{n:'Dove licence, 15 a day',p:15,q:15},have:15,mix:1,group:[5, 12],fly:[18, 25],down:.4},
- grouse:{n:'Ruffed grouse',map:'maine',mixes:{minnesota:.10},k:.20,small:1,bird:1,hide:.0007,fat:0,skull:.0005,need:6,res:3.5,flow:.17,fee:24,tag:{n:'Grouse licence, 4 birds',p:12,q:4},have:4,mix:.08,group:[1,2],fly:[14,18],down:.45}};
+ grouse:{n:'Ruffed grouse',map:'maine',mixes:{minnesota:.10},k:.20,small:1,bird:1,hide:.0007,fat:0,skull:.0005,need:6,res:3.5,flow:.17,fee:24,tag:{n:'Grouse licence, 4 birds',p:12,q:4},have:4,mix:.08,group:[1,2],fly:[14,18],down:.45},
+// Jurassic facility: src/sim/dinos.js
+ ...DINO_SPECIES};
 // Antlers are counted in points, everything else is measured along the longest horn, beam or tusk
 export const POINTS=/^(deer|moose)$/,CROWN={bison:'Horns',dall:'Curl',caribou:'Main beam',akmoose:'Palm',rhino:'Front horn',axis:'Main beam',pronghorn:'Horns',hog:'Tusks',elephant:'Tusks',kudu:'Horns',buffalo:'Horns'};
 // Calls. sp = who comes, and how readily (1 = the usual), r = how far off it works (m), g and b = what it is good and bad at
@@ -67,7 +70,9 @@ export const CALLS={
  buffalo:{n:'Buffalo calf bawl',p:48,r:300,sp:{buffalo:.7},g:['Stops a herd and brings it back'],b:['What comes is angry'],loud:1},
  guinea:{n:'Guineafowl call',p:12,r:200,sp:{guinea:.9},g:['Pulls a flock out of cover'],b:['Guineafowl only']},
  duck:{n:'Duck call',p:24,r:420,sp:{mallard:1,blackduck:.9,pintail:.7,teal:.6,woodduck:.35,yellowbill:.9},g:['Turns a passing flock and brings it round over your decoys'],b:['Too much of it and they leave']},
- goose:{n:'Goose call',p:32,r:620,sp:{canada:1,snow:.7,egyptian:.6},g:['Geese answer and swing toward you from a long way off'],b:['They look hard at what is calling']}};
+ goose:{n:'Goose call',p:32,r:620,sp:{canada:1,snow:.7,egyptian:.6},g:['Geese answer and swing toward you from a long way off'],b:['They look hard at what is calling']},
+ ...DINO_CALLS};
+for(const k in MORE_CALLS)Object.assign(CALLS[k].sp,MORE_CALLS[k]);
 // Decoys. water: they float, so they go in shallow water. sp = who drops in to them, and how readily
 export const DECOYS={
  duck:{n:'Duck decoys, one dozen',p:75,water:1,sp:{mallard:1,blackduck:.9,pintail:.85,teal:.85,woodduck:.5,yellowbill:.9,canada:.25,egyptian:.25},show:['mallard','mallard'],af:'yellowbill',g:['Ducks circle and land among them'],b:['Only in water to your waist']},
@@ -79,13 +84,14 @@ export const BAIT={
  sweet:{n:'Bear barrel, pastry and molasses',p:45,last:6,sp:{bear:1,grizzly:.9},g:['Nothing pulls bears harder','Lasts for days'],b:['Anything guarding it may charge you']},
  meat:{n:'Meat scraps',p:22,last:3,sp:{coyote:.9,fox:.9,arcticfox:1,wolf:.8,bobcat:.35,grizzly:.6,bear:.45},g:['The one bait for predators'],b:['They come late and wary']},
  salt:{n:'Salt block',p:16,last:12,sp:{buffalo:.8,kudu:.75,elephant:.55,rhino:.5,axis:.45,deer:.35,moose:.5,akmoose:.5,caribou:.4,dall:.7,bison:.55},g:['Lasts longest','The bait for big African game'],b:['Slow. Give it a day or two']}};
+for(const k in MORE_BAIT)Object.assign(BAIT[k].sp,MORE_BAIT[k]);
 // Places to sit. h = platform height (m)
 export const STANDS={
  tree:{n:'Hang-on tree stand',p:145,g:['Animals seldom look up','Your scent passes over anything close'],b:['Needs a straight, bare trunk','You cannot move once you are up']},
  tripod:{n:'Tripod stand, 12 ft',p:190,h:3.6,g:['Goes up anywhere, no tree needed','See over grass and brush'],b:['You show against the sky if you fidget']},
  blind:{n:'Pop-up ground blind',p:130,h:0,g:['Hides you completely while you move and aim','Holds in some of your sound and scent'],b:['Low view','Shoot through the windows only']}};
 // What to use on each animal when nothing calls it in
-export const PLAN={kudu:'No call works on kudu. Sit over salt or water.',elephant:'No call. Find tracks or sit near water.',rhino:'No call. Stay downwind and stalk slowly.',dall:'No call. Climb above them and stalk down.',bison:'No call. Stalk from downwind.',snowshoe:'No call. Walk slowly and look for an eye.',scrub:'No call. Walk slowly through short grass.',jackrabbit:'No call. Walk the edges and watch for ears.',pronghorn:'Use folds in the ground, or sit in a blind.',grouse:'No call. Walk the edges slowly and be ready when it flushes.',dove:'No call. Sit near water or open ground and let them fly over, or put out decoys.'};
+export const PLAN={kudu:'No call works on kudu. Sit over salt or water.',elephant:'No call. Find tracks or sit near water.',rhino:'No call. Stay downwind and stalk slowly.',dall:'No call. Climb above them and stalk down.',bison:'No call. Stalk from downwind.',snowshoe:'No call. Walk slowly and look for an eye.',scrub:'No call. Walk slowly through short grass.',jackrabbit:'No call. Walk the edges and watch for ears.',pronghorn:'Use folds in the ground, or sit in a blind.',grouse:'No call. Walk the edges slowly and be ready when it flushes.',dove:'No call. Sit near water or open ground and let them fly over, or put out decoys.',...DINO_PLAN};
 // What a hunt is called and how it is described
 export const MAPS={maine:{n:'Maine woods',s:'Maine',go:'Head into the woods',back:'Back to the woods',t:'Maine, the second week of October. Whitetail, bear, moose, coyote, turkey, fox, hare and a few bobcats. Ducks and geese on the water, grouse along the edges.',d:'Hardwoods, a bog and a cold lake. Close shots in thick cover.',camp:'Walk back to camp',lost:'You left an animal in the woods.'},savanna:{n:'African savanna',s:'Africa',go:'Head into the bush',back:'Back to the bush',t:'Southern Africa, late in the dry season. Elephant, rhino, buffalo, kudu, duiker, hare and guineafowl. Ducks and geese on the waterholes.',d:'Gold grass, acacia and rock. Long views, and some of it charges.',camp:'Walk back to camp',lost:'You left an animal in the bush.'},texas:{n:'Texas brush country',s:'Texas',go:'Head into the brush',back:'Back to the brush',t:'South Texas, late November. Whitetail, hogs, axis, pronghorn, javelina, turkey, coyote, bobcat, jackrabbit, quail and doves. Geese, teal and pintail on the tanks.',d:'Mesquite, live oak and prickly pear, cut by long straight senderos. Shots from ten steps to four hundred yards.',camp:'Walk back to camp',lost:'You left an animal in the brush.'},alaska:{n:'Alaska Range',s:'Alaska',go:'Head into the valley',back:'Back to the valley',t:'The Alaska Range, early September. Moose, caribou, Dall sheep, grizzly, black bear, wolf, bison, coyote, two kinds of fox, hare and ptarmigan. Ducks and geese gather on the ponds.',d:'Red tundra, gold birch and a gravel salmon river under the snow line. Sheep live high. Some of it charges.',camp:'Walk back to camp',lost:'You left an animal in the valley.'},minnesota:{n:'Minnesota lake country',s:'Minnesota',go:'Head into the woods',back:'Back to the woods',t:'Northeast Minnesota, mid-October. A big lake full of islands, with walleye, pike, muskie, bass and panfish. Whitetail, black bear, bobcat, coyote, fox, hare, turkey and grouse in the woods. Ducks in the rice and geese on the bays.',d:'Rock and pine shores, islands, weedy bays and reefs. The fishing map, with close shots in the timber.',camp:'Walk back to camp',lost:'You left an animal in the woods.'}};
 export const onMap=(k,m)=>SPECIES[k].map===m||!!SPECIES[k].mixes?.[m],ofMap=m=>Object.keys(SPECIES).filter(k=>onMap(k,m));

@@ -6,7 +6,7 @@
 // South Africa sets no magazine limit for rifles.
 import {SPECIES,ofMap,onMap} from './species.js';
 import {BUILD} from './terminal.js';
-const PLACE={maine:'Maine',texas:'Texas',savanna:'Africa',alaska:'Alaska',minnesota:'Minnesota'},BIG=/^(akmoose|caribou|dall|grizzly|bear|wolf|bison)$/,RIM=/^22LR$/;
+const PLACE={maine:'Maine',texas:'Texas',savanna:'Africa',alaska:'Alaska',minnesota:'Minnesota',jurassic:'the dinosaur island'},BIG=/^(akmoose|caribou|dall|grizzly|bear|wolf|bison)$/,RIM=/^22LR$/;
 // Returns the most rounds the magazine may hold for this animal here, or 0 for no limit. Give a bird mig:1 and the three-shell rule applies to it
 export function magMax(map,sp,r){let m=0;if(map==='maine'&&/^(semi|auto)$/.test(r.act)&&r.c!=='22LR')m=5;if(SHOT.test(r.c)&&SPECIES[sp]?.mig&&map!=='savanna')m=3;return m}
 const SHOT=/^(10|12|20)$/;
