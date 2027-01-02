@@ -1,6 +1,7 @@
 import { Vector3 } from "three";
 import { E } from "../core/env.js";
 import { CUT, CUTF } from "../beast/cut.js";
+import { pick } from "../sim/dinos.js";
 // Linear RGB multipliers plus a power curve. Markings stay in bind space through animation.
 const palette = {
   chestnut: [1, 1, 1, 1],
@@ -43,7 +44,7 @@ const palette = {
   natural: [1, 1, 1, 1],
 };
 // Sunlit albedo trim so pale hides keep their markings in open light
-const TRIM={duiker:.60,kudu:.62,scrub:.58,snowshoe:.80,fox:.85,elephant:.80,rhino:.78,coyote:.80,hog:.95,axis:.74,pronghorn:.68,javelina:.80,bobcat:.72,jackrabbit:.68,bobwhite:.80,snow:.82,canada:.92};
+const TRIM={duiker:.60,kudu:.62,scrub:.58,snowshoe:.80,fox:.85,elephant:.80,rhino:.78,coyote:.80,hog:.95,axis:.74,pronghorn:.68,javelina:.80,bobcat:.72,jackrabbit:.68,bobwhite:.80,snow:.82,canada:.92,...pick('tone')};
 export function coatMaterial(source, traits, wounds) {
   const m = source.clone(),
     a = traits.appearance;
