@@ -30,7 +30,7 @@ G.wolf=grow('coyote',1.27,G.coyote.v.map(v=>v*1.27)); Z.wolf={...Z.coyote,hm:0,k
 G.arcticfox=grow('fox',0.73,G.fox.v.map(v=>v*0.73)); Z.arcticfox={...Z.fox,hm:0,k:0.31,amp:Z.fox.amp*0.73,lie:Z.fox.lie*0.73,yc:Z.fox.yc*0.73};
 G.bison=grow('buffalo',1.12,G.buffalo.v.map(v=>v*1.12)); Z.bison={...Z.buffalo,hm:0,k:1.82,amp:Z.buffalo.amp*1.12,lie:Z.buffalo.lie*1.12,yc:Z.buffalo.yc*1.12};
 // Dinosaurs. Two-legged ones walk and run on the hind pair only and carry the front pair tucked. The heavy four-legged ones borrow a rhino's or an elephant's legs
-for(const n in DINO){const d=DINO[n],h=d.hip;if(d.biped){const o=[0,0,0,.5],w={off:d.lean?[.25,.75,0,.5]:o,duty:.62,len:d.walk*h,lift:.13*h,bob:.016*h/d.k,pitch:.012},r={off:o,duty:.40,len:d.run*h,lift:.20*h,bob:.040*h/d.k,pitch:.018};G[n]={walk:w,trot:r,run:{...r,flex:0},v:[d.v,99]};Z[n]={k:d.k,amp:.50*h,lie:d.lie,yc:.05*h,die:d.die,ear:0,hm:0,hl:d.head,biped:1,lean:d.lean,arm:1,jaw:d.jaw??-.2,dip:d.sense.graze>.8?.46:.16}}
+for(const n in DINO){const d=DINO[n],h=d.hip;if(d.biped){const o=[0,0,0,.5],w={off:d.lean?[.25,.75,0,.5]:o,duty:.62,len:d.walk*h,lift:.13*h,bob:.016*h/d.k,pitch:.012},r={off:o,duty:.40,len:d.run*h,lift:.20*h,bob:.040*h/d.k,pitch:.018};G[n]={walk:w,trot:r,run:{...r,flex:0},v:[d.v,99]};Z[n]={k:d.k,amp:.50*h,lie:d.lie,yc:.05*h,die:d.die,ear:0,hm:0,hl:d.head,biped:1,lean:d.lean,arm:1,jaw:d.jaw??-.32,dip:d.sense.graze>.8?.46:.16}}
  else{G[n]=grow(d.quad,h/(d.quad==='rhino'?1.8:3.1),d.v);if(d.v[1]>90)G[n].run=G[n].trot;Z[n]={...Z[d.quad],hm:0,k:d.k,amp:.26*h,lie:d.lie,yc:.07*h,die:d.die,ear:0,hl:d.head,dip:0,jaw:d.jaw??-.2}}}
 const LEG=[['Front','L',0],['Front','R',1],['Rear','L',2],['Rear','R',3]],B2={x:0,y:0};
 export class Rig{
