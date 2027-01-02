@@ -1,4 +1,5 @@
 // One JSON record per persistent animal. Pure functions, no renderer dependencies.
+import { DINO } from "../sim/dinos.js";
 const small = (file, population, biome, shoulder, length, width, overall, mature, endAge) => ({
   file,
   population,
@@ -257,6 +258,12 @@ mallard: {"reference": 2.7, "bounds": [2.106, 3.294], "centers": [2.16, 2.268, 2
     coats: { chocolate: 51, dark: 30, grizzled: 15, copper: 4 },
   },
 };
+// Dinosaurs: body sizes and weights come from src/sim/dinos.js. Ten sizes, from young adult to the biggest there is
+for (const [k, d] of Object.entries(DINO)) {
+  const [file, shoulder, length, width, overall, mature, endAge, adult] = d.p, [mid, lo, hi] = d.lb;
+  profiles[k] = { ...small(file, k, "Jurassic", shoulder, length, width, overall, mature, endAge), adult };
+  populations[k] = { reference: mid, bounds: [lo, hi], centers: Array.from({ length: 10 }, (_, i) => i < 4 ? lo + (mid - lo) * (0.12 + 0.22 * i) : mid + (hi - mid) * (i - 4) * 0.18), coats: d.coats };
+}
 export function freshSeed() {
   if (!globalThis.crypto?.getRandomValues) throw Error("Need Web Crypto or an explicit seed");
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), (v) =>
